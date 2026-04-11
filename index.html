@@ -86,7 +86,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 
 /* MAIN */
 .main{margin-left:var(--sidebar-w);min-height:100vh}
-.content{max-width:1200px;margin:0 auto;padding:16px 24px 40px}
+.content{max-width:1600px;margin:0 auto;padding:16px 32px 40px}
 
 /* WEEK STRIP */
 .week-strip{display:flex;gap:3px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-ms-overflow-style:none}
@@ -185,6 +185,8 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
   .scheme-row{flex-wrap:wrap}
   .ex-grid{grid-template-columns:1fr}
   .content [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+  .workout-layout{display:block!important}
+  .muscle-map-compact{max-width:200px}
   .phase-banner-title{font-size:22px}
   .ex-card{flex-wrap:wrap;padding:12px 14px}
   .ex-badge{position:static;display:flex;gap:8px;align-items:baseline;width:100%;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);text-align:left}
@@ -209,6 +211,33 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 }
 @media(max-width:400px){
   .scheme-row{grid-template-columns:repeat(2,1fr)}
+}
+
+/* WIDE DESKTOP */
+@media(min-width:1200px){
+  .ex-grid{grid-template-columns:1fr 1fr 1fr}
+  .overview-grid-desktop{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .progress-grid-desktop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chart-grid-desktop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chart-canvas{height:240px}
+  .progress-summary{grid-template-columns:repeat(3,1fr);gap:12px}
+  .equip-grid{grid-template-columns:1fr 1fr 1fr}
+  .changelog-grid-desktop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .content{padding:20px 40px 40px}
+  .scheme-row{flex-wrap:nowrap}
+  .workout-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .workout-map-sticky{position:sticky;top:64px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:12px}
+  .workout-map-sticky .muscle-map-wrap{margin:0}
+  .workout-map-sticky .muscle-map-compact{max-width:100%}
+  .workout-map-sticky svg{width:100%;height:auto;min-height:500px}
+  .body-stats-grid{grid-template-columns:repeat(5,1fr)}
+  .streak-grid{gap:3px}
+  .streak-cell{width:16px;height:16px}
+}
+@media(min-width:1600px){
+  .ex-grid{grid-template-columns:1fr 1fr 1fr 1fr}
+  .equip-grid{grid-template-columns:1fr 1fr 1fr 1fr}
+  .workout-layout{grid-template-columns:2fr 1fr}
 }
 
 /* EXPANDED EXERCISE / LOG FORM */
@@ -373,11 +402,18 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .chart-canvas{width:100%;height:200px;display:block;border-radius:6px}
 @media(max-width:800px){.chart-canvas{height:160px}}
 
+/* WORKOUT LAYOUT — base is block (mobile), grid kicks in via media query above */
+.workout-map-sticky{margin:8px 0}
+
 /* MUSCLE MAP */
 .muscle-map-wrap{display:flex;justify-content:center;margin:4px 0 8px}
 .muscle-map-wrap svg{width:100%;height:auto}
-.muscle-map-compact{max-width:280px;margin:0 auto}
+.muscle-map-compact{max-width:200px;margin:0 auto}
 .muscle-map-full{max-width:360px;margin:0 auto}
+[data-muscle]{transition:fill .3s,stroke .3s,filter .3s}
+[data-muscle].muscle-glow{fill:rgba(232,100,42,0.85)!important;stroke:rgba(232,100,42,0.7)!important;filter:drop-shadow(0 0 6px rgba(232,100,42,0.6));animation:muscleGlow 1.2s ease-in-out infinite}
+html.light [data-muscle].muscle-glow{fill:rgba(212,85,30,0.8)!important;stroke:rgba(212,85,30,0.6)!important;filter:drop-shadow(0 0 6px rgba(212,85,30,0.5))}
+@keyframes muscleGlow{0%,100%{opacity:1}50%{opacity:.65}}
 .muscle-map-legend{display:flex;justify-content:center;gap:12px;margin-top:4px;font-size:10px;color:var(--text2)}
 .muscle-map-legend span{display:flex;align-items:center;gap:3px}
 .muscle-map-legend .dot{width:8px;height:8px;border-radius:50%}
@@ -410,6 +446,58 @@ html.light .rest-timer-btn-restart{color:#fff}
 html.light .plate{color:#fff}
 html.light input[type="number"],html.light input[type="text"],html.light input[type="date"],html.light textarea{color:var(--text0)}
 html.light .hamburger{color:var(--text0)}
+
+/* EQUIPMENT PAGE */
+.equip-category{margin-bottom:16px}
+.equip-cat-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;color:var(--text0);margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.equip-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:800px){.equip-grid{grid-template-columns:1fr}}
+.equip-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .12s;touch-action:manipulation;user-select:none}
+.equip-item:hover{border-color:var(--border2);background:var(--bg3)}
+.equip-item.owned{border-color:rgba(46,204,122,.25);background:rgba(46,204,122,.04)}
+html.light .equip-item.owned{border-color:rgba(31,168,94,.25);background:rgba(31,168,94,.04)}
+.equip-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:13px;color:transparent}
+.equip-item.owned .equip-check{background:var(--green);border-color:var(--green);color:#fff}
+.equip-name{font-size:14px;font-weight:500;color:var(--text0)}
+.equip-default{font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-left:auto;flex-shrink:0}
+.equip-count{font-size:13px;color:var(--text2);margin-bottom:12px}
+.equip-sidebar-btn{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:6px;font-size:13px;font-weight:500;color:var(--text1);cursor:pointer;transition:all .12s;margin-top:8px;width:100%;background:var(--bg2);border:1px solid var(--border)}
+.equip-sidebar-btn:hover{background:var(--bg3);border-color:var(--border2)}
+.equip-sidebar-btn svg{width:16px;height:16px;flex-shrink:0}
+
+/* CHANGELOG */
+.changelog-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:10px}
+.changelog-ver{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;color:var(--accent)}
+.changelog-date{font-size:12px;color:var(--text2);margin-bottom:8px}
+.changelog-section{margin-bottom:8px}
+.changelog-section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:4px}
+.changelog-list{list-style:none;padding:0;margin:0}
+.changelog-list li{font-size:13px;color:var(--text1);line-height:1.5;padding:2px 0 2px 16px;position:relative}
+.changelog-list li::before{content:'';position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.changelog-list li.feat::before{background:var(--green)}
+.changelog-list li.fix::before{background:var(--blue)}
+.changelog-list li.breaking::before{background:#ff6b8a}
+.changelog-current{border-color:var(--accent);border-width:2px}
+
+/* EXERCISE SWAP */
+.ex-swap-btn{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:500;background:rgba(74,158,255,.1);color:var(--blue);cursor:pointer;touch-action:manipulation;margin-left:6px}
+.ex-swap-btn:hover{background:rgba(74,158,255,.2)}
+.swap-modal{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease both}
+.swap-backdrop{position:absolute;inset:0;background:var(--shadow)}
+.swap-panel{position:relative;background:var(--bg1);border:1px solid var(--border2);border-radius:12px;padding:20px;max-width:420px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 12px 40px var(--shadow)}
+.swap-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;margin-bottom:4px}
+.swap-subtitle{font-size:12px;color:var(--text2);margin-bottom:12px}
+.swap-option{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .12s;margin-bottom:6px;touch-action:manipulation}
+.swap-option:hover{border-color:var(--border2);background:var(--bg3)}
+.swap-option.current{border-color:var(--green);background:rgba(46,204,122,.05)}
+html.light .swap-option.current{border-color:var(--green);background:rgba(31,168,94,.05)}
+.swap-option-name{font-weight:500;font-size:14px}
+.swap-option-meta{font-size:11px;color:var(--text2)}
+.swap-option-equip{font-size:11px;color:var(--blue)}
+.swap-option-badge{margin-left:auto;font-size:10px;color:var(--green);font-weight:600;text-transform:uppercase;flex-shrink:0}
+.swap-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:var(--text1)}
+.swap-close:hover{background:var(--bg4)}
+@media(max-width:800px){.swap-panel{max-width:100%;margin:0 10px;padding:16px}}
 </style>
 </head>
 <body>
@@ -417,8 +505,9 @@ html.light .hamburger{color:var(--text0)}
 <div class="backdrop" id="backdrop" onclick="closeSidebar()"></div>
 
 <aside class="sidebar" id="sidebar">
-  <div class="sidebar-title">MIKE'S TRAINING PROGRAM</div>
-  <div class="sidebar-sub">52 weeks · 5 days/week</div>
+  <div class="sidebar-title" id="sidebarTitle">TRAINING PROGRAM</div>
+  <div class="sidebar-sub" id="sidebarSub">52 weeks</div>
+  <div class="nav-btns" id="profileNav" style="margin-top:10px"></div>
   <div class="start-date-row">
     <label class="start-date-lbl" for="startDateInput">Start Date</label>
     <input type="date" id="startDateInput" class="start-date-input" onchange="setStartDate(this.value)">
@@ -430,6 +519,14 @@ html.light .hamburger{color:var(--text0)}
     <div class="phase-list-title">Phases</div>
     <div id="phaseList"></div>
   </div>
+  <button class="equip-sidebar-btn" onclick="state.view='equipment';saveState();closeSidebar();render()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    My Equipment
+  </button>
+  <button class="equip-sidebar-btn" onclick="state.view='changelog';saveState();closeSidebar();render()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Changelog
+  </button>
   <div class="data-row">
     <button class="data-btn data-btn-export" onclick="exportData()">Export Data</button>
     <label class="data-btn data-btn-import">Import Data<input type="file" accept=".json" onchange="importData(event)"></label>
@@ -439,6 +536,7 @@ html.light .hamburger{color:var(--text0)}
 
 <div id="restTimer"></div>
 <div id="undoToast"></div>
+<div id="swapModal"></div>
 
 <div class="main">
   <div class="topbar" id="topbar"></div>
@@ -449,7 +547,8 @@ html.light .hamburger{color:var(--text0)}
 
 <script>
 // ===== DATA =====
-var PHASES = [
+var PROGRAMS = {};
+PROGRAMS.mike = {name:"Mike",subtitle:"52 weeks · 5 days/week",phases:[
   {id:0,name:"Foundation",start:1,end:4,color:"#2ecc7a",focus:"Technique & consistency",desc:"Build movement patterns, establish baseline loads, and develop training habit. Every rep is practice — prioritize form and control over weight.",compound:{sets:3,reps:"12–15",rest:"75s",rpe:"RPE 6–7"},isolation:{sets:3,reps:"12–15",rest:"60s",rpe:"RPE 6"},cardio:{dur:"10–15 min",zone:"Zone 2"},tips:["Find working weights for every exercise — form before load. Record everything.","Add 5% load where technique is solid. Keep reps clean — no grinding.","Establish challenging loads — target RPE 7 on compounds by end of session.","Record all final weights — these are your Phase 2 baselines. Deload is next if needed."]},
   {id:1,name:"Accumulation",start:5,end:8,color:"#4a9eff",focus:"Volume building",desc:"Increase training volume with an extra set per movement. Moderate loads, controlled tempo, focus on time under tension.",compound:{sets:4,reps:"10–12",rest:"75s",rpe:"RPE 7"},isolation:{sets:4,reps:"10–12",rest:"60s",rpe:"RPE 7"},cardio:{dur:"15–20 min",zone:"Zone 2–3"},tips:["Add 4th set to all movements. Use Foundation final weights as starting point.","Push last set to near-failure on isolations. Compounds stay at RPE 7.","Introduce tempo work on cable movements — 3s eccentric on flys and curls.","Volume tolerance should be high. Note any joints that need extra warm-up time."]},
   {id:2,name:"Intensification",start:9,end:12,color:"#b06aff",focus:"Load progression",desc:"Progressive load increase week over week. Fewer reps, heavier weights. RPE climbs to 8 on compounds.",compound:{sets:4,reps:"8–10",rest:"90s",rpe:"RPE 7–8"},isolation:{sets:4,reps:"8–10",rest:"75s",rpe:"RPE 8"},cardio:{dur:"15 min",zone:"Zone 3"},tips:["Drop to 8–10 reps, increase load 5–10% from Accumulation. Longer rest between compound sets.","Push RPE to 8 on top sets. If form breaks, reduce load 5% and rebuild.","Introduce pause reps on incline press and goblet squat — 2s pause at bottom.","Final heavy week before deload. Hit RPE 8 across all working sets. Log PRs."]},
@@ -463,12 +562,10 @@ var PHASES = [
   {id:10,name:"Hypertrophy II",start:32,end:35,color:"#b06aff",focus:"Muscle growth — 2nd cycle",desc:"Second hypertrophy block with higher volume than Hypertrophy I. 5 sets on compounds. Your work capacity should handle this now.",compound:{sets:5,reps:"8–10",rest:"75s",rpe:"RPE 8"},isolation:{sets:5,reps:"8–10",rest:"60s",rpe:"RPE 8"},cardio:{dur:"15–20 min",zone:"Zone 2–3"},tips:["5 working sets now — earned through 30 weeks of base building. RPE 8 from set 3 onward.","Mechanical drop sets on cables: heavy partial → full ROM → stretch position.","Push bicep and tricep volume — add one extra cable set per arm exercise if recovery allows.","Peak hypertrophy stimulus. Compare measurements to Week 14 — visible progress expected."]},
   {id:11,name:"Strength Block",start:36,end:39,color:"#4a9eff",focus:"Strength peak",desc:"Second strength phase. Heavier than Power/Strength — you have 8 more months of base. Push 5-rep maxes.",compound:{sets:5,reps:"5",rest:"2–3 min",rpe:"RPE 8–9"},isolation:{sets:3,reps:"8–10",rest:"90s",rpe:"RPE 7"},cardio:{dur:"10 min",zone:"Zone 2 only"},tips:["Beat your Week 23–26 numbers. Start at those weights and add 5% per week.","Goblet squat and incline press are your benchmark lifts — chase 5-rep PRs.","Heavy RDL week. Belt up if needed. BPC-157 supports connective tissue under load.","Max effort week. Test 3RM on compounds if form is solid. Rest 3+ min between top sets."]},
   {id:12,name:"Deload",start:40,end:40,color:"#707080",focus:"Active recovery",desc:"Pre-peak deload. Prepare the body for the final 12-week push. Active recovery and mobility focus.",compound:{sets:2,reps:"12",rest:"60s",rpe:"RPE 5"},isolation:{sets:2,reps:"12–15",rest:"60s",rpe:"RPE 5"},cardio:{dur:"10 min",zone:"Zone 2 only"},tips:["Last deload before the final push. Extra sleep, extra Reformer, extra stretching."]},
-  {id:13,name:"Peak Conditioning",start:41,end:44,color:"#2ecc7a",focus:"Full integration",desc:"Alternating heavy and volume weeks. Odd weeks: 8–10 reps heavier. Even weeks: 12–15 reps lighter. Peak training variety.",compound:{sets:4,reps:"8–10",rest:"90s",rpe:"RPE 8"},isolation:{sets:4,reps:"10–12",rest:"60s",rpe:"RPE 7–8"},cardio:{dur:"20 min",zone:"Zone 2–3 mixed"},tips:["Odd week — heavier loads, 8–10 reps. Push RPE 8 on all compounds.","Even week — volume focus, 12–15 reps, shorter rest. Chase the pump and burn.","Odd week — match or beat Week 41 loads. Strength should be peaking.","Even week — highest volume session. Superset where possible, keep HR elevated."]},
+  {id:13,name:"Peak Conditioning",start:41,end:44,color:"#2ecc7a",focus:"Full integration",desc:"Full integration block. Moderate-heavy loads with controlled volume. Focus on quality reps, consistent RPE 8 on compounds. Peak training intensity.",compound:{sets:4,reps:"8–10",rest:"90s",rpe:"RPE 8"},isolation:{sets:4,reps:"10–12",rest:"60s",rpe:"RPE 7–8"},cardio:{dur:"20 min",zone:"Zone 2–3 mixed"},tips:["Odd week — heavier loads, 8–10 reps. Push RPE 8 on all compounds.","Even week — volume focus, 12–15 reps, shorter rest. Chase the pump and burn.","Odd week — match or beat Week 41 loads. Strength should be peaking.","Even week — highest volume session. Superset where possible, keep HR elevated."]},
   {id:14,name:"Recomposition",start:45,end:48,color:"#e8642a",focus:"Body composition finish",desc:"Final push on body composition. Moderate strength work with elevated cardio. Retatrutide at maintenance dose for sustained fat oxidation.",compound:{sets:4,reps:"10–12",rest:"60s",rpe:"RPE 7–8"},isolation:{sets:4,reps:"12–15",rest:"60s",rpe:"RPE 7"},cardio:{dur:"25–30 min",zone:"Zone 2–3"},tips:["Recomp phase — maintain muscle, maximize fat loss. Keep protein at 1g/lb minimum.","Add 5 min to all cardio finishers. Incline walking is your best friend.","Fasted Day 4 sessions. High protein, moderate carbs on training days.","Final push — visible abs or close to it. Take progress photos for Assessment comparison."]},
   {id:15,name:"Assessment",start:49,end:52,color:"#4a9eff",focus:"Test & reset",desc:"Testing phase. Establish new baselines for all lifts. Moderate intensity — this is measurement, not max effort. Plan your next cycle.",compound:{sets:3,reps:"10",rest:"90s",rpe:"RPE 6–7"},isolation:{sets:3,reps:"12",rest:"75s",rpe:"RPE 6–7"},cardio:{dur:"15 min",zone:"Zone 2 baseline"},tips:["Test Week 1: establish 10RM on all compounds. Compare to Foundation numbers.","Test Week 2: isolation PRs. Compare cable fly, lateral raise, curl maxes to Week 1.","Test Week 3: conditioning test. Peloton 20-min FTP test + max incline walk time.","Final week — compile all data. Set goals for next 52-week cycle. Celebrate progress."]}
-];
-
-var DAYS = [
+],days:[
   {name:"Upper Push",short:"D1 Push",muscles:"Chest · Shoulders · Triceps",
    warmup:"5 min Peloton easy spin + <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+shoulder+mobility+routine' target='_blank' rel='noopener'>Reformer shoulder mobility &#8599;</a>",
    finisher:"10 min treadmill incline walk — 3.5 mph, 8–10% grade",
@@ -507,7 +604,7 @@ var DAYS = [
      {id:"d3e4",name:"Face pull",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rear delt · Rotator cuff",cue:"High pulley, rope to face, externally rotate at end. Hold 1s. Non-negotiable exercise."},
      {id:"d3e5",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar, choose grip width. Elbows pinned, full extension at bottom."},
      {id:"d3e6",name:"Incline dumbbell curl",equip:"ABX + SelectTech",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
-     {id:"d3e7",name:"Preacher curl",equip:"ABX Preacher",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Armpits against pad, full extension. Curl to shoulder, control negative — no dropping."},
+     {id:"d3e7",name:"Preacher curl",equip:"ABX Preacher",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Armpits against pad, lower to near-full extension — keep slight bend to protect tendon. Curl to shoulder, control negative."},
      {id:"d3e8",name:"Cable low-to-high woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"Low pulley, rotate upward across body. Drive through hips, arms stay extended. Reverse of Day 4 chop angle."}
    ]},
   {name:"Cardio + Core",short:"D4 Core",muscles:"Cardio · Abs · Core",
@@ -537,10 +634,510 @@ var DAYS = [
      {id:"d5e8",name:"Cable Romanian deadlift",equip:"Arcadia Max + Pro Series Straight Bar",type:"compound",joint:false,muscles:"Hamstrings · Glutes",cue:"Face away from low pulley, bar between legs. Hinge at hips, feel hamstring stretch, squeeze glutes at top."},
      {id:"d5e9",name:"Cable crunch",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rectus abdominis",cue:"Kneel facing pulley, rope behind head. Crunch down hard, exhale at bottom. Keep hips still."}
    ]}
+]};
+
+// ===== PARTNER PROGRAM (4 days/week, 40 min) =====
+PROGRAMS.partner = {name:"Moxy",subtitle:"52 weeks · 4 days/week",phases:[
+  {id:0,name:"Foundation",start:1,end:4,color:"#2ecc7a",focus:"Technique & consistency",desc:"Establish movement patterns and find working weights. Focus on form, control, and building the training habit. Every rep is practice.",compound:{sets:3,reps:"12–15",rest:"60s",rpe:"RPE 6"},isolation:{sets:3,reps:"12–15",rest:"45s",rpe:"RPE 6"},cardio:{dur:"5–10 min",zone:"Zone 2"},tips:["Light weights, perfect form. Find a challenging but controlled weight for each exercise.","Add 2–5 lbs where form is solid. Keep every rep smooth — no grinding.","Push RPE toward 7 on compounds. Record all weights for Phase 2 baselines.","Final weights this week are your starting point for Accumulation."]},
+  {id:1,name:"Accumulation",start:5,end:8,color:"#4a9eff",focus:"Volume building",desc:"Build work capacity with moderate loads. Focus on mind-muscle connection and controlled tempo.",compound:{sets:3,reps:"10–12",rest:"60s",rpe:"RPE 7"},isolation:{sets:3,reps:"10–12",rest:"45s",rpe:"RPE 7"},cardio:{dur:"10–15 min",zone:"Zone 2–3"},tips:["Use Foundation final weights as starting point. Push last set close to failure on isolations.","Introduce 3s eccentric on cable movements — feel the stretch, control the weight.","Add tempo work on squats and RDLs. 2s down, pause at bottom, drive up.","Volume tolerance building. Note any movements that feel easier — those are ready for more load."]},
+  {id:2,name:"Intensification",start:9,end:12,color:"#b06aff",focus:"Load progression",desc:"Progressive overload week over week. Add weight, fewer reps, slightly longer rest on compounds.",compound:{sets:4,reps:"8–10",rest:"75s",rpe:"RPE 7–8"},isolation:{sets:3,reps:"10–12",rest:"60s",rpe:"RPE 7–8"},cardio:{dur:"10 min",zone:"Zone 2–3"},tips:["4 sets on compounds now. Increase load 5–10% from Accumulation.","Push RPE to 8 on top sets. If form breaks, drop 5% and rebuild.","Introduce pause reps — 2s at bottom of goblet squat and RDL.","Final heavy week before deload. Hit RPE 8 across all working sets. Log PRs."]},
+  {id:3,name:"Deload",start:13,end:13,color:"#707080",focus:"Active recovery",desc:"Cut volume and intensity by 40%. Focus on Reformer work, mobility, and recovery. Let your body catch up.",compound:{sets:2,reps:"12",rest:"60s",rpe:"RPE 5"},isolation:{sets:2,reps:"12–15",rest:"45s",rpe:"RPE 5"},cardio:{dur:"5 min",zone:"Zone 2 only"},tips:["Light movement only. Extra Reformer sessions — focus on hip flexors and thoracic mobility."]},
+  {id:4,name:"Hypertrophy I",start:14,end:17,color:"#e8642a",focus:"Muscle growth",desc:"High volume hypertrophy block. Controlled eccentrics, squeeze at peak contraction. Metabolic stress through moderate rest.",compound:{sets:4,reps:"10–12",rest:"60s",rpe:"RPE 7–8"},isolation:{sets:4,reps:"10–12",rest:"45s",rpe:"RPE 8"},cardio:{dur:"10–15 min",zone:"Zone 2–3"},tips:["60s rest on compounds, 45s on isolations. Control the eccentric on every rep.","Introduce drop sets on last set of cable exercises — drop 30%, go to failure.","Add 1–2 forced reps with controlled negatives on final isolation sets.","Peak volume week. Push every set close to failure. Recovery week is next."]},
+  {id:5,name:"Strength Endurance",start:18,end:21,color:"#2ecc7a",focus:"Metabolic conditioning",desc:"High rep ranges with short rest. Builds muscular endurance and cardiovascular capacity. Superset pacing on Day 4.",compound:{sets:3,reps:"15–20",rest:"45s",rpe:"RPE 6–7"},isolation:{sets:3,reps:"15–20",rest:"30s",rpe:"RPE 7"},cardio:{dur:"15–20 min",zone:"Zone 2–3 intervals"},tips:["High reps, short rest. Use 50–60% of Intensification loads. Chase the pump.","Add interval structure to cardio — 2 min Zone 3 / 1 min Zone 2.","Superset opposing movements on Day 4 — squat to press + cable crunch.","Endurance test: 20 reps goblet squat without rest-pausing. You should be able to."]},
+  {id:6,name:"Deload",start:22,end:22,color:"#707080",focus:"Active recovery",desc:"Mid-program recovery. Let connective tissue catch up. Extra Reformer sessions encouraged.",compound:{sets:2,reps:"12",rest:"60s",rpe:"RPE 5"},isolation:{sets:2,reps:"12–15",rest:"45s",rpe:"RPE 5"},cardio:{dur:"5 min",zone:"Zone 2 only"},tips:["Light movement only. Double your Reformer time — focus on hips, hamstrings, and thoracic spine."]},
+  {id:7,name:"Strength",start:23,end:26,color:"#f0c040",focus:"Peak strength",desc:"Lower reps, heavier loads, longer rest. Build peak strength on compound movements. Isolations reduced to prioritize compound recovery.",compound:{sets:4,reps:"6–8",rest:"90s",rpe:"RPE 8"},isolation:{sets:2,reps:"8–10",rest:"60s",rpe:"RPE 7"},cardio:{dur:"5 min",zone:"Zone 2 only"},tips:["Drop to 6–8 reps, add 10–15% to Intensification loads. Full rest between sets.","Push goblet squat and RDL — chase 6-rep PRs with clean form.","Lat pulldown and row should be near-max for 6 reps. Brace hard.","Test true 6RM on key compounds. Record everything."]},
+  {id:8,name:"Metabolic Peak",start:27,end:30,color:"#ff6b8a",focus:"Fat loss peak",desc:"Maximum caloric output. Short rest, moderate loads, HIIT cardio. Highest intensity conditioning block.",compound:{sets:3,reps:"12–15",rest:"30s",rpe:"RPE 7"},isolation:{sets:3,reps:"12–15",rest:"30s",rpe:"RPE 7"},cardio:{dur:"15–20 min",zone:"HIIT / Zone 3"},tips:["Shortest rest periods in the program. 30s means 30s, not 45.","Add Peloton Tabata classes. Push intervals to 20s on / 40s off.","Every session should feel like cardio. Scale loads to maintain pace.","Peak metabolic week. High protein post-workout — at least 30g."]},
+  {id:9,name:"Deload",start:31,end:31,color:"#707080",focus:"Active recovery",desc:"Recovery after metabolic peak. Restore energy, reduce cortisol. Prioritize sleep and nutrition.",compound:{sets:2,reps:"12",rest:"60s",rpe:"RPE 5"},isolation:{sets:2,reps:"12–15",rest:"45s",rpe:"RPE 5"},cardio:{dur:"5 min",zone:"Zone 2 only"},tips:["Full recovery week. Zone 2 only. Extra Reformer — focus on full-body release."]},
+  {id:10,name:"Hypertrophy II",start:32,end:35,color:"#b06aff",focus:"Muscle growth — 2nd cycle",desc:"Second hypertrophy block with higher intensity than Hypertrophy I. Your work capacity is much higher now.",compound:{sets:4,reps:"8–10",rest:"60s",rpe:"RPE 8"},isolation:{sets:4,reps:"10–12",rest:"45s",rpe:"RPE 8"},cardio:{dur:"10–15 min",zone:"Zone 2–3"},tips:["RPE 8 from set 2 onward. Earned through 30 weeks of base building.","Mechanical drop sets on cables: heavy partial → full ROM → stretch position.","Push glute and shoulder isolation volume — add one extra set if recovery allows.","Compare measurements to Week 14. Visible progress expected."]},
+  {id:11,name:"Strength Peak",start:36,end:39,color:"#4a9eff",focus:"Strength peak",desc:"Second strength phase. Heavier than Week 23–26 — you have 8 more months of base. Isolations reduced to save time for heavy compounds.",compound:{sets:4,reps:"5–6",rest:"2 min",rpe:"RPE 8–9"},isolation:{sets:2,reps:"8–10",rest:"60s",rpe:"RPE 7"},cardio:{dur:"5 min",zone:"Zone 2 only"},tips:["Beat your Week 23–26 numbers. Start at those weights and add 5% per week.","Goblet squat and RDL are your benchmark lifts — chase PRs.","Heavy week. Rest fully between top sets — no rushing.","Max effort week. Test 4RM on compounds if form is solid."]},
+  {id:12,name:"Deload",start:40,end:40,color:"#707080",focus:"Active recovery",desc:"Pre-peak deload. Prepare for the final 12-week push. Active recovery and mobility focus.",compound:{sets:2,reps:"12",rest:"60s",rpe:"RPE 5"},isolation:{sets:2,reps:"12–15",rest:"45s",rpe:"RPE 5"},cardio:{dur:"5 min",zone:"Zone 2 only"},tips:["Last deload before the finish. Extra sleep, extra Reformer, extra stretching."]},
+  {id:13,name:"Peak Conditioning",start:41,end:44,color:"#2ecc7a",focus:"Full integration",desc:"Alternating heavy and volume weeks. Odd weeks: heavier, 8–10 reps. Even weeks: lighter, 12–15 reps. Peak variety.",compound:{sets:4,reps:"8–10",rest:"60s",rpe:"RPE 8"},isolation:{sets:3,reps:"10–12",rest:"45s",rpe:"RPE 7–8"},cardio:{dur:"15 min",zone:"Zone 2–3 mixed"},tips:["Odd week — heavier loads, 8–10 reps. Push RPE 8 on all compounds.","Even week — volume focus, 12–15 reps, shorter rest. Chase the pump.","Odd week — match or beat Week 41 loads.","Even week — highest volume session. Superset where possible."]},
+  {id:14,name:"Recomposition",start:45,end:48,color:"#e8642a",focus:"Body composition finish",desc:"Final body comp push. Moderate strength with elevated cardio. Maintain muscle, maximize fat loss.",compound:{sets:3,reps:"10–12",rest:"45s",rpe:"RPE 7–8"},isolation:{sets:3,reps:"12–15",rest:"45s",rpe:"RPE 7"},cardio:{dur:"15–20 min",zone:"Zone 2–3"},tips:["Maintain muscle, maximize fat loss. Keep protein at 1g/lb minimum.","Add 5 min to all cardio finishers. Incline walking is your best tool.","Moderate carbs on training days, higher protein always.","Take progress photos for Assessment comparison."]},
+  {id:15,name:"Assessment",start:49,end:52,color:"#4a9eff",focus:"Test & reset",desc:"Testing phase. Establish new baselines. Moderate intensity — measurement, not max effort. Plan next cycle.",compound:{sets:3,reps:"10",rest:"75s",rpe:"RPE 6–7"},isolation:{sets:3,reps:"12",rest:"60s",rpe:"RPE 6–7"},cardio:{dur:"10 min",zone:"Zone 2 baseline"},tips:["Test Week 1: establish 10RM on all compounds. Compare to Foundation.","Test Week 2: isolation PRs. Compare all maxes to Week 1.","Test Week 3: conditioning test. Peloton 20-min FTP + max incline walk.","Final week — compile data. Set goals for next 52-week cycle. Celebrate!"]}
+],days:[
+  {name:"Upper Push + Core",short:"D1 Push",muscles:"Chest · Shoulders · Triceps · Abs",
+   warmup:"5 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+shoulder+opener+chest+stretch' target='_blank' rel='noopener'>Reformer — shoulder circles, chest opener &#8599;</a>",
+   finisher:"5 min treadmill incline walk — 3.0 mph, 8% grade",
+   note:"Cable-dominant pressing is joint-friendly and builds great mind-muscle connection. Full ROM over load — always.",
+   exercises:[
+     {id:"p1e1",name:"Cable chest fly",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Chest",cue:"Slight forward lean, arms sweep wide to deep stretch, squeeze at center. Control the eccentric."},
+     {id:"p1e2",name:"Incline dumbbell press",equip:"ABX + SelectTech",type:"compound",joint:false,muscles:"Upper chest · Front delt",cue:"15–20° incline, press up and slightly inward. Control the negative — 2s down."},
+     {id:"p1e3",name:"Seated dumbbell shoulder press",equip:"ABX + SelectTech",type:"compound",joint:false,muscles:"Shoulders",cue:"Bench at 85°, press straight up, lower to ear level. No bouncing."},
+     {id:"p1e4",name:"Cable lateral raise",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Lateral delt",cue:"Behind-the-back cable path. Raise to shoulder height, 2s hold at top. Light weight, feel the burn."},
+     {id:"p1e5",name:"Tricep rope pushdown",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:false,muscles:"Triceps",cue:"Elbows locked at sides, spread rope at bottom, squeeze triceps hard."},
+     {id:"p1e6",name:"Cable crunch",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rectus abdominis",cue:"Kneel facing pulley, rope behind head. Crunch down, round spine, exhale hard at bottom."},
+     {id:"p1e7",name:"Dead bug",equip:"Floor",type:"isolation",joint:true,muscles:"Deep core · Lumbar",cue:"Back pressed flat to floor. Extend opposite arm and leg. Exhale on extension, 3s hold."}
+   ]},
+  {name:"Lower Body A",short:"D2 Legs",muscles:"Quads · Glutes · Calves",
+   warmup:"10 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+footwork+series+glute+bridge+hip+alignment' target='_blank' rel='noopener'>Reformer — footwork series, glute bridges, hip alignment &#8599;</a>",
+   finisher:"10 min treadmill incline walk — 3.5 mph, 10% grade",
+   note:"Glute activation in warm-up is key. Reformer footwork primes the movement patterns for squats and lunges.",
+   exercises:[
+     {id:"p2e1",name:"Dumbbell goblet squat",equip:"SelectTech",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Hold dumbbell at chest, sit deep, drive through heels. Knees track over toes. Pause 1s at bottom."},
+     {id:"p2e2",name:"Bulgarian split squat",equip:"SelectTech",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Rear foot on bench, dumbbells at sides. Lower until front thigh parallel, drive through heel. Alternate legs each set."},
+     {id:"p2e3",name:"Leg extension",equip:"ABX Leg Developer",type:"isolation",joint:false,muscles:"Quads",cue:"Full extension, 1s squeeze at top, controlled 3s negative."},
+     {id:"p2e4",name:"Cable hip abduction",equip:"Arcadia Max + Ankle Cuff",type:"isolation",joint:true,muscles:"Glutes · Hip abductors",cue:"Anchor low, stand sideways. Sweep leg outward, squeeze at top. Control the return — no swinging."},
+     {id:"p2e5",name:"Cable pull-through",equip:"Arcadia Max + Tricep Rope",type:"compound",joint:true,muscles:"Glutes · Hamstrings",cue:"Rope between legs, hinge forward, drive hips through. Squeeze glutes hard at lockout."},
+     {id:"p2e6",name:"Standing calf raise",equip:"SelectTech",type:"isolation",joint:false,muscles:"Calves",cue:"Dumbbell in one hand, ball of foot on step. Full stretch at bottom, peak squeeze at top."}
+   ]},
+  {name:"Upper Pull + Core",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts · Core",
+   warmup:"5 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+scapular+retraction+thoracic+extension' target='_blank' rel='noopener'>Reformer — scapular retraction, thoracic extension &#8599;</a>",
+   finisher:"5 min Peloton easy spin (Zone 2)",
+   note:"Face pulls every pull day — non-negotiable for shoulder health and posture. Pull volume balances all the push work.",
+   exercises:[
+     {id:"p3e1",name:"Lat pulldown — neutral grip",equip:"Arcadia Max + Neutral Grip Lat Bar",type:"compound",joint:true,muscles:"Lats",cue:"Lean back 15°, pull to upper chest, squeeze lats at bottom. Slow 3s release."},
+     {id:"p3e2",name:"Seated cable row — close grip",equip:"Arcadia Max + Triangle Row Attachment",type:"compound",joint:false,muscles:"Mid back · Rhomboids",cue:"Pull to lower sternum, retract shoulder blades fully. No torso swing."},
+     {id:"p3e3",name:"Face pull",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rear delt · Rotator cuff",cue:"High pulley, rope to face, externally rotate at end. Hold 1s. Non-negotiable exercise."},
+     {id:"p3e4",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar. Elbows pinned, full extension at bottom. Squeeze at top."},
+     {id:"p3e5",name:"Incline dumbbell curl",equip:"ABX + SelectTech",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
+     {id:"p3e6",name:"Pallof press",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Core stability",cue:"Stand sideways to cable, press handle straight out. Resist rotation. Hold 2s extended."},
+     {id:"p3e7",name:"Cable woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"High-to-low diagonal chop. Rotate through hips and torso, arms stay extended."}
+   ]},
+  {name:"Lower Body B + Metabolic",short:"D4 Posterior",muscles:"Hamstrings · Glutes · Full Body",
+   warmup:"10 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+hip+flexor+lengthening+hamstring+sweep+spinal+articulation' target='_blank' rel='noopener'>Reformer — hip flexor lengthening, hamstring sweeps, spinal articulation &#8599;</a>",
+   finisher:"10 min Peloton intervals — 20s sprint / 40s recovery × 10",
+   note:"Posterior chain focus — hamstrings, glutes, and lower back. The metabolic finisher keeps heart rate elevated for extra calorie burn.",
+   exercises:[
+     {id:"p4e1",name:"Dumbbell Romanian deadlift",equip:"SelectTech",type:"compound",joint:false,muscles:"Hamstrings · Glutes",cue:"Soft knees, hinge at hips, dumbbells trace shins. Feel hamstring stretch at bottom. Squeeze glutes at top."},
+     {id:"p4e2",name:"Dumbbell reverse lunge",equip:"SelectTech",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Step back, lower until front thigh parallel. Drive through front heel to stand. Alternate legs."},
+     {id:"p4e3",name:"Hamstring curl",equip:"ABX Leg Developer",type:"isolation",joint:false,muscles:"Hamstrings",cue:"Curl past 90°, squeeze at peak, slow 3s eccentric release."},
+     {id:"p4e4",name:"Cable glute kickback",equip:"Arcadia Max + Ankle Cuff",type:"isolation",joint:true,muscles:"Glutes",cue:"Anchor low, face the machine. Kick leg straight back, squeeze glute at top. Don't arch your back."},
+     {id:"p4e5",name:"Dumbbell squat to press",equip:"SelectTech",type:"compound",joint:false,muscles:"Full body",cue:"Goblet squat into overhead press in one fluid motion. Reset at bottom each rep. Keep it controlled."},
+     {id:"p4e6",name:"Cable crunch",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rectus abdominis",cue:"Kneel facing pulley, rope behind head. Crunch down hard, exhale at bottom. Keep hips still."}
+   ]}
+]};
+
+// ===== EQUIPMENT CATALOG =====
+var EQUIPMENT = [
+  {cat:"Home Gym",items:[
+    {id:"arcadia-max",name:"Arcadia Max Cable Machine",def:true},
+    {id:"abx-bench",name:"ABX Adjustable Bench",def:true},
+    {id:"abx-dip",name:"ABX Dip Station",def:true},
+    {id:"abx-leg",name:"ABX Leg Developer",def:true},
+    {id:"abx-situp",name:"ABX Sit-Up Attachment",def:true},
+    {id:"abx-preacher",name:"ABX Preacher Curl",def:true}
+  ]},
+  {cat:"Commercial Gym Machines",items:[
+    {id:"chest-press-m",name:"Chest Press Machine",def:false},
+    {id:"shoulder-press-m",name:"Shoulder Press Machine",def:false},
+    {id:"pec-deck",name:"Pec Deck / Fly Machine",def:false},
+    {id:"lat-pulldown-m",name:"Lat Pulldown Machine",def:false},
+    {id:"seated-row-m",name:"Seated Row Machine",def:false},
+    {id:"rear-delt-m",name:"Rear Delt / Reverse Fly Machine",def:false},
+    {id:"leg-press",name:"Leg Press Machine",def:false},
+    {id:"hack-squat",name:"Hack Squat Machine",def:false},
+    {id:"leg-ext-m",name:"Leg Extension Machine",def:false},
+    {id:"leg-curl-m",name:"Lying Leg Curl Machine",def:false},
+    {id:"seated-leg-curl",name:"Seated Leg Curl Machine",def:false},
+    {id:"hip-thrust-m",name:"Hip Thrust Machine",def:false},
+    {id:"hip-abd-m",name:"Hip Abduction Machine",def:false},
+    {id:"hip-add-m",name:"Hip Adduction Machine",def:false},
+    {id:"calf-raise-m",name:"Standing Calf Raise Machine",def:false},
+    {id:"seated-calf-m",name:"Seated Calf Raise Machine",def:false},
+    {id:"ab-crunch-m",name:"Ab Crunch Machine",def:false},
+    {id:"ghd",name:"GHD (Glute-Ham Developer)",def:false},
+    {id:"captains-chair",name:"Captain's Chair",def:false},
+    {id:"cable-crossover",name:"Cable Crossover Station",def:false},
+    {id:"functional-trainer",name:"Functional Trainer (dual cable)",def:false},
+    {id:"smith-machine",name:"Smith Machine",def:false},
+    {id:"squat-rack",name:"Squat Rack / Power Rack",def:false},
+    {id:"preacher-m",name:"Preacher Curl Machine",def:false}
+  ]},
+  {cat:"Cable Attachments",items:[
+    {id:"d-handle",name:"D Cable Handle (pair)",def:true},
+    {id:"tricep-rope",name:"Tricep Rope",def:true},
+    {id:"neutral-lat",name:"Neutral Grip Lat Bar",def:true},
+    {id:"triangle-row",name:"Triangle Row Attachment",def:true},
+    {id:"curl-bar",name:"Multi-Grip Curl Bar",def:true},
+    {id:"lat-bar-48",name:'48" Lat Bar',def:true},
+    {id:"straight-bar",name:"Pro Series Straight Bar",def:true},
+    {id:"ankle-cuff",name:"Ankle Cuff",def:true},
+    {id:"sports-handle",name:"Sports Handle",def:true},
+    {id:"ez-curl-att",name:"EZ Curl Bar Attachment",def:false},
+    {id:"v-bar",name:"V-Bar Attachment",def:false},
+    {id:"mag-grip",name:"MAG Grip (neutral close)",def:false}
+  ]},
+  {cat:"Free Weights",items:[
+    {id:"selecttech",name:"SelectTech Adjustable Dumbbells",def:true},
+    {id:"nuobell",name:"NÜOBELL 100 lb Tactical Dumbbells",def:true},
+    {id:"olympic-barbell",name:"Olympic Barbell (45 lb)",def:false},
+    {id:"weight-plates",name:"Weight Plate Set",def:false},
+    {id:"kettlebells",name:"REP Adjustable Kettlebell (8–40 lb)",def:true},
+    {id:"trap-bar",name:"Trap Bar / Hex Bar",def:false},
+    {id:"ez-curl-bar",name:"EZ Curl Bar (standalone)",def:false},
+    {id:"fixed-barbells",name:"Fixed Weight Barbells",def:false},
+    {id:"dumbbells",name:"Dumbbell Set (fixed)",def:false}
+  ]},
+  {cat:"Cardio",items:[
+    {id:"peloton",name:"Peloton Bike",def:true},
+    {id:"treadmill",name:"NordicTrack X22i Incline Trainer",def:true},
+    {id:"rowing-machine",name:"Rowing Machine",def:false},
+    {id:"assault-bike",name:"Assault / Air Bike",def:false},
+    {id:"stairmaster",name:"StairMaster",def:false},
+    {id:"jump-rope",name:"Jump Rope",def:false},
+    {id:"elliptical",name:"Elliptical",def:false}
+  ]},
+  {cat:"Recovery & Mobility",items:[
+    {id:"reformer",name:"Pilates Reformer",def:true},
+    {id:"foam-roller",name:"Foam Roller",def:false},
+    {id:"massage-gun",name:"Massage Gun",def:false},
+    {id:"yoga-mat",name:"Yoga Mat",def:false},
+    {id:"lacrosse-ball",name:"Lacrosse Ball / Trigger Point",def:false},
+    {id:"stretch-strap",name:"Stretch Strap",def:false}
+  ]},
+  {cat:"Accessories",items:[
+    {id:"resistance-bands",name:"REP Pull-Up / Resistance Bands",def:true},
+    {id:"trx",name:"TRX Suspension Trainer",def:false},
+    {id:"ab-wheel",name:"Ab Wheel",def:false},
+    {id:"plyo-box",name:"Plyo Box",def:false},
+    {id:"dip-belt",name:"Dip Belt (weighted)",def:false},
+    {id:"lifting-belt",name:"Lifting Belt",def:false},
+    {id:"wrist-wraps",name:"Wrist Wraps",def:false},
+    {id:"lifting-straps",name:"Lifting Straps",def:false},
+    {id:"pull-up-bar",name:"Pull-Up Bar",def:false},
+    {id:"bosu-ball",name:"Bosu Ball",def:false},
+    {id:"medicine-ball",name:"Medicine Ball",def:false},
+    {id:"landmine",name:"Landmine Attachment",def:false}
+  ]}
 ];
+
+function getDefaultEquipment() {
+  var eq = {};
+  for (var c = 0; c < EQUIPMENT.length; c++)
+    for (var i = 0; i < EQUIPMENT[c].items.length; i++)
+      if (EQUIPMENT[c].items[i].def) eq[EQUIPMENT[c].items[i].id] = true;
+  return eq;
+}
+
+// ===== EXERCISE DATABASE =====
+// p=pattern, pr=priority(1=best), eq=required equipment, ed=equip display, t=type, j=joint-friendly, m=muscles, c=cue
+var EXERCISE_DB = [
+  // CHEST FLY
+  {id:"cable-fly",n:"Cable chest fly",eq:["arcadia-max","d-handle"],ed:"Arcadia Max + D Handle",t:"isolation",j:true,m:"Chest",c:"Slight forward lean, arms sweep wide to deep stretch, squeeze at center.",p:"chest-fly",pr:1},
+  {id:"pec-deck-fly",n:"Pec deck fly",eq:["pec-deck"],ed:"Pec Deck",t:"isolation",j:true,m:"Chest",c:"Elbows at 90°, squeeze pads together, controlled return. Feel the stretch.",p:"chest-fly",pr:2},
+  {id:"db-fly",n:"Dumbbell fly",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"isolation",j:false,m:"Chest",c:"Slight bend in elbows, lower wide to deep stretch, squeeze at top.",p:"chest-fly",pr:3},
+  {id:"cable-crossover-fly",n:"Cable crossover fly",eq:["cable-crossover"],ed:"Cable Crossover",t:"isolation",j:true,m:"Chest",c:"High pulleys, step forward, sweep arms down and together. Squeeze at bottom.",p:"chest-fly",pr:2},
+  {id:"func-trainer-fly",n:"Functional trainer fly",eq:["functional-trainer"],ed:"Functional Trainer",t:"isolation",j:true,m:"Chest",c:"Adjust pulleys to chest height. Sweep arms together, squeeze at center.",p:"chest-fly",pr:2},
+  // CHEST PRESS
+  {id:"bb-bench",n:"Barbell bench press",eq:["olympic-barbell","weight-plates","squat-rack"],ed:"Barbell + Rack",t:"compound",j:false,m:"Chest · Front delt",c:"Grip just outside shoulders. Lower to chest, press up. Squeeze at top.",p:"chest-press",pr:1},
+  {id:"bb-incline",n:"Incline barbell press",eq:["olympic-barbell","weight-plates","squat-rack"],ed:"Barbell + Rack",t:"compound",j:false,m:"Upper chest · Front delt",c:"30° incline. Lower to upper chest, press up. Control the negative.",p:"chest-press",pr:2},
+  {id:"db-incline",n:"Incline dumbbell press",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"compound",j:false,m:"Upper chest · Front delt",c:"30° incline, press up and slightly inward, control the negative.",p:"chest-press",pr:3},
+  {id:"db-flat",n:"Flat dumbbell press",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"compound",j:false,m:"Chest · Front delt",c:"Flat bench, press up, lower to deep stretch. Squeeze at top.",p:"chest-press",pr:4},
+  {id:"machine-chest",n:"Machine chest press",eq:["chest-press-m"],ed:"Chest Press Machine",t:"compound",j:true,m:"Chest · Front delt",c:"Seat adjusted so handles at mid-chest. Press forward, controlled return.",p:"chest-press",pr:3},
+  {id:"smith-bench",n:"Smith machine bench press",eq:["smith-machine"],ed:"Smith Machine",t:"compound",j:false,m:"Chest · Front delt",c:"Flat or incline. Lower to chest, press up. Good for going heavy safely.",p:"chest-press",pr:5},
+  {id:"cable-press-low",n:"Low-to-high cable press",eq:["arcadia-max","d-handle"],ed:"Arcadia Max + D Handle",t:"isolation",j:true,m:"Upper chest",c:"Pulleys low, press up and inward in an arc. Squeeze at top.",p:"chest-press",pr:6},
+  {id:"floor-press",n:"Floor dumbbell press",eq:["selecttech"],ed:"SelectTech",t:"compound",j:true,m:"Chest · Triceps",c:"Lie on floor, press up. Floor limits ROM — great for tricep focus.",p:"chest-press",pr:7},
+  {id:"pushup",n:"Push-up",eq:[],ed:"Bodyweight",t:"compound",j:true,m:"Chest · Front delt",c:"Hands shoulder-width, lower chest to floor, press up. Keep core tight.",p:"chest-press",pr:8},
+  // SHOULDER PRESS
+  {id:"bb-ohp",n:"Barbell overhead press",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"compound",j:false,m:"Shoulders · Triceps",c:"Strict press from shoulders to lockout. Brace core, no leg drive.",p:"shoulder-press",pr:1},
+  {id:"db-shoulder",n:"Seated dumbbell shoulder press",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"compound",j:false,m:"Shoulders",c:"Bench at 85°, press straight up, lower to ear level. No bouncing.",p:"shoulder-press",pr:2},
+  {id:"machine-shoulder",n:"Machine shoulder press",eq:["shoulder-press-m"],ed:"Shoulder Press Machine",t:"compound",j:true,m:"Shoulders",c:"Seat adjusted so handles at shoulder height. Press up, controlled lower.",p:"shoulder-press",pr:3},
+  {id:"arnold-press",n:"Arnold press",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"compound",j:false,m:"Shoulders · Front delt",c:"Start palms facing you, rotate outward as you press up. Full rotation.",p:"shoulder-press",pr:4},
+  {id:"smith-ohp",n:"Smith machine shoulder press",eq:["smith-machine"],ed:"Smith Machine",t:"compound",j:false,m:"Shoulders",c:"Seated, press from front of shoulders to lockout.",p:"shoulder-press",pr:5},
+  {id:"standing-db-press",n:"Standing dumbbell press",eq:["selecttech"],ed:"SelectTech",t:"compound",j:false,m:"Shoulders",c:"Standing, press dumbbells overhead. Core braced, no excessive lean.",p:"shoulder-press",pr:6},
+  {id:"landmine-press",n:"Landmine press",eq:["olympic-barbell","landmine"],ed:"Barbell + Landmine",t:"compound",j:true,m:"Shoulders · Upper chest",c:"One end in landmine, press angled path. Great for shoulder-friendly pressing.",p:"shoulder-press",pr:4},
+  // LATERAL RAISE
+  {id:"cable-lat-raise",n:"Cable lateral raise",eq:["arcadia-max","d-handle"],ed:"Arcadia Max + D Handle",t:"isolation",j:true,m:"Lateral delt",c:"Behind-the-back cable path. Raise to shoulder height, 2s hold at top.",p:"lateral-raise",pr:1},
+  {id:"db-lat-raise",n:"Dumbbell lateral raise",eq:["selecttech"],ed:"SelectTech",t:"isolation",j:false,m:"Lateral delt",c:"Slight lean forward, raise to shoulder height. Control the descent.",p:"lateral-raise",pr:2},
+  {id:"machine-lat-raise",n:"Machine lateral raise",eq:["shoulder-press-m"],ed:"Machine",t:"isolation",j:true,m:"Lateral delt",c:"Pads on outer arms, raise to shoulder height. Constant tension.",p:"lateral-raise",pr:3},
+  // TRICEP PUSH
+  {id:"rope-pushdown",n:"Tricep rope pushdown",eq:["arcadia-max","tricep-rope"],ed:"Arcadia Max + Tricep Rope",t:"isolation",j:false,m:"Triceps",c:"Elbows locked at sides, spread rope at bottom, squeeze triceps hard.",p:"tricep-push",pr:1},
+  {id:"bar-pushdown",n:"Cable straight bar pushdown",eq:["arcadia-max","straight-bar"],ed:"Arcadia Max + Straight Bar",t:"isolation",j:false,m:"Triceps",c:"Overhand grip, elbows pinned. Press down to full extension.",p:"tricep-push",pr:2},
+  {id:"dip",n:"Dip station",eq:["abx-dip"],ed:"ABX Dip",t:"compound",j:false,m:"Triceps · Chest",c:"Lean slightly forward, lower until upper arms parallel. Press up powerfully.",p:"tricep-push",pr:3},
+  {id:"db-kickback",n:"Dumbbell kickback",eq:["selecttech"],ed:"SelectTech",t:"isolation",j:false,m:"Triceps",c:"Bent over, upper arm parallel to floor. Extend fully, squeeze at top.",p:"tricep-push",pr:4},
+  {id:"close-grip-bench",n:"Close-grip bench press",eq:["olympic-barbell","weight-plates","squat-rack"],ed:"Barbell + Rack",t:"compound",j:false,m:"Triceps · Chest",c:"Hands shoulder-width on bar. Lower to chest, press up. Elbows tight.",p:"tricep-push",pr:2},
+  // TRICEP EXTENSION
+  {id:"overhead-cable-tri",n:"Overhead cable tricep extension",eq:["arcadia-max","tricep-rope"],ed:"Arcadia Max + Tricep Rope",t:"isolation",j:false,m:"Triceps long head",c:"Face away from pulley, arms overhead. Extend fully, slow eccentric back.",p:"tricep-ext",pr:1},
+  {id:"overhead-db-tri",n:"Overhead dumbbell tricep extension",eq:["selecttech"],ed:"SelectTech",t:"isolation",j:false,m:"Triceps long head",c:"One heavy dumbbell overhead with both hands. Lower behind head, extend.",p:"tricep-ext",pr:2},
+  {id:"skull-crusher-bb",n:"Barbell skull crusher",eq:["olympic-barbell","weight-plates","abx-bench"],ed:"Barbell + ABX",t:"isolation",j:false,m:"Triceps",c:"Lie flat, lower bar to forehead, extend. Elbows stay pointed up.",p:"tricep-ext",pr:3},
+  {id:"skull-crusher-db",n:"Dumbbell skull crusher",eq:["selecttech","abx-bench"],ed:"SelectTech + ABX",t:"isolation",j:false,m:"Triceps",c:"Lie flat, lower dumbbells to temples, extend. Keep elbows narrow.",p:"tricep-ext",pr:4},
+  // VERTICAL PULL
+  {id:"pullup",n:"Pull-up",eq:["pull-up-bar"],ed:"Pull-Up Bar",t:"compound",j:false,m:"Lats · Biceps",c:"Overhand grip, pull chin over bar. Full hang at bottom, squeeze at top.",p:"vertical-pull",pr:1},
+  {id:"lat-pd-neutral",n:"Lat pulldown — neutral grip",eq:["arcadia-max","neutral-lat"],ed:"Arcadia Max + Neutral Lat Bar",t:"compound",j:true,m:"Lats",c:"Lean back 15°, pull to upper chest, squeeze lats at bottom. Slow release.",p:"vertical-pull",pr:2},
+  {id:"lat-pd-wide",n:"Lat pulldown — wide grip",eq:["arcadia-max","lat-bar-48"],ed:'Arcadia Max + 48" Lat Bar',t:"compound",j:true,m:"Lats",c:"Wide overhand grip, pull to upper chest. Full stretch at top.",p:"vertical-pull",pr:3},
+  {id:"machine-lat-pd",n:"Machine lat pulldown",eq:["lat-pulldown-m"],ed:"Lat Pulldown Machine",t:"compound",j:true,m:"Lats",c:"Select grip, pull to chest, squeeze lats. Controlled return.",p:"vertical-pull",pr:4},
+  {id:"chinup",n:"Chin-up",eq:["pull-up-bar"],ed:"Pull-Up Bar",t:"compound",j:false,m:"Lats · Biceps",c:"Underhand grip, pull chin over bar. Great for bicep engagement.",p:"vertical-pull",pr:5},
+  // HORIZONTAL ROW
+  {id:"bb-row",n:"Barbell bent-over row",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"compound",j:false,m:"Mid back · Lats",c:"Hinge to 45°, pull bar to lower sternum. Squeeze shoulder blades.",p:"horizontal-row",pr:1},
+  {id:"cable-row-close",n:"Seated cable row — close grip",eq:["arcadia-max","triangle-row"],ed:"Arcadia Max + Triangle Row",t:"compound",j:false,m:"Mid back · Rhomboids",c:"Pull to lower sternum, retract shoulder blades fully. No torso swing.",p:"horizontal-row",pr:2},
+  {id:"cable-row-wide",n:"Cable row — wide grip",eq:["arcadia-max","lat-bar-48"],ed:'Arcadia Max + 48" Lat Bar',t:"compound",j:false,m:"Back · Biceps",c:"Wide grip, pull to sternum. Elbows flare slightly, squeeze shoulder blades.",p:"horizontal-row",pr:3},
+  {id:"cs-db-row",n:"Chest-supported dumbbell row",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"compound",j:true,m:"Upper back",c:"Bench at 30°, chest against pad. Row to hip, squeeze at top, 2s negative.",p:"horizontal-row",pr:4},
+  {id:"machine-row",n:"Machine seated row",eq:["seated-row-m"],ed:"Seated Row Machine",t:"compound",j:true,m:"Mid back · Lats",c:"Chest against pad, pull handles back. Squeeze shoulder blades together.",p:"horizontal-row",pr:3},
+  {id:"single-arm-row",n:"Single-arm dumbbell row",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"compound",j:false,m:"Lats · Upper back",c:"One hand on bench, row dumbbell to hip. Squeeze at top, slow lower.",p:"horizontal-row",pr:5},
+  {id:"trx-row",n:"TRX inverted row",eq:["trx"],ed:"TRX",t:"compound",j:true,m:"Back · Biceps",c:"Lean back, pull chest to handles. Adjust foot position for difficulty.",p:"horizontal-row",pr:6},
+  // FACE PULL
+  {id:"cable-face-pull",n:"Face pull",eq:["arcadia-max","tricep-rope"],ed:"Arcadia Max + Tricep Rope",t:"isolation",j:true,m:"Rear delt · Rotator cuff",c:"High pulley, rope to face, externally rotate at end. Hold 1s.",p:"face-pull",pr:1},
+  {id:"rear-delt-m",n:"Rear delt machine",eq:["rear-delt-m"],ed:"Rear Delt Machine",t:"isolation",j:true,m:"Rear delt",c:"Chest against pad, arms sweep back. Squeeze at full contraction.",p:"face-pull",pr:2},
+  {id:"band-pull-apart",n:"Band pull-apart",eq:["resistance-bands"],ed:"Resistance Bands",t:"isolation",j:true,m:"Rear delt · Rotator cuff",c:"Band at chest height, pull apart until arms wide. Squeeze shoulder blades.",p:"face-pull",pr:3},
+  {id:"reverse-cable-fly",n:"Reverse cable fly",eq:["arcadia-max","d-handle"],ed:"Arcadia Max + D Handle",t:"isolation",j:true,m:"Rear delt",c:"Cross cables at shoulder height, sweep arms back. Squeeze at end.",p:"face-pull",pr:2},
+  // BICEP CURL
+  {id:"cable-curl",n:"Cable bicep curl",eq:["arcadia-max","curl-bar"],ed:"Arcadia Max + Curl Bar",t:"isolation",j:false,m:"Biceps",c:"Multi-grip curl bar. Elbows pinned, full extension at bottom.",p:"bicep-curl",pr:1},
+  {id:"incline-db-curl",n:"Incline dumbbell curl",eq:["abx-bench","selecttech"],ed:"ABX + SelectTech",t:"isolation",j:false,m:"Biceps long head",c:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom.",p:"bicep-curl",pr:2},
+  {id:"preacher-curl",n:"Preacher curl",eq:["abx-preacher","selecttech"],ed:"ABX Preacher + SelectTech",t:"isolation",j:false,m:"Biceps short head",c:"Armpits against pad, lower to near-full extension — keep slight bend to protect tendon. Curl to shoulder, control negative.",p:"bicep-curl",pr:3},
+  {id:"bb-curl",n:"Barbell curl",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"isolation",j:false,m:"Biceps",c:"Shoulder-width grip, elbows pinned. Curl to shoulders, slow negative.",p:"bicep-curl",pr:2},
+  {id:"ez-curl",n:"EZ bar curl",eq:["ez-curl-bar"],ed:"EZ Curl Bar",t:"isolation",j:true,m:"Biceps",c:"Angled grip reduces wrist strain. Curl with full ROM.",p:"bicep-curl",pr:3},
+  {id:"standing-db-curl",n:"Standing dumbbell curl",eq:["selecttech"],ed:"SelectTech",t:"isolation",j:false,m:"Biceps",c:"Alternating or together. Full extension, squeeze at top. No swinging.",p:"bicep-curl",pr:4},
+  {id:"machine-preacher",n:"Machine preacher curl",eq:["preacher-m"],ed:"Preacher Machine",t:"isolation",j:true,m:"Biceps",c:"Pad supports arms. Curl to full contraction, controlled negative.",p:"bicep-curl",pr:4},
+  {id:"hammer-curl",n:"Hammer curl",eq:["selecttech"],ed:"SelectTech",t:"isolation",j:true,m:"Biceps · Forearms",c:"Neutral grip, curl to shoulders. Works brachialis for arm thickness.",p:"bicep-curl",pr:5},
+  // SQUAT
+  {id:"bb-squat",n:"Barbell back squat",eq:["olympic-barbell","weight-plates","squat-rack"],ed:"Barbell + Rack",t:"compound",j:false,m:"Quads · Glutes",c:"Bar on upper back, sit to parallel or below. Drive through heels.",p:"squat",pr:1},
+  {id:"bb-front-squat",n:"Barbell front squat",eq:["olympic-barbell","weight-plates","squat-rack"],ed:"Barbell + Rack",t:"compound",j:false,m:"Quads · Core",c:"Bar on front delts, elbows high. Sit deep, upright torso.",p:"squat",pr:2},
+  {id:"goblet-squat",n:"Dumbbell goblet squat",eq:["selecttech"],ed:"SelectTech",t:"compound",j:true,m:"Quads · Glutes",c:"Hold dumbbell at chest, sit deep, drive through heels. Knees track over toes.",p:"squat",pr:3},
+  {id:"hack-squat-m",n:"Hack squat",eq:["hack-squat"],ed:"Hack Squat Machine",t:"compound",j:true,m:"Quads · Glutes",c:"Shoulders under pads, feet shoulder-width. Lower deep, press up.",p:"squat",pr:2},
+  {id:"leg-press-ex",n:"Leg press",eq:["leg-press"],ed:"Leg Press Machine",t:"compound",j:true,m:"Quads · Glutes",c:"Feet shoulder-width on platform. Lower until 90°, press up. Don't lock knees.",p:"squat",pr:3},
+  {id:"smith-squat",n:"Smith machine squat",eq:["smith-machine"],ed:"Smith Machine",t:"compound",j:false,m:"Quads · Glutes",c:"Bar on back, feet slightly forward. Squat to parallel.",p:"squat",pr:5},
+  {id:"bw-squat",n:"Bodyweight squat",eq:[],ed:"Bodyweight",t:"compound",j:true,m:"Quads · Glutes",c:"Feet shoulder-width, sit deep, drive up. Arms forward for balance.",p:"squat",pr:8},
+  // HINGE
+  {id:"bb-deadlift",n:"Barbell deadlift",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"compound",j:false,m:"Hamstrings · Glutes · Back",c:"Bar over mid-foot, hip hinge, grip just outside knees. Drive through floor.",p:"hinge",pr:1},
+  {id:"trap-bar-dl",n:"Trap bar deadlift",eq:["trap-bar","weight-plates"],ed:"Trap Bar",t:"compound",j:true,m:"Quads · Glutes · Back",c:"Step inside bar, neutral grip. Push floor away, stand tall.",p:"hinge",pr:2},
+  {id:"db-rdl",n:"Dumbbell Romanian deadlift",eq:["selecttech"],ed:"SelectTech",t:"compound",j:false,m:"Hamstrings · Glutes",c:"Soft knees, hinge at hips, dumbbells trace shins. Feel hamstring stretch.",p:"hinge",pr:3},
+  {id:"bb-rdl",n:"Barbell Romanian deadlift",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"compound",j:false,m:"Hamstrings · Glutes",c:"Bar at hips, hinge back, bar traces thighs. Deep stretch, squeeze glutes up.",p:"hinge",pr:2},
+  {id:"cable-rdl",n:"Cable Romanian deadlift",eq:["arcadia-max","straight-bar"],ed:"Arcadia Max + Straight Bar",t:"compound",j:false,m:"Hamstrings · Glutes",c:"Face away from low pulley, bar between legs. Hinge, feel stretch, squeeze up.",p:"hinge",pr:4},
+  {id:"cable-pull-thru",n:"Cable pull-through",eq:["arcadia-max","tricep-rope"],ed:"Arcadia Max + Tricep Rope",t:"compound",j:true,m:"Glutes · Hamstrings",c:"Rope between legs, hinge forward, drive hips through. Squeeze glutes at lockout.",p:"hinge",pr:5},
+  {id:"kb-swing",n:"Kettlebell swing",eq:["kettlebells"],ed:"Kettlebells",t:"compound",j:false,m:"Glutes · Hamstrings",c:"Explosive hip hinge, bell to chest height. Squeeze glutes at top.",p:"hinge",pr:4},
+  // LUNGE
+  {id:"bss",n:"Bulgarian split squat",eq:["selecttech","abx-bench"],ed:"SelectTech + ABX",t:"compound",j:true,m:"Quads · Glutes",c:"Rear foot on bench, dumbbells at sides. Lower until front thigh parallel.",p:"lunge",pr:1},
+  {id:"db-rev-lunge",n:"Dumbbell reverse lunge",eq:["selecttech"],ed:"SelectTech",t:"compound",j:true,m:"Quads · Glutes",c:"Step back, lower until front thigh parallel. Drive through front heel.",p:"lunge",pr:2},
+  {id:"bb-walking-lunge",n:"Barbell walking lunge",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"compound",j:false,m:"Quads · Glutes",c:"Bar on back, step forward into lunge. Alternate legs, keep torso upright.",p:"lunge",pr:3},
+  {id:"goblet-lunge",n:"Goblet walking lunge",eq:["selecttech"],ed:"SelectTech",t:"compound",j:true,m:"Quads · Glutes",c:"Dumbbell at chest, step forward into lunge. Great for stability work.",p:"lunge",pr:4},
+  {id:"bw-lunge",n:"Bodyweight lunge",eq:[],ed:"Bodyweight",t:"compound",j:true,m:"Quads · Glutes",c:"Step back into lunge, drive through front heel. Alternate legs.",p:"lunge",pr:6},
+  // LEG EXTENSION
+  {id:"machine-leg-ext",n:"Machine leg extension",eq:["leg-ext-m"],ed:"Leg Extension Machine",t:"isolation",j:false,m:"Quads",c:"Full extension, 1s squeeze at top, controlled negative.",p:"leg-ext",pr:1},
+  {id:"abx-leg-ext",n:"Leg extension",eq:["abx-leg"],ed:"ABX Leg Developer",t:"isolation",j:false,m:"Quads",c:"Full extension, 1s squeeze at top, controlled 3s negative.",p:"leg-ext",pr:2},
+  {id:"cable-leg-ext",n:"Cable leg extension",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Quads",c:"Seated facing away from cable. Extend knee fully, squeeze at top.",p:"leg-ext",pr:3},
+  {id:"bw-leg-ext",n:"Bodyweight sissy squat",eq:[],ed:"Bodyweight",t:"isolation",j:false,m:"Quads",c:"Stand tall, lean back bending only at knees. Lower slowly, push back up. Hold something for balance.",p:"leg-ext",pr:5},
+  // LEG CURL
+  {id:"lying-leg-curl",n:"Lying leg curl",eq:["leg-curl-m"],ed:"Lying Leg Curl Machine",t:"isolation",j:false,m:"Hamstrings",c:"Lie face down, curl past 90°, squeeze at peak. Slow return.",p:"leg-curl",pr:1},
+  {id:"seated-leg-curl-ex",n:"Seated leg curl",eq:["seated-leg-curl"],ed:"Seated Leg Curl Machine",t:"isolation",j:false,m:"Hamstrings",c:"Seated, curl behind pad. Squeeze at full contraction.",p:"leg-curl",pr:2},
+  {id:"abx-ham-curl",n:"Hamstring curl",eq:["abx-leg"],ed:"ABX Leg Developer",t:"isolation",j:false,m:"Hamstrings",c:"Curl past 90°, squeeze at peak, slow eccentric release.",p:"leg-curl",pr:3},
+  {id:"cable-ham-curl",n:"Cable hamstring curl",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Hamstrings",c:"Standing, curl heel to glute. Squeeze at top, controlled lower.",p:"leg-curl",pr:4},
+  {id:"nordic-curl",n:"Nordic hamstring curl",eq:[],ed:"Bodyweight",t:"isolation",j:false,m:"Hamstrings",c:"Kneel, slowly lower torso forward. Use hands to catch if needed. Build up slowly.",p:"leg-curl",pr:5},
+  // GLUTE ISOLATION
+  {id:"hip-thrust-m",n:"Machine hip thrust",eq:["hip-thrust-m"],ed:"Hip Thrust Machine",t:"compound",j:true,m:"Glutes",c:"Shoulders on pad, drive hips up. Squeeze glutes hard at top. Full lockout.",p:"glute-iso",pr:1},
+  {id:"cable-kickback",n:"Cable glute kickback",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Glutes",c:"Anchor low, face machine. Kick leg straight back, squeeze glute at top.",p:"glute-iso",pr:2},
+  {id:"db-hip-thrust",n:"Dumbbell hip thrust",eq:["selecttech","abx-bench"],ed:"SelectTech + ABX",t:"compound",j:true,m:"Glutes",c:"Shoulders on bench, dumbbell on hips. Drive up, squeeze glutes at top.",p:"glute-iso",pr:3},
+  {id:"ghd-raise",n:"GHD hip extension",eq:["ghd"],ed:"GHD",t:"compound",j:false,m:"Glutes · Hamstrings",c:"Hips on pad, lower torso, drive up with glutes. Squeeze at top.",p:"glute-iso",pr:2},
+  {id:"glute-bridge",n:"Glute bridge",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Glutes",c:"Lie on back, feet flat, drive hips up. Squeeze glutes at top, 2s hold.",p:"glute-iso",pr:5},
+  // HIP ABDUCTION
+  {id:"cable-abd",n:"Cable hip abduction",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Glutes · Hip abductors",c:"Anchor low, stand sideways. Sweep leg outward, control the return.",p:"hip-abd",pr:1},
+  {id:"machine-abd",n:"Machine hip abduction",eq:["hip-abd-m"],ed:"Hip Abduction Machine",t:"isolation",j:true,m:"Glutes · Hip abductors",c:"Press knees outward against pads. Squeeze at full range, controlled return.",p:"hip-abd",pr:2},
+  {id:"band-abd",n:"Band hip abduction",eq:["resistance-bands"],ed:"Resistance Bands",t:"isolation",j:true,m:"Glutes · Hip abductors",c:"Band around knees, press outward. Maintain tension throughout.",p:"hip-abd",pr:3},
+  // HIP ADDUCTION
+  {id:"machine-add",n:"Machine hip adduction",eq:["hip-add-m"],ed:"Hip Adduction Machine",t:"isolation",j:true,m:"Inner thighs · Hip adductors",c:"Knees against pads, squeeze inward. Controlled return — don't let weight slam.",p:"hip-add",pr:1},
+  {id:"cable-add",n:"Cable hip adduction",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Inner thighs · Hip adductors",c:"Anchor low, stand sideways. Sweep working leg across body, squeeze at center.",p:"hip-add",pr:2},
+  {id:"band-add",n:"Band hip adduction",eq:["resistance-bands"],ed:"Resistance Bands",t:"isolation",j:true,m:"Inner thighs · Hip adductors",c:"Band anchored to side, sweep leg inward across body. Control the return.",p:"hip-add",pr:3},
+  // CALF
+  {id:"machine-calf",n:"Machine standing calf raise",eq:["calf-raise-m"],ed:"Calf Raise Machine",t:"isolation",j:false,m:"Calves",c:"Shoulders under pads, full stretch at bottom, peak squeeze at top.",p:"calf",pr:1},
+  {id:"db-calf",n:"Standing dumbbell calf raise",eq:["selecttech"],ed:"SelectTech",t:"isolation",j:false,m:"Calves",c:"Dumbbell in one hand, ball of foot on step. Full stretch, peak squeeze.",p:"calf",pr:2},
+  {id:"seated-calf-ex",n:"Seated calf raise",eq:["seated-calf-m"],ed:"Seated Calf Machine",t:"isolation",j:false,m:"Calves (soleus)",c:"Pads on thighs, press through balls of feet. Slow and controlled.",p:"calf",pr:3},
+  {id:"smith-calf",n:"Smith machine calf raise",eq:["smith-machine"],ed:"Smith Machine",t:"isolation",j:false,m:"Calves",c:"Bar on back, stand on raised surface. Full ROM calf raises.",p:"calf",pr:4},
+  {id:"bw-calf",n:"Bodyweight calf raise",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Calves",c:"Stand on step edge, raise and lower through full range. High reps.",p:"calf",pr:6},
+  // CORE FLEXION
+  {id:"cable-crunch",n:"Cable crunch",eq:["arcadia-max","tricep-rope"],ed:"Arcadia Max + Tricep Rope",t:"isolation",j:true,m:"Rectus abdominis",c:"Kneel facing pulley, rope behind head. Crunch down, round spine, exhale hard.",p:"core-flex",pr:1},
+  {id:"decline-situp",n:"Decline sit-up",eq:["abx-situp"],ed:"ABX Sit-Up",t:"isolation",j:false,m:"Abs",c:"Feet hooked, hands across chest. Controlled ascent, slow descent.",p:"core-flex",pr:2},
+  {id:"ab-machine-ex",n:"Ab crunch machine",eq:["ab-crunch-m"],ed:"Ab Crunch Machine",t:"isolation",j:true,m:"Abs",c:"Select weight, crunch forward. Controlled through full range.",p:"core-flex",pr:3},
+  {id:"crunch",n:"Crunch",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Abs",c:"Hands behind head, curl shoulders off floor. Exhale on crunch, controlled lower.",p:"core-flex",pr:5},
+  {id:"ab-wheel-ex",n:"Ab wheel rollout",eq:["ab-wheel"],ed:"Ab Wheel",t:"isolation",j:false,m:"Abs · Core",c:"Kneel, roll wheel forward, extend body. Pull back with abs. Stay tight.",p:"core-flex",pr:3},
+  // CORE ANTI-MOVEMENT
+  {id:"pallof",n:"Pallof press",eq:["arcadia-max","d-handle"],ed:"Arcadia Max + D Handle",t:"isolation",j:true,m:"Core stability",c:"Stand sideways to cable, press handle straight out. Resist rotation. Hold 2s.",p:"core-anti",pr:1},
+  {id:"dead-bug",n:"Dead bug",eq:[],ed:"Floor",t:"isolation",j:true,m:"Deep core · Lumbar",c:"Back pressed flat to floor. Extend opposite arm and leg. Exhale, 3s hold.",p:"core-anti",pr:2},
+  {id:"plank",n:"Plank",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Core",c:"Forearms and toes, body straight. Hold 30–60s. Squeeze everything.",p:"core-anti",pr:3},
+  {id:"trx-fallout",n:"TRX fallout",eq:["trx"],ed:"TRX",t:"isolation",j:true,m:"Core · Shoulders",c:"Hands in TRX, lean forward into extended plank. Pull back with core. Like an ab wheel.",p:"core-anti",pr:2},
+  {id:"band-pallof",n:"Band Pallof press",eq:["resistance-bands"],ed:"Resistance Bands",t:"isolation",j:true,m:"Core stability",c:"Band anchored at chest height. Press out, resist rotation. Hold 2s extended.",p:"core-anti",pr:2},
+  // CORE ROTATION
+  {id:"cable-woodchop",n:"Cable woodchop",eq:["arcadia-max","sports-handle"],ed:"Arcadia Max + Sports Handle",t:"isolation",j:false,m:"Obliques · Core rotation",c:"High-to-low diagonal chop. Rotate through hips and torso, arms extended.",p:"core-rotation",pr:1},
+  {id:"cable-woodchop-low",n:"Cable low-to-high woodchop",eq:["arcadia-max","sports-handle"],ed:"Arcadia Max + Sports Handle",t:"isolation",j:false,m:"Obliques · Core rotation",c:"Low pulley, rotate upward across body. Drive through hips.",p:"core-rotation",pr:2},
+  {id:"russian-twist",n:"Russian twist",eq:["selecttech"],ed:"SelectTech",t:"isolation",j:false,m:"Obliques",c:"Seated, lean back, rotate dumbbell side to side. Control the movement.",p:"core-rotation",pr:3},
+  // CORE HANG
+  {id:"knee-raise",n:"Knee raise on dip station",eq:["abx-dip"],ed:"ABX Dip",t:"isolation",j:true,m:"Lower abs · Hip flexors",c:"Grip dip handles, raise knees to chest. Controlled lower. No swinging.",p:"core-hang",pr:1},
+  {id:"hanging-leg-raise",n:"Hanging leg raise",eq:["pull-up-bar"],ed:"Pull-Up Bar",t:"isolation",j:false,m:"Lower abs · Hip flexors",c:"Hang from bar, raise legs to 90°. Control the descent.",p:"core-hang",pr:2},
+  {id:"captains-chair-ex",n:"Captain's chair leg raise",eq:["captains-chair"],ed:"Captain's Chair",t:"isolation",j:true,m:"Lower abs",c:"Arms on pads, raise knees to chest. Controlled lower.",p:"core-hang",pr:3},
+  {id:"lying-leg-raise",n:"Lying leg raise",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Lower abs · Hip flexors",c:"Lie flat, hands under hips. Raise legs to 90°, lower slowly without touching floor.",p:"core-hang",pr:4},
+  {id:"reverse-crunch",n:"Reverse crunch",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Lower abs",c:"Lie flat, knees bent. Curl hips off floor bringing knees toward chest. Controlled lower.",p:"core-hang",pr:5},
+  // PLYOMETRIC / POWER
+  {id:"box-jump",n:"Box jump",eq:["plyo-box"],ed:"Plyo Box",t:"compound",j:false,m:"Quads · Glutes · Calves",c:"Stand facing box, swing arms, explode up. Land softly with knees bent. Step down.",p:"plyo",pr:1},
+  {id:"box-step-up",n:"Dumbbell box step-up",eq:["plyo-box","selecttech"],ed:"Plyo Box + SelectTech",t:"compound",j:true,m:"Quads · Glutes",c:"Dumbbells at sides, step up driving through heel. Full lockout at top. Alternate legs.",p:"plyo",pr:2},
+  {id:"depth-jump",n:"Depth jump",eq:["plyo-box"],ed:"Plyo Box",t:"compound",j:false,m:"Quads · Glutes · Calves",c:"Step off box, land with knees bent absorbing through legs — avoid landing on heels. Immediately explode upward. Minimize ground contact.",p:"plyo",pr:3},
+  {id:"jump-squat",n:"Jump squat",eq:[],ed:"Bodyweight",t:"compound",j:false,m:"Quads · Glutes · Calves",c:"Squat down, explode up, land soft. Reset between reps. Maximum power output.",p:"plyo",pr:4},
+  {id:"db-jump-squat",n:"Dumbbell jump squat",eq:["selecttech"],ed:"SelectTech",t:"compound",j:false,m:"Quads · Glutes · Calves",c:"Light dumbbells at sides, squat and explode up. Land soft, control the weight.",p:"plyo",pr:3},
+  {id:"broad-jump",n:"Standing broad jump",eq:[],ed:"Bodyweight",t:"compound",j:false,m:"Quads · Glutes · Full body",c:"Swing arms, jump forward as far as possible. Land soft with knees bent. Walk back, repeat.",p:"plyo",pr:5},
+  {id:"med-ball-slam",n:"Medicine ball slam",eq:["medicine-ball"],ed:"Medicine Ball",t:"compound",j:false,m:"Core · Shoulders · Full body",c:"Lift ball overhead, slam down hard. Squat to pick up. Explosive and fast.",p:"full-body",pr:3},
+  {id:"med-ball-throw",n:"Medicine ball chest pass",eq:["medicine-ball"],ed:"Medicine Ball",t:"compound",j:true,m:"Chest · Triceps · Core",c:"Hold at chest, throw against wall explosively. Catch and repeat. Power output.",p:"chest-press",pr:9},
+  {id:"med-ball-rotational",n:"Medicine ball rotational throw",eq:["medicine-ball"],ed:"Medicine Ball",t:"compound",j:false,m:"Obliques · Core rotation",c:"Stand sideways to wall, rotate and throw. Catch, reset, repeat. Explosive core.",p:"core-rotation",pr:4},
+  // WEIGHTED BODYWEIGHT
+  {id:"weighted-dip",n:"Weighted dip",eq:["abx-dip","dip-belt"],ed:"ABX Dip + Dip Belt",t:"compound",j:false,m:"Triceps · Chest",c:"Belt with plates, lean forward slightly. Lower until upper arms parallel to floor — do not go deeper. Press up powerfully, lock out elbows.",p:"tricep-push",pr:1},
+  {id:"weighted-pullup",n:"Weighted pull-up",eq:["pull-up-bar","dip-belt"],ed:"Pull-Up Bar + Dip Belt",t:"compound",j:false,m:"Lats · Biceps",c:"Belt with plates, full dead hang. Pull chin over bar. Controlled lower.",p:"vertical-pull",pr:1},
+  {id:"weighted-chinup",n:"Weighted chin-up",eq:["pull-up-bar","dip-belt"],ed:"Pull-Up Bar + Dip Belt",t:"compound",j:false,m:"Lats · Biceps",c:"Belt with plates, underhand grip. Pull chin over bar. Great for bicep overload.",p:"vertical-pull",pr:2},
+  // BALANCE / STABILITY
+  {id:"bosu-squat",n:"Bosu ball squat",eq:["bosu-ball"],ed:"Bosu Ball",t:"compound",j:true,m:"Quads · Glutes · Core",c:"Stand on flat side up. Squat with control — core engagement is the focus.",p:"squat",pr:7},
+  {id:"bosu-lunge",n:"Bosu ball lunge",eq:["bosu-ball"],ed:"Bosu Ball",t:"compound",j:true,m:"Quads · Glutes · Core",c:"Front foot on Bosu, lower into lunge. Challenges balance and ankle stability.",p:"lunge",pr:5},
+  // CABLE ATTACHMENT VARIANTS
+  {id:"vbar-pushdown",n:"V-bar tricep pushdown",eq:["arcadia-max","v-bar"],ed:"Arcadia Max + V-Bar",t:"isolation",j:false,m:"Triceps",c:"Neutral grip on V-bar, elbows pinned. Press down to full lockout. Squeeze.",p:"tricep-push",pr:2},
+  {id:"vbar-row",n:"V-bar cable row",eq:["arcadia-max","v-bar"],ed:"Arcadia Max + V-Bar",t:"compound",j:true,m:"Mid back · Lats",c:"Close neutral grip, pull to lower sternum. Elbows tight to body.",p:"horizontal-row",pr:3},
+  {id:"mag-pulldown",n:"MAG grip lat pulldown",eq:["arcadia-max","mag-grip"],ed:"Arcadia Max + MAG Grip",t:"compound",j:true,m:"Lats",c:"Close neutral grip, pull to upper chest. Elbows drive down and back. Full stretch at top.",p:"vertical-pull",pr:3},
+  {id:"ez-cable-curl",n:"EZ cable curl",eq:["arcadia-max","ez-curl-att"],ed:"Arcadia Max + EZ Curl Att",t:"isolation",j:true,m:"Biceps",c:"Angled grip reduces wrist strain. Elbows pinned, full ROM. Squeeze at top.",p:"bicep-curl",pr:2},
+  {id:"ez-cable-pushdown",n:"EZ bar cable pushdown",eq:["arcadia-max","ez-curl-att"],ed:"Arcadia Max + EZ Curl Att",t:"isolation",j:true,m:"Triceps",c:"Overhand grip on EZ bar, elbows pinned. Press down to full extension.",p:"tricep-push",pr:2},
+  // FIXED WEIGHT ALTERNATIVES
+  {id:"fixed-bb-curl",n:"Fixed barbell curl",eq:["fixed-barbells"],ed:"Fixed Barbells",t:"isolation",j:false,m:"Biceps",c:"Select weight, strict curl. No swinging. Full extension at bottom.",p:"bicep-curl",pr:3},
+  {id:"fixed-bb-ohp",n:"Fixed barbell overhead press",eq:["fixed-barbells"],ed:"Fixed Barbells",t:"compound",j:false,m:"Shoulders",c:"Clean to shoulders, strict press overhead. Good for lighter pressing work.",p:"shoulder-press",pr:5},
+  {id:"fixed-db-curl",n:"Dumbbell curl (fixed)",eq:["dumbbells"],ed:"Dumbbells",t:"isolation",j:false,m:"Biceps",c:"Alternating or together. Full ROM, no swinging. Squeeze at top.",p:"bicep-curl",pr:5},
+  {id:"fixed-db-press",n:"Dumbbell press (fixed)",eq:["dumbbells","abx-bench"],ed:"Dumbbells + Bench",t:"compound",j:false,m:"Chest · Front delt",c:"Same as SelectTech press. Use fixed dumbbells if available.",p:"chest-press",pr:5},
+  {id:"fixed-db-shoulder",n:"Dumbbell shoulder press (fixed)",eq:["dumbbells","abx-bench"],ed:"Dumbbells + Bench",t:"compound",j:false,m:"Shoulders",c:"Seated, press overhead. Works with fixed dumbbells.",p:"shoulder-press",pr:5},
+  {id:"fixed-db-lat-raise",n:"Dumbbell lateral raise (fixed)",eq:["dumbbells"],ed:"Dumbbells",t:"isolation",j:false,m:"Lateral delt",c:"Slight lean forward, raise to shoulder height. Control the descent.",p:"lateral-raise",pr:3},
+  // CARDIO HIIT
+  {id:"peloton-hiit",n:"Peloton HIIT intervals",eq:["peloton"],ed:"Peloton",t:"cardio",j:true,m:"Cardio · Fat burn",c:"30s all-out / 90s easy spin × 10 rounds. Resistance 40–60%.",p:"cardio-hiit",pr:1},
+  {id:"assault-hiit",n:"Assault bike intervals",eq:["assault-bike"],ed:"Assault Bike",t:"cardio",j:true,m:"Cardio · Full body",c:"20s all-out / 40s easy × 10–15 rounds.",p:"cardio-hiit",pr:2},
+  {id:"treadmill-hiit",n:"Treadmill sprint intervals",eq:["treadmill"],ed:"Treadmill",t:"cardio",j:false,m:"Cardio · Legs",c:"30s sprint / 60s walk × 10 rounds. Incline 1–2%.",p:"cardio-hiit",pr:3},
+  {id:"row-hiit",n:"Rowing intervals",eq:["rowing-machine"],ed:"Rowing Machine",t:"cardio",j:true,m:"Cardio · Full body",c:"30s hard / 60s easy × 10 rounds. Focus on drive with legs.",p:"cardio-hiit",pr:2},
+  {id:"jump-rope-hiit",n:"Jump rope intervals",eq:["jump-rope"],ed:"Jump Rope",t:"cardio",j:false,m:"Cardio · Calves",c:"30s fast / 30s rest × 10–15 rounds.",p:"cardio-hiit",pr:4},
+  {id:"elliptical-hiit",n:"Elliptical intervals",eq:["elliptical"],ed:"Elliptical",t:"cardio",j:true,m:"Cardio · Full body",c:"30s high resistance / 60s easy × 10 rounds. Low impact, full body.",p:"cardio-hiit",pr:3},
+  // CARDIO STEADY
+  {id:"treadmill-walk",n:"Treadmill incline walk",eq:["treadmill"],ed:"Treadmill",t:"cardio",j:true,m:"Cardio · Legs",c:"3.5 mph, 8–12% grade. Steady pace, fat-burning zone.",p:"cardio-steady",pr:1},
+  {id:"peloton-steady",n:"Peloton easy spin",eq:["peloton"],ed:"Peloton",t:"cardio",j:true,m:"Cardio",c:"Zone 2, moderate resistance. Recovery pace.",p:"cardio-steady",pr:2},
+  {id:"row-steady",n:"Rowing steady state",eq:["rowing-machine"],ed:"Rowing Machine",t:"cardio",j:true,m:"Cardio · Full body",c:"20 strokes/min, moderate effort. Focus on form.",p:"cardio-steady",pr:3},
+  {id:"stairmaster-ex",n:"StairMaster",eq:["stairmaster"],ed:"StairMaster",t:"cardio",j:true,m:"Cardio · Legs · Glutes",c:"Moderate pace, hands off rails. Great glute activation.",p:"cardio-steady",pr:2},
+  {id:"elliptical-steady",n:"Elliptical steady state",eq:["elliptical"],ed:"Elliptical",t:"cardio",j:true,m:"Cardio · Full body",c:"Moderate resistance, steady pace. Low impact alternative to treadmill.",p:"cardio-steady",pr:3},
+  // FULL BODY
+  {id:"squat-press",n:"Dumbbell squat to press",eq:["selecttech"],ed:"SelectTech",t:"compound",j:false,m:"Full body",c:"Goblet squat into overhead press in one fluid motion. Reset at bottom each rep.",p:"full-body",pr:1},
+  {id:"bb-clean-press",n:"Barbell clean and press",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"compound",j:false,m:"Full body",c:"Clean bar from floor to shoulders, then press overhead. Full-body power.",p:"full-body",pr:2},
+  {id:"db-thruster",n:"Dumbbell thruster",eq:["selecttech"],ed:"SelectTech",t:"compound",j:false,m:"Full body",c:"Front squat into overhead press. Explosive from the bottom. One fluid motion.",p:"full-body",pr:3},
+  {id:"burpee",n:"Burpee",eq:[],ed:"Bodyweight",t:"compound",j:false,m:"Full body",c:"Drop to floor, chest down, push up, jump up. Maximum metabolic output.",p:"full-body",pr:5}
+];
+
+// ===== DAY TEMPLATES =====
+var DAY_TEMPLATES = {
+mike:[
+  {name:"Upper Push",short:"D1 Push",muscles:"Chest · Shoulders · Triceps",
+   note:"Cable-dominant pressing reduces rotator cuff stress. Prioritize full ROM over load.",
+   wup:[{t:"Reformer shoulder mobility",eq:["reformer"]},{t:"Peloton easy 5 min spin",eq:["peloton"]},{t:"5 min arm circles + band pull-aparts",eq:[]}],
+   fin:[{t:"10 min treadmill incline walk — 3.5 mph, 8–10% grade",eq:["treadmill"]},{t:"10 min Peloton Zone 2",eq:["peloton"]},{t:"10 min brisk walk",eq:[]}],
+   slots:[{p:"chest-press"},{p:"shoulder-press"},{p:"chest-fly"},{p:"chest-press"},{p:"lateral-raise"},{p:"tricep-push"},{p:"tricep-ext"},{p:"core-hang"}]},
+  {name:"Lower Body",short:"D2 Legs",muscles:"Quads · Hamstrings · Glutes · Calves",
+   note:"Biggest metabolic driver. Push progressive overload on squat and hinge patterns.",
+   wup:[{t:"Reformer footwork + glute activation",eq:["reformer"]},{t:"5 min bodyweight squats + hip circles",eq:[]}],
+   fin:[{t:"15 min treadmill incline walk — 3.5–4 mph, 10–12% grade",eq:["treadmill"]},{t:"15 min Peloton Zone 2",eq:["peloton"]},{t:"10 min walk",eq:[]}],
+   slots:[{p:"squat"},{p:"hinge"},{p:"hinge"},{p:"leg-ext"},{p:"leg-curl"},{p:"hip-abd"},{p:"calf"}]},
+  {name:"Upper Pull",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts",
+   note:"Face pulls every pull day — non-negotiable for shoulder health. Form over load on curls.",
+   wup:[{t:"Reformer upper back — thoracic extension, scapular retraction",eq:["reformer"]},{t:"5 min band pull-aparts + arm swings",eq:[]}],
+   fin:[{t:"10 min Peloton Zone 2",eq:["peloton"]},{t:"10 min treadmill walk",eq:["treadmill"]},{t:"10 min easy walk",eq:[]}],
+   slots:[{p:"vertical-pull"},{p:"horizontal-row"},{p:"face-pull"},{p:"horizontal-row"},{p:"bicep-curl"},{p:"bicep-curl"},{p:"bicep-curl"},{p:"core-rotation"}]},
+  {name:"Cardio + Core",short:"D4 Core",muscles:"Cardio · Abs · Core",
+   note:"Best day to train fasted. Keep protein high post-session.",
+   wup:[{t:"Reformer warm-up — spine mobilization",eq:["reformer"]},{t:"5 min easy movement",eq:[]}],
+   fin:[{t:"Reformer core integration + spine decompression",eq:["reformer"]},{t:"5 min stretching",eq:[]}],
+   slots:[{p:"cardio-hiit"},{p:"core-flex"},{p:"core-anti"},{p:"core-rotation"},{p:"core-flex"},{p:"core-anti"}]},
+  {name:"Full Body Metabolic",short:"D5 Circuit",muscles:"Full Body · Metabolic",
+   note:"Highest weekly caloric output. Circuit keeps HR elevated.",
+   wup:[{t:"Reformer — thoracic rotation, hip flexor lengthening",eq:["reformer"]},{t:"5 min bodyweight warm-up",eq:[]}],
+   fin:[{t:"Reformer — spine decompression, full cool-down",eq:["reformer"]},{t:"10 min treadmill walk",eq:["treadmill"]},{t:"5 min stretching",eq:[]}],
+   slots:[{p:"full-body"},{p:"horizontal-row"},{p:"tricep-push"},{p:"vertical-pull"},{p:"lunge"},{p:"hinge"},{p:"lunge"},{p:"lateral-raise"},{p:"core-flex"}]}
+],
+partner:[
+  {name:"Upper Push + Core",short:"D1 Push",muscles:"Chest · Shoulders · Triceps · Abs",
+   note:"Cable-dominant pressing is joint-friendly. Full ROM over load — always.",
+   wup:[{t:"Reformer — shoulder circles, chest opener",eq:["reformer"]},{t:"5 min arm circles + light cardio",eq:[]}],
+   fin:[{t:"5 min treadmill incline walk — 3.0 mph, 8% grade",eq:["treadmill"]},{t:"5 min Peloton Zone 2",eq:["peloton"]},{t:"5 min walk",eq:[]}],
+   slots:[{p:"chest-press"},{p:"shoulder-press"},{p:"chest-fly"},{p:"lateral-raise"},{p:"tricep-push"},{p:"core-flex"},{p:"core-anti"}]},
+  {name:"Lower Body A",short:"D2 Legs",muscles:"Quads · Glutes · Calves",
+   note:"Glute activation in warm-up is key. Reformer footwork primes squat and lunge patterns.",
+   wup:[{t:"Reformer — footwork series, glute bridges, hip alignment",eq:["reformer"]},{t:"5 min bodyweight squats + glute bridges",eq:[]}],
+   fin:[{t:"10 min treadmill incline walk — 3.5 mph, 10% grade",eq:["treadmill"]},{t:"10 min Peloton Zone 2",eq:["peloton"]},{t:"5 min walk",eq:[]}],
+   slots:[{p:"squat"},{p:"lunge"},{p:"hinge"},{p:"leg-ext"},{p:"hip-abd"},{p:"calf"}]},
+  {name:"Upper Pull + Core",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts · Core",
+   note:"Face pulls every pull day — non-negotiable for shoulder health and posture.",
+   wup:[{t:"Reformer — scapular retraction, thoracic extension",eq:["reformer"]},{t:"5 min band pull-aparts + arm swings",eq:[]}],
+   fin:[{t:"5 min Peloton easy spin",eq:["peloton"]},{t:"5 min treadmill walk",eq:["treadmill"]},{t:"5 min walk",eq:[]}],
+   slots:[{p:"vertical-pull"},{p:"horizontal-row"},{p:"face-pull"},{p:"bicep-curl"},{p:"bicep-curl"},{p:"core-anti"},{p:"core-rotation"}]},
+  {name:"Lower Body B + Metabolic",short:"D4 Posterior",muscles:"Hamstrings · Glutes · Full Body",
+   note:"Posterior chain focus. The metabolic finisher keeps heart rate elevated.",
+   wup:[{t:"Reformer — hip flexor lengthening, hamstring sweeps",eq:["reformer"]},{t:"5 min hip circles + bodyweight hinges",eq:[]}],
+   fin:[{t:"10 min Peloton intervals — 20s sprint / 40s recovery × 10",eq:["peloton"]},{t:"10 min treadmill intervals",eq:["treadmill"]},{t:"5 min bodyweight circuit",eq:[]}],
+   slots:[{p:"full-body"},{p:"hinge"},{p:"lunge"},{p:"leg-curl"},{p:"glute-iso"},{p:"core-flex"}]}
+]};
+
+// ===== EXERCISE GENERATION =====
+function findExercise(pattern, equip, usedIds) {
+  var matches = [];
+  for (var i = 0; i < EXERCISE_DB.length; i++) {
+    var e = EXERCISE_DB[i];
+    if (e.p !== pattern) continue;
+    if (usedIds[e.id]) continue;
+    var ok = true;
+    for (var j = 0; j < e.eq.length; j++) { if (!equip[e.eq[j]]) { ok = false; break; } }
+    if (ok) matches.push(e);
+  }
+  if (!matches.length) return null;
+  matches.sort(function(a,b){return a.pr - b.pr});
+  var b = matches[0];
+  return {id:b.id,name:b.n,equip:b.ed,type:b.t,joint:b.j,muscles:b.m,cue:b.c};
+}
+
+function pickOption(opts, equip) {
+  for (var i = 0; i < opts.length; i++) {
+    var ok = true;
+    for (var j = 0; j < opts[i].eq.length; j++) { if (!equip[opts[i].eq[j]]) { ok = false; break; } }
+    if (ok) return opts[i].t;
+  }
+  return opts[opts.length - 1].t;
+}
+
+function generateDays(profile) {
+  var tmpls = DAY_TEMPLATES[profile];
+  if (!tmpls) return;
+  var equip = (state.equipment && Object.keys(state.equipment).length) ? state.equipment : getDefaultEquipment();
+  var days = [];
+  for (var t = 0; t < tmpls.length; t++) {
+    var tm = tmpls[t];
+    var exercises = [];
+    var usedIds = {};
+    for (var s = 0; s < tm.slots.length; s++) {
+      var ex = findExercise(tm.slots[s].p, equip, usedIds);
+      if (ex) { exercises.push(ex); usedIds[ex.id] = true; }
+    }
+    days.push({name:tm.name,short:tm.short,muscles:tm.muscles,warmup:pickOption(tm.wup,equip),finisher:pickOption(tm.fin,equip),note:tm.note,exercises:exercises});
+  }
+  // Apply saved exercise swaps
+  var swaps = state.exSwaps || {};
+  for (var di = 0; di < days.length; di++) {
+    for (var ei = 0; ei < days[di].exercises.length; ei++) {
+      var swapKey = di + "-" + ei;
+      if (swaps[swapKey]) {
+        var swapId = swaps[swapKey];
+        // Find the exercise in the DB and check equipment is still available
+        for (var si = 0; si < EXERCISE_DB.length; si++) {
+          if (EXERCISE_DB[si].id === swapId) {
+            var ok = true;
+            for (var sj = 0; sj < EXERCISE_DB[si].eq.length; sj++) {
+              if (!equip[EXERCISE_DB[si].eq[sj]]) { ok = false; break; }
+            }
+            if (ok) {
+              var b = EXERCISE_DB[si];
+              days[di].exercises[ei] = {id:b.id,name:b.n,equip:b.ed,type:b.t,joint:b.j,muscles:b.m,cue:b.c};
+            } else {
+              delete swaps[swapKey]; // equipment no longer available, clear swap
+            }
+            break;
+          }
+        }
+      }
+    }
+  }
+  PROGRAMS[profile].generatedDays = days;
+}
+
+// ===== ACTIVE PROGRAM =====
+var PHASES, DAYS, NUM_DAYS;
+function setActiveProgram(p) {
+  PHASES = PROGRAMS[p].phases;
+  generateDays(p);
+  DAYS = PROGRAMS[p].generatedDays || PROGRAMS[p].days;
+  NUM_DAYS = DAYS.length;
+}
 
 // ===== STATE =====
 var state = {
+  profile: "mike",
   week: 1,
   day: 0,
   view: "workout",
@@ -549,6 +1146,8 @@ var state = {
   bodyStats: {},
   dayNotes: {},
   sessionTimes: {},
+  equipment: {},
+  exSwaps: {},
   sidebarOpen: false,
   startDate: null,
   progressDay: -1
@@ -560,42 +1159,85 @@ var sessionInterval = null;
 var undoStack = [];
 var progressSearch = "";
 
+function sk(key) { return "mk52-" + state.profile + "-" + key; }
+
+function migrateOldData() {
+  try {
+    var old = localStorage.getItem("mk52-ex");
+    if (old && !localStorage.getItem("mk52-mike-ex")) {
+      var keys = ["ex","logs","bodystats","daynotes","sessiontimes","week","day","startdate"];
+      for (var i = 0; i < keys.length; i++) {
+        var v = localStorage.getItem("mk52-" + keys[i]);
+        if (v) localStorage.setItem("mk52-mike-" + keys[i], v);
+      }
+    }
+  } catch(e) {}
+}
+
 function loadState() {
   try {
-    var ex = localStorage.getItem("mk52-ex");
-    if (ex) state.completed = JSON.parse(ex);
-    var w = localStorage.getItem("mk52-week");
-    if (w) state.week = parseInt(w, 10) || 1;
-    var d = localStorage.getItem("mk52-day");
-    if (d) state.day = parseInt(d, 10) || 0;
+    migrateOldData();
+    var p = localStorage.getItem("mk52-profile");
+    if (p && PROGRAMS[p]) state.profile = p;
+    setActiveProgram(state.profile);
+    loadProfileState();
     var v = localStorage.getItem("mk52-view");
     if (v) state.view = v;
-    var sd = localStorage.getItem("mk52-startdate");
-    if (sd) state.startDate = sd;
-    var lg = localStorage.getItem("mk52-logs");
-    if (lg) state.logs = JSON.parse(lg);
-    var bs = localStorage.getItem("mk52-bodystats");
-    if (bs) state.bodyStats = JSON.parse(bs);
-    var dn = localStorage.getItem("mk52-daynotes");
-    if (dn) state.dayNotes = JSON.parse(dn);
-    var st = localStorage.getItem("mk52-sessiontimes");
-    if (st) state.sessionTimes = JSON.parse(st);
+  } catch(e) {}
+}
+
+function loadProfileState() {
+  try {
+    var ex = localStorage.getItem(sk("ex"));
+    state.completed = ex ? JSON.parse(ex) : {};
+    var lg = localStorage.getItem(sk("logs"));
+    state.logs = lg ? JSON.parse(lg) : {};
+    var bs = localStorage.getItem(sk("bodystats"));
+    state.bodyStats = bs ? JSON.parse(bs) : {};
+    var dn = localStorage.getItem(sk("daynotes"));
+    state.dayNotes = dn ? JSON.parse(dn) : {};
+    var st = localStorage.getItem(sk("sessiontimes"));
+    state.sessionTimes = st ? JSON.parse(st) : {};
+    var eq = localStorage.getItem(sk("equipment"));
+    state.equipment = eq ? JSON.parse(eq) : getDefaultEquipment();
+    var sw = localStorage.getItem(sk("exswaps"));
+    state.exSwaps = sw ? JSON.parse(sw) : {};
+    var w = localStorage.getItem(sk("week"));
+    state.week = w ? parseInt(w, 10) || 1 : 1;
+    var d = localStorage.getItem(sk("day"));
+    state.day = d ? parseInt(d, 10) || 0 : 0;
+    var sd = localStorage.getItem(sk("startdate"));
+    state.startDate = sd || null;
   } catch(e) {}
 }
 
 function saveState() {
   try {
-    localStorage.setItem("mk52-ex", JSON.stringify(state.completed));
-    localStorage.setItem("mk52-logs", JSON.stringify(state.logs));
-    localStorage.setItem("mk52-bodystats", JSON.stringify(state.bodyStats));
-    localStorage.setItem("mk52-daynotes", JSON.stringify(state.dayNotes));
-    localStorage.setItem("mk52-sessiontimes", JSON.stringify(state.sessionTimes));
-    localStorage.setItem("mk52-week", String(state.week));
-    localStorage.setItem("mk52-day", String(state.day));
+    localStorage.setItem("mk52-profile", state.profile);
+    localStorage.setItem(sk("ex"), JSON.stringify(state.completed));
+    localStorage.setItem(sk("logs"), JSON.stringify(state.logs));
+    localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
+    localStorage.setItem(sk("daynotes"), JSON.stringify(state.dayNotes));
+    localStorage.setItem(sk("sessiontimes"), JSON.stringify(state.sessionTimes));
+    localStorage.setItem(sk("equipment"), JSON.stringify(state.equipment));
+    localStorage.setItem(sk("exswaps"), JSON.stringify(state.exSwaps));
+    localStorage.setItem(sk("week"), String(state.week));
+    localStorage.setItem(sk("day"), String(state.day));
     localStorage.setItem("mk52-view", state.view);
-    if (state.startDate) localStorage.setItem("mk52-startdate", state.startDate);
-    else localStorage.removeItem("mk52-startdate");
+    if (state.startDate) localStorage.setItem(sk("startdate"), state.startDate);
+    else localStorage.removeItem(sk("startdate"));
   } catch(e) {}
+}
+
+function switchProfile(profile) {
+  if (state.profile === profile) return;
+  saveState();
+  state.profile = profile;
+  setActiveProgram(profile);
+  loadProfileState();
+  state.day = Math.min(state.day, NUM_DAYS - 1);
+  saveState();
+  render();
 }
 
 function setStartDate(val) {
@@ -674,7 +1316,7 @@ function dayExCount(week, dayIdx) {
 }
 
 function weekComplete(week) {
-  for (var d = 0; d < 5; d++) {
+  for (var d = 0; d < NUM_DAYS; d++) {
     var c = dayExCount(week, d);
     if (c.done < c.total) return false;
   }
@@ -682,7 +1324,7 @@ function weekComplete(week) {
 }
 
 function weekPartial(week) {
-  for (var d = 0; d < 5; d++) {
+  for (var d = 0; d < NUM_DAYS; d++) {
     var c = dayExCount(week, d);
     if (c.done > 0) return true;
   }
@@ -692,7 +1334,7 @@ function weekPartial(week) {
 function totalWorkoutsDone() {
   var count = 0;
   for (var w = 1; w <= 52; w++) {
-    for (var d = 0; d < 5; d++) {
+    for (var d = 0; d < NUM_DAYS; d++) {
       var c = dayExCount(w, d);
       if (c.done === c.total) count++;
     }
@@ -732,13 +1374,26 @@ function render() {
   renderBottomNav();
   if (state.view === "workout") renderWorkout();
   else if (state.view === "progress") renderProgress();
+  else if (state.view === "equipment") renderEquipment();
+  else if (state.view === "changelog") renderChangelog();
   else renderOverview();
 }
 
 function renderSidebar() {
+  var prog = PROGRAMS[state.profile];
   var phase = getPhase(state.week);
   var wd = weeksDone();
   var tw = totalWorkoutsDone();
+
+  // Profile switcher
+  document.getElementById("sidebarTitle").textContent = prog.name.toUpperCase() + "'S PROGRAM";
+  document.getElementById("sidebarSub").textContent = prog.subtitle;
+  var pnav = '';
+  for (var pk in PROGRAMS) {
+    var cls = pk === state.profile ? " active" : "";
+    pnav += '<button class="nav-btn' + cls + '" onclick="switchProfile(\'' + pk + '\')">' + PROGRAMS[pk].name + '</button>';
+  }
+  document.getElementById("profileNav").innerHTML = pnav;
 
   document.getElementById("sidebarStats").innerHTML =
     '<div class="stat-card"><div class="stat-val bc">' + state.week + '</div><div class="stat-lbl">Week</div></div>' +
@@ -881,7 +1536,7 @@ function renderWorkout() {
 
   // Day tabs
   h += '<div class="day-tabs">';
-  for (var d = 0; d < 5; d++) {
+  for (var d = 0; d < NUM_DAYS; d++) {
     var dc = dayExCount(state.week, d);
     var dCls = "day-tab";
     if (d === state.day) dCls += " active";
@@ -904,15 +1559,16 @@ function renderWorkout() {
   h += '<div class="scheme-card"><div class="scheme-card-val bc">' + cardio.dur + '</div><div class="scheme-card-lbl">Cardio</div></div>';
   h += '</div>';
 
-  // Warm-up & Finisher row
+  // Desktop: two-column layout with sticky muscle map on right
+  var dayHL = getMuscleHighlights(state.day);
+  h += '<div class="workout-layout">';
+  h += '<div class="workout-main-col">';
+
+  // Warm-up & Finisher
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
   h += '<div class="info-block" style="margin-bottom:0"><div class="info-block-label">Warm-Up</div>' + day.warmup + '</div>';
   h += '<div class="info-block" style="margin-bottom:0"><div class="info-block-label">Finisher</div>' + day.finisher + '</div>';
   h += '</div>';
-
-  // Muscle map for current day
-  var dayHL = getMuscleHighlights(state.day);
-  h += '<div class="muscle-map-wrap"><div class="muscle-map-compact">' + buildMuscleMap(dayHL) + '</div></div>';
 
   // Day note
   var dnKey = state.week + "-" + state.day;
@@ -969,10 +1625,11 @@ function renderWorkout() {
     var prevKey = (state.week - 1) + "-" + state.day + "-" + ex.id;
     var prevLog = state.week > 1 ? (state.logs[prevKey] || null) : null;
 
-    h += '<div class="' + exCls + '" data-key="' + key + '" onclick="toggleExpand(this)">';
+    h += '<div class="' + exCls + '" data-key="' + key + '" data-muscles="' + escAttr(ex.muscles) + '" onclick="toggleExpand(this)">';
     h += '<div class="ex-check" onclick="event.stopPropagation();toggleEx(\'' + key + '\')"><div class="ex-check-inner"></div></div>';
     h += '<div class="ex-body">';
-    h += '<div class="ex-name">' + ex.name + ' <a class="ex-link" href="' + exLink(ex.name) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">how to &#8599;</a></div>';
+    h += '<div class="ex-name">' + ex.name + ' <a class="ex-link" href="' + exLink(ex.name) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">how to &#8599;</a>';
+    h += '<span class="ex-swap-btn" onclick="event.stopPropagation();openSwap(' + state.day + ',' + i + ')">swap</span></div>';
     h += '<div class="ex-note">' + ex.cue + '</div>';
     var numSets = parseInt(exScheme.sets) || 3;
     var logSets = (log.sets && log.sets.length) ? log.sets : [];
@@ -1045,6 +1702,11 @@ function renderWorkout() {
   // Protocol note
   h += '<div class="info-block protocol-note"><div class="info-block-label">Protocol Note</div>' + day.note + '</div>';
 
+  h += '</div>'; // close workout-main-col
+  // Sticky muscle map column (visible on desktop, collapses on mobile)
+  h += '<div class="workout-map-sticky"><div class="muscle-map-wrap"><div class="muscle-map-compact">' + buildMuscleMap(dayHL) + '</div></div></div>';
+  h += '</div>'; // close workout-layout
+
   document.getElementById("content").innerHTML = h;
 
   // Auto-scroll week strip
@@ -1061,7 +1723,7 @@ function renderWorkout() {
 }
 
 function renderOverview() {
-  var h = "";
+  var h = '<div class="overview-grid-desktop">';
   for (var i = 0; i < PHASES.length; i++) {
     var p = PHASES[i];
     var totalWeeks = p.end - p.start + 1;
@@ -1092,6 +1754,7 @@ function renderOverview() {
     h += '<div class="overview-progress"><div class="overview-progress-fill" style="width:' + pct + '%;background:' + p.color + '"></div></div>';
     h += '</div>';
   }
+  h += '</div>';
   document.getElementById("content").innerHTML = h;
 }
 
@@ -1105,7 +1768,7 @@ function renderProgress() {
   for (var w = 1; w <= 52; w++) {
     var wDone = weekComplete(w);
     var wPartial = weekPartial(w);
-    for (var d = 0; d < 5; d++) {
+    for (var d = 0; d < NUM_DAYS; d++) {
       var dc = dayExCount(w, d);
       var cls = "streak-cell";
       if (dc.done === dc.total && dc.total > 0) cls += " full";
@@ -1164,10 +1827,12 @@ function renderProgress() {
   h += '</div></div>';
 
   // Charts
+  h += '<div class="chart-grid-desktop">';
   h += '<div class="chart-card"><div class="chart-title">Key Lifts Progression</div><canvas class="chart-canvas" id="chartKeyLifts"></canvas></div>';
   h += '<div class="chart-card"><div class="chart-title">Estimated 1RM Trend</div><canvas class="chart-canvas" id="chartE1RM"></canvas></div>';
   h += '<div class="chart-card"><div class="chart-title">Body Composition</div><canvas class="chart-canvas" id="chartBodyComp"></canvas></div>';
   h += '<div class="chart-card"><div class="chart-title">Weekly Volume</div><canvas class="chart-canvas" id="chartVolume"></canvas></div>';
+  h += '</div>';
 
   // Summary stats
   var totalLogs = 0, prCount = 0;
@@ -1193,7 +1858,7 @@ function renderProgress() {
   // Day filters
   h += '<div class="progress-filters">';
   h += '<button class="progress-filter' + (state.progressDay === -1 ? ' active' : '') + '" onclick="state.progressDay=-1;render()">All Days</button>';
-  for (var d = 0; d < 5; d++) {
+  for (var d = 0; d < NUM_DAYS; d++) {
     h += '<button class="progress-filter' + (state.progressDay === d ? ' active' : '') + '" onclick="state.progressDay=' + d + ';render()">' + DAYS[d].short + '</button>';
   }
   h += '</div>';
@@ -1206,7 +1871,7 @@ function renderProgress() {
   var maxVol = 0;
   for (var vw = 1; vw <= 52; vw++) {
     var vol = 0;
-    for (var vd = 0; vd < 5; vd++) {
+    for (var vd = 0; vd < NUM_DAYS; vd++) {
       for (var ve = 0; ve < DAYS[vd].exercises.length; ve++) {
         var vk = vw + "-" + vd + "-" + DAYS[vd].exercises[ve].id;
         var vl = state.logs[vk];
@@ -1240,10 +1905,11 @@ function renderProgress() {
     h += '</div></div>';
   }
 
-  var daysToShow = state.progressDay === -1 ? [0,1,2,3,4] : [state.progressDay];
+  var daysToShow = state.progressDay === -1 ? Array.from({length:NUM_DAYS},function(_,i){return i}) : [state.progressDay];
   var hasAny = false;
   var searchLower = progressSearch.toLowerCase();
 
+  h += '<div class="progress-grid-desktop">';
   for (var di = 0; di < daysToShow.length; di++) {
     var dayIdx = daysToShow[di];
     var day = DAYS[dayIdx];
@@ -1346,6 +2012,7 @@ function renderProgress() {
     }
   }
 
+  h += '</div>';
   if (!hasAny) {
     h += '<div class="progress-empty">No exercise data logged yet.<br>Tap an exercise in Workout view to log your sets.</div>';
   }
@@ -1402,7 +2069,34 @@ function toggleExpand(el) {
   var wasExpanded = el.classList.contains("expanded");
   var cards = document.querySelectorAll(".ex-card.expanded");
   for (var i = 0; i < cards.length; i++) cards[i].classList.remove("expanded");
-  if (!wasExpanded) el.classList.add("expanded");
+  clearMuscleGlow();
+  if (!wasExpanded) {
+    el.classList.add("expanded");
+    // Highlight muscles for this exercise
+    var muscleStr = el.getAttribute("data-muscles");
+    if (muscleStr) highlightMuscles(muscleStr);
+  }
+}
+
+function highlightMuscles(muscleStr) {
+  clearMuscleGlow();
+  var parts = muscleStr.split(/[·,]/);
+  for (var j = 0; j < parts.length; j++) {
+    var m = parts[j].trim().toLowerCase();
+    var region = MUSCLE_MAP[m];
+    if (region) {
+      var els = document.querySelectorAll('[data-muscle="' + region + '"]');
+      for (var k = 0; k < els.length; k++) els[k].classList.add('muscle-glow');
+    } else if (m === 'full body') {
+      var all = document.querySelectorAll('[data-muscle]');
+      for (var k = 0; k < all.length; k++) all[k].classList.add('muscle-glow');
+    }
+  }
+}
+
+function clearMuscleGlow() {
+  var els = document.querySelectorAll('.muscle-glow');
+  for (var i = 0; i < els.length; i++) els[i].classList.remove('muscle-glow');
 }
 
 function saveLog(key, idx, numSets, isCardio) {
@@ -1522,13 +2216,16 @@ function renderTimer() {
 // ===== DATA EXPORT/IMPORT =====
 function exportData() {
   var data = {
-    version: 1,
+    version: 2,
+    profile: state.profile,
     exported: new Date().toISOString(),
     completed: state.completed,
     logs: state.logs,
     bodyStats: state.bodyStats,
     dayNotes: state.dayNotes,
     sessionTimes: state.sessionTimes,
+    equipment: state.equipment,
+    exSwaps: state.exSwaps,
     startDate: state.startDate,
     week: state.week
   };
@@ -1555,6 +2252,8 @@ function importData(evt) {
       if (data.bodyStats) state.bodyStats = data.bodyStats;
       if (data.dayNotes) state.dayNotes = data.dayNotes;
       if (data.sessionTimes) state.sessionTimes = data.sessionTimes;
+      if (data.equipment) state.equipment = data.equipment;
+      if (data.exSwaps) state.exSwaps = data.exSwaps;
       if (data.startDate) state.startDate = data.startDate;
       if (data.week) state.week = data.week;
       saveState();
@@ -1774,7 +2473,7 @@ function getMuscleHighlights(dayIdx) {
 
 function getWeekMuscleHighlights(week) {
   var hits = {};
-  for (var d = 0; d < 5; d++) {
+  for (var d = 0; d < NUM_DAYS; d++) {
     var dh = getMuscleHighlights(d);
     for (var k in dh) hits[k] = (hits[k] || 0) + dh[k];
   }
@@ -1795,31 +2494,31 @@ function buildMuscleMap(highlights) {
     return 'fill:rgba(' + r + ',' + g + ',' + b + ',' + (0.55 + v * 0.45) + ');stroke:rgba(' + r + ',' + g + ',' + b + ',' + (0.4 + v * 0.4) + ');stroke-width:0.8';
   }
   var o = 'fill:' + (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)') + ';stroke:' + (isLight ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.15)') + ';stroke-width:0.8';
+  function dm(group) { return 'data-muscle="' + group + '" style="' + mc(group) + '"'; }
   var svg = '<svg viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg">';
   // FRONT
   svg += '<circle cx="70" cy="24" r="13" style="' + o + '"/>';
   svg += '<rect x="65" y="37" width="10" height="8" rx="3" style="' + o + '"/>';
-  svg += '<ellipse cx="35" cy="58" rx="10" ry="8" style="' + mc('front_delt') + '"/>';
-  svg += '<ellipse cx="105" cy="58" rx="10" ry="8" style="' + mc('front_delt') + '"/>';
-  svg += '<path d="M44,54 Q57,50 68,54 L68,82 Q57,86 44,82 Z" style="' + mc('chest') + '"/>';
-  svg += '<path d="M72,54 Q83,50 96,54 L96,82 Q83,86 72,82 Z" style="' + mc('chest') + '"/>';
-  svg += '<ellipse cx="31" cy="88" rx="6" ry="15" style="' + mc('biceps') + '"/>';
-  svg += '<ellipse cx="109" cy="88" rx="6" ry="15" style="' + mc('biceps') + '"/>';
+  svg += '<ellipse cx="35" cy="58" rx="10" ry="8" ' + dm('front_delt') + '/>';
+  svg += '<ellipse cx="105" cy="58" rx="10" ry="8" ' + dm('front_delt') + '/>';
+  svg += '<path d="M44,54 Q57,50 68,54 L68,82 Q57,86 44,82 Z" ' + dm('chest') + '/>';
+  svg += '<path d="M72,54 Q83,50 96,54 L96,82 Q83,86 72,82 Z" ' + dm('chest') + '/>';
+  svg += '<ellipse cx="31" cy="88" rx="6" ry="15" ' + dm('biceps') + '/>';
+  svg += '<ellipse cx="109" cy="88" rx="6" ry="15" ' + dm('biceps') + '/>';
   svg += '<ellipse cx="29" cy="120" rx="5" ry="12" style="' + o + '"/>';
   svg += '<ellipse cx="111" cy="120" rx="5" ry="12" style="' + o + '"/>';
-  svg += '<rect x="61" y="84" width="18" height="44" rx="2" style="' + mc('abs') + '"/>';
-  // Abs detail lines
+  svg += '<rect x="61" y="84" width="18" height="44" rx="2" ' + dm('abs') + '/>';
   var lineC = isLight ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.15)';
   svg += '<line x1="61" y1="95" x2="79" y2="95" style="stroke:' + lineC + ';stroke-width:0.5"/>';
   svg += '<line x1="61" y1="105" x2="79" y2="105" style="stroke:' + lineC + ';stroke-width:0.5"/>';
   svg += '<line x1="61" y1="115" x2="79" y2="115" style="stroke:' + lineC + ';stroke-width:0.5"/>';
   svg += '<line x1="70" y1="84" x2="70" y2="128" style="stroke:' + lineC + ';stroke-width:0.5"/>';
-  svg += '<path d="M44,84 L59,84 L59,128 L44,122 Z" style="' + mc('obliques') + '"/>';
-  svg += '<path d="M81,84 L96,84 L96,122 L81,128 Z" style="' + mc('obliques') + '"/>';
-  svg += '<ellipse cx="58" cy="138" rx="9" ry="5" style="' + mc('hip_flexors') + '"/>';
-  svg += '<ellipse cx="82" cy="138" rx="9" ry="5" style="' + mc('hip_flexors') + '"/>';
-  svg += '<rect x="47" y="146" width="17" height="68" rx="5" style="' + mc('quads') + '"/>';
-  svg += '<rect x="76" y="146" width="17" height="68" rx="5" style="' + mc('quads') + '"/>';
+  svg += '<path d="M44,84 L59,84 L59,128 L44,122 Z" ' + dm('obliques') + '/>';
+  svg += '<path d="M81,84 L96,84 L96,122 L81,128 Z" ' + dm('obliques') + '/>';
+  svg += '<ellipse cx="58" cy="138" rx="9" ry="5" ' + dm('hip_flexors') + '/>';
+  svg += '<ellipse cx="82" cy="138" rx="9" ry="5" ' + dm('hip_flexors') + '/>';
+  svg += '<rect x="47" y="146" width="17" height="68" rx="5" ' + dm('quads') + '/>';
+  svg += '<rect x="76" y="146" width="17" height="68" rx="5" ' + dm('quads') + '/>';
   svg += '<rect x="49" y="220" width="13" height="44" rx="5" style="' + o + '"/>';
   svg += '<rect x="78" y="220" width="13" height="44" rx="5" style="' + o + '"/>';
   var lblC = isLight ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.4)';
@@ -1827,22 +2526,22 @@ function buildMuscleMap(highlights) {
   // BACK
   svg += '<circle cx="210" cy="24" r="13" style="' + o + '"/>';
   svg += '<rect x="205" y="37" width="10" height="8" rx="3" style="' + o + '"/>';
-  svg += '<path d="M190,47 L210,42 L230,47 L227,62 L193,62 Z" style="' + mc('traps') + '"/>';
-  svg += '<ellipse cx="175" cy="58" rx="10" ry="8" style="' + mc('rear_delt') + '"/>';
-  svg += '<ellipse cx="245" cy="58" rx="10" ry="8" style="' + mc('rear_delt') + '"/>';
-  svg += '<path d="M184,64 L207,64 L207,104 L184,94 Z" style="' + mc('lats') + '"/>';
-  svg += '<path d="M213,64 L236,64 L236,94 L213,104 Z" style="' + mc('lats') + '"/>';
-  svg += '<ellipse cx="171" cy="88" rx="6" ry="15" style="' + mc('triceps') + '"/>';
-  svg += '<ellipse cx="249" cy="88" rx="6" ry="15" style="' + mc('triceps') + '"/>';
+  svg += '<path d="M190,47 L210,42 L230,47 L227,62 L193,62 Z" ' + dm('traps') + '/>';
+  svg += '<ellipse cx="175" cy="58" rx="10" ry="8" ' + dm('rear_delt') + '/>';
+  svg += '<ellipse cx="245" cy="58" rx="10" ry="8" ' + dm('rear_delt') + '/>';
+  svg += '<path d="M184,64 L207,64 L207,104 L184,94 Z" ' + dm('lats') + '/>';
+  svg += '<path d="M213,64 L236,64 L236,94 L213,104 Z" ' + dm('lats') + '/>';
+  svg += '<ellipse cx="171" cy="88" rx="6" ry="15" ' + dm('triceps') + '/>';
+  svg += '<ellipse cx="249" cy="88" rx="6" ry="15" ' + dm('triceps') + '/>';
   svg += '<ellipse cx="169" cy="120" rx="5" ry="12" style="' + o + '"/>';
   svg += '<ellipse cx="251" cy="120" rx="5" ry="12" style="' + o + '"/>';
-  svg += '<rect x="199" y="104" width="22" height="26" rx="3" style="' + mc('lower_back') + '"/>';
-  svg += '<ellipse cx="198" cy="144" rx="12" ry="10" style="' + mc('glutes') + '"/>';
-  svg += '<ellipse cx="222" cy="144" rx="12" ry="10" style="' + mc('glutes') + '"/>';
-  svg += '<rect x="187" y="158" width="17" height="62" rx="5" style="' + mc('hamstrings') + '"/>';
-  svg += '<rect x="216" y="158" width="17" height="62" rx="5" style="' + mc('hamstrings') + '"/>';
-  svg += '<ellipse cx="196" cy="246" rx="6" ry="18" style="' + mc('calves') + '"/>';
-  svg += '<ellipse cx="225" cy="246" rx="6" ry="18" style="' + mc('calves') + '"/>';
+  svg += '<rect x="199" y="104" width="22" height="26" rx="3" ' + dm('lower_back') + '/>';
+  svg += '<ellipse cx="198" cy="144" rx="12" ry="10" ' + dm('glutes') + '/>';
+  svg += '<ellipse cx="222" cy="144" rx="12" ry="10" ' + dm('glutes') + '/>';
+  svg += '<rect x="187" y="158" width="17" height="62" rx="5" ' + dm('hamstrings') + '/>';
+  svg += '<rect x="216" y="158" width="17" height="62" rx="5" ' + dm('hamstrings') + '/>';
+  svg += '<ellipse cx="196" cy="246" rx="6" ry="18" ' + dm('calves') + '/>';
+  svg += '<ellipse cx="225" cy="246" rx="6" ry="18" ' + dm('calves') + '/>';
   svg += '<text x="210" y="280" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:1.5px">BACK</text>';
   svg += '</svg>';
   return svg;
@@ -1981,14 +2680,17 @@ function buildPhaseConfig() {
 function initProgressCharts() {
   var phases = buildPhaseConfig();
 
-  // Key lifts chart
-  var keyLifts = [
-    {id:'d1e2',name:'Incline Press',day:0,color:'#e8642a'},
-    {id:'d2e1',name:'Goblet Squat',day:1,color:'#2ecc7a'},
-    {id:'d2e2',name:'Romanian DL',day:1,color:'#4a9eff'},
-    {id:'d3e1',name:'Lat Pulldown',day:2,color:'#b06aff'},
-    {id:'d3e2',name:'Seated Row',day:2,color:'#f0c040'}
-  ];
+  // Key lifts chart — auto-pick first compound per day
+  var keyColors = ['#e8642a','#2ecc7a','#4a9eff','#b06aff','#f0c040'];
+  var keyLifts = [];
+  for (var kd = 0; kd < NUM_DAYS && keyLifts.length < 5; kd++) {
+    for (var ke = 0; ke < DAYS[kd].exercises.length; ke++) {
+      if (DAYS[kd].exercises[ke].type === 'compound') {
+        keyLifts.push({id:DAYS[kd].exercises[ke].id, name:DAYS[kd].exercises[ke].name, day:kd, color:keyColors[keyLifts.length % keyColors.length]});
+        break;
+      }
+    }
+  }
   var liftSeries = [];
   var e1rmSeries = [];
   for (var i = 0; i < keyLifts.length; i++) {
@@ -2032,7 +2734,7 @@ function initProgressCharts() {
   var volData = [];
   for (var w = 1; w <= 52; w++) {
     var vol = 0;
-    for (var d = 0; d < 5; d++) {
+    for (var d = 0; d < NUM_DAYS; d++) {
       for (var e = 0; e < DAYS[d].exercises.length; e++) {
         var vk = w + '-' + d + '-' + DAYS[d].exercises[e].id;
         var vl = state.logs[vk];
@@ -2046,6 +2748,324 @@ function initProgressCharts() {
     if (vol > 0) volData.push({x:w, y:vol});
   }
   if (volData.length > 0) drawLineChart('chartVolume', {series:[{label:'Total Volume',color:'#2ecc7a',data:volData,area:true}], phases:phases});
+}
+
+// ===== EQUIPMENT =====
+function renderEquipment() {
+  var h = '';
+  var ownedCount = 0, totalCount = 0;
+  for (var c = 0; c < EQUIPMENT.length; c++) {
+    for (var i = 0; i < EQUIPMENT[c].items.length; i++) {
+      totalCount++;
+      if (state.equipment[EQUIPMENT[c].items[i].id]) ownedCount++;
+    }
+  }
+  h += '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">';
+  h += '<div style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:26px">My Equipment</div>';
+  h += '<div class="equip-count">' + ownedCount + ' of ' + totalCount + ' items selected</div>';
+  h += '</div>';
+
+  for (var c = 0; c < EQUIPMENT.length; c++) {
+    var cat = EQUIPMENT[c];
+    h += '<div class="equip-category">';
+    h += '<div class="equip-cat-title">' + cat.cat + '</div>';
+    h += '<div class="equip-grid">';
+    for (var i = 0; i < cat.items.length; i++) {
+      var item = cat.items[i];
+      var owned = !!state.equipment[item.id];
+      var cls = "equip-item" + (owned ? " owned" : "");
+      h += '<div class="' + cls + '" onclick="toggleEquip(\'' + item.id + '\')">';
+      h += '<div class="equip-check">' + (owned ? '&#10003;' : '') + '</div>';
+      h += '<div class="equip-name">' + item.name + '</div>';
+      if (item.def) h += '<div class="equip-default">default</div>';
+      h += '</div>';
+    }
+    h += '</div></div>';
+  }
+
+  h += '<div style="margin-top:16px;display:flex;gap:8px">';
+  h += '<button class="ex-log-save" onclick="resetEquipment()">Reset to Defaults</button>';
+  h += '<button class="ex-log-clear" onclick="selectAllEquipment()">Select All</button>';
+  h += '<button class="ex-log-clear" onclick="clearAllEquipment()">Clear All</button>';
+  h += '</div>';
+
+  document.getElementById("content").innerHTML = h;
+}
+
+function regenAfterEquipChange() {
+  generateDays(state.profile);
+  DAYS = PROGRAMS[state.profile].generatedDays || PROGRAMS[state.profile].days;
+  NUM_DAYS = DAYS.length;
+  saveState();
+  render();
+}
+
+function toggleEquip(id) {
+  if (state.equipment[id]) delete state.equipment[id];
+  else state.equipment[id] = true;
+  regenAfterEquipChange();
+}
+
+function resetEquipment() {
+  state.equipment = getDefaultEquipment();
+  regenAfterEquipChange();
+}
+
+function selectAllEquipment() {
+  for (var c = 0; c < EQUIPMENT.length; c++)
+    for (var i = 0; i < EQUIPMENT[c].items.length; i++)
+      state.equipment[EQUIPMENT[c].items[i].id] = true;
+  regenAfterEquipChange();
+}
+
+function clearAllEquipment() {
+  state.equipment = {};
+  regenAfterEquipChange();
+}
+
+// ===== CHANGELOG =====
+var CHANGELOG = [
+  {ver:"1.6.0",date:"2026-04-10",sections:[
+    {title:"Interactive Muscle Map",type:"feat",items:[
+      "Selecting an exercise highlights its target muscles on the body diagram with a pulsing orange glow",
+      "Muscle regions have smooth CSS transitions and drop-shadow glow animation",
+      "Collapsing an exercise clears the highlight back to the day's base view",
+      "'Full body' exercises light up all muscle regions simultaneously"
+    ]},
+    {title:"Desktop Layout Overhaul",type:"feat",items:[
+      "Muscle map now occupies the full right half of the screen on desktop (50/50 split)",
+      "Muscle map is sticky — stays pinned as you scroll through exercises",
+      "Muscle map panel has card styling with background and border",
+      "Minimum 500px height ensures the body diagram is large and readable",
+      "Content max-width increased from 1200px to 1600px",
+      "Exercise grid: 3 columns at 1200px+, 4 columns at 1600px+",
+      "Overview phase cards in 2-column grid",
+      "Progress charts in 2x2 grid layout",
+      "Progress exercise cards in 2-column grid",
+      "Equipment items in 3–4 column grid",
+      "Changelog entries in 2-column grid"
+    ]},
+    {title:"Changelog",type:"feat",items:[
+      "Added changelog view accessible from sidebar",
+      "Version history with color-coded entries (green = features, blue = fixes, pink = breaking)",
+      "Latest version highlighted with accent border"
+    ]},
+    {title:"Equipment Updates",type:"feat",items:[
+      "Added REP Adjustable Kettlebell (8–40 lb) as default equipment",
+      "Added REP Pull-Up / Resistance Bands as default equipment",
+      "Added NÜOBELL 100 lb Tactical Dumbbells as default equipment",
+      "Updated treadmill to NordicTrack X22i Incline Trainer"
+    ]}
+  ]},
+  {ver:"1.5.0",date:"2026-04-10",sections:[
+    {title:"Program Audit & Fixes",type:"fix",items:[
+      "Fixed exercise order — compounds now always come before isolations on all days (both programs)",
+      "Fixed Moxy Day 4 — squat-to-press moved to position 1 (was buried after isolations)",
+      "Fixed Mike Day 5 — all compounds grouped before isolations in circuit",
+      "Fixed Mike Day 3 — separated back-to-back horizontal rows with face pull",
+      "Fixed Day 2 pull-through placement — hinge compounds now before isolations (both programs)",
+      "Moxy Phase 4 compound rest: 45s → 60s (prevent form breakdown on heavy sets)",
+      "Moxy Phase 5 compound rest: 30s → 45s (was too aggressive for 40-min sessions)",
+      "Moxy Phases 7 & 11 isolation sets: 3 → 2 (fit strength work in 40 minutes)",
+      "Phase 13 description clarified — removed misleading odd/even week language",
+      "Weighted dip cue — added depth limit: 'do not go deeper than upper arms parallel'",
+      "Preacher curl cue — changed 'full extension' to 'near-full extension, slight bend to protect tendon'",
+      "Depth jump cue — added landing mechanics: 'knees bent, absorb through legs'"
+    ]},
+    {title:"Equipment & Exercises",type:"feat",items:[
+      "Exercise swap button — tap 'swap' on any exercise to pick an alternative for the same movement pattern",
+      "Swaps persist across sessions and auto-revert if equipment is removed",
+      "Added 27 new exercises (124 → 151 total): hip adduction, plyo box, medicine ball, dip belt weighted variants, bosu ball, V-bar/MAG grip/EZ curl cable variants, fixed barbell/dumbbell alternatives, elliptical cardio",
+      "Every movement pattern now has 3+ exercise options with bodyweight fallbacks",
+      "Added REP Adjustable Kettlebell and REP Pull-Up Bands as default equipment",
+      "Added NÜOBELL 100 lb Tactical Dumbbells as default equipment",
+      "Updated treadmill to NordicTrack X22i Incline Trainer"
+    ]}
+  ]},
+  {ver:"1.4.0",date:"2026-04-10",sections:[
+    {title:"Dynamic Exercise Generation",type:"feat",items:[
+      "Exercises now auto-generate based on selected equipment",
+      "159 exercises in database across 27 movement patterns",
+      "Exercise database covers home gym, commercial gym, and bodyweight",
+      "Day templates define movement pattern slots — generator fills them from your equipment",
+      "Warm-ups and finishers adapt to available equipment (Reformer → Peloton → bodyweight fallback)"
+    ]},
+    {title:"Equipment System",type:"feat",items:[
+      "Expanded equipment catalog: 74 items across 7 categories",
+      "New 'Commercial Gym Machines' category: 24 items (chest press, hack squat, leg press, GHD, etc.)",
+      "Equipment changes instantly regenerate workout exercises",
+      "Reset to Defaults, Select All, Clear All buttons"
+    ]},
+    {title:"Multi-Profile Support",type:"feat",items:[
+      "Profile switcher: Mike (5-day) and Moxy (4-day) programs",
+      "Separate progress tracking, logs, body stats, and settings per profile",
+      "Automatic migration of existing data to Mike's profile",
+      "Dynamic day count — UI adapts to 4-day or 5-day programs"
+    ]}
+  ]},
+  {ver:"1.3.0",date:"2026-04-10",sections:[
+    {title:"Light Mode & Accessibility",type:"feat",items:[
+      "Light/dark theme toggle with full contrast pass",
+      "Theme-aware muscle map, charts, and all UI components",
+      "Boosted text contrast in both themes (--text1, --text2 values increased)",
+      "Mobile exercise cards reworked — badge moved inline, larger text, better tap targets"
+    ]}
+  ]},
+  {ver:"1.2.0",date:"2026-04-10",sections:[
+    {title:"Visualizations",type:"feat",items:[
+      "SVG anatomical muscle map — front + back body highlighting targeted muscles",
+      "Muscle map in Workout view (today's targets) and Progress view (weekly coverage)",
+      "Canvas line charts: Key Lifts Progression, Estimated 1RM, Body Composition, Weekly Volume",
+      "Charts are retina-ready with phase-colored backgrounds and interactive legends"
+    ]}
+  ]},
+  {ver:"1.1.0",date:"2026-04-10",sections:[
+    {title:"Workout Features",type:"feat",items:[
+      "Last week's numbers shown inline on every exercise card",
+      "Copy last week's weights — one-tap to pre-fill this week's log form",
+      "Workout session timer in topbar (start/stop, saves duration)",
+      "Day notes — freeform text field for logging energy, sleep, soreness",
+      "Plate calculator — enter weight, see plates to load per side (45 lb bar)",
+      "Warm-up set generator — auto-suggest ramp-up sets from working weight",
+      "Workout summary — total volume, sets, duration when day is complete"
+    ]},
+    {title:"Progress Tracking",type:"feat",items:[
+      "Weekly volume bar chart in Progress view",
+      "Search/filter exercises in Progress view",
+      "Undo on log clear (5-second toast with undo button)"
+    ]}
+  ]},
+  {ver:"1.0.0",date:"2026-04-10",sections:[
+    {title:"Initial Release",type:"feat",items:[
+      "52-week periodized training program with 16 phases",
+      "5-day split: Upper Push, Lower Body, Upper Pull, Cardio+Core, Full Body Metabolic",
+      "Set-by-set weight/reps logging with per-exercise history",
+      "Progress view with per-exercise tables, PRs, and phase comparisons",
+      "Rest timer with phase-appropriate durations and vibration on complete",
+      "Body stats tracking (weight, waist, chest, arms, thighs)",
+      "Training streak heatmap (52 weeks × 5 days)",
+      "Data export/import (JSON)",
+      "PWA support — add to homescreen, works offline",
+      "Estimated 1RM calculator (Epley formula)",
+      "Start date with auto week detection"
+    ]}
+  ]}
+];
+
+function renderChangelog() {
+  var h = '<div style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:26px;margin-bottom:4px">Changelog</div>';
+  h += '<div style="font-size:13px;color:var(--text2);margin-bottom:16px">Version history and release notes</div>';
+
+  h += '<div class="changelog-grid-desktop">';
+  for (var v = 0; v < CHANGELOG.length; v++) {
+    var entry = CHANGELOG[v];
+    var cls = "changelog-card" + (v === 0 ? " changelog-current" : "");
+    h += '<div class="' + cls + '">';
+    h += '<div class="changelog-ver">v' + entry.ver + (v === 0 ? ' — Latest' : '') + '</div>';
+    h += '<div class="changelog-date">' + entry.date + '</div>';
+    for (var s = 0; s < entry.sections.length; s++) {
+      var sec = entry.sections[s];
+      h += '<div class="changelog-section">';
+      h += '<div class="changelog-section-title">' + sec.title + '</div>';
+      h += '<ul class="changelog-list">';
+      for (var i = 0; i < sec.items.length; i++) {
+        h += '<li class="' + sec.type + '">' + sec.items[i] + '</li>';
+      }
+      h += '</ul></div>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+
+  document.getElementById("content").innerHTML = h;
+}
+
+// ===== EXERCISE SWAP =====
+function getExPattern(exId) {
+  for (var i = 0; i < EXERCISE_DB.length; i++) {
+    if (EXERCISE_DB[i].id === exId) return EXERCISE_DB[i].p;
+  }
+  return null;
+}
+
+function openSwap(dayIdx, exIdx) {
+  var ex = DAYS[dayIdx].exercises[exIdx];
+  if (!ex) return;
+  var pattern = getExPattern(ex.id);
+  // Also check the day template for the original pattern if not found (fallback)
+  if (!pattern) {
+    var tmpls = DAY_TEMPLATES[state.profile];
+    if (tmpls && tmpls[dayIdx] && tmpls[dayIdx].slots[exIdx]) {
+      pattern = tmpls[dayIdx].slots[exIdx].p;
+    }
+  }
+  if (!pattern) return;
+
+  // Find all exercises with this pattern that the user has equipment for
+  var equip = state.equipment || {};
+  var options = [];
+  for (var i = 0; i < EXERCISE_DB.length; i++) {
+    var e = EXERCISE_DB[i];
+    if (e.p !== pattern) continue;
+    var ok = true;
+    for (var j = 0; j < e.eq.length; j++) {
+      if (!equip[e.eq[j]]) { ok = false; break; }
+    }
+    if (ok) options.push(e);
+  }
+  options.sort(function(a, b) { return a.pr - b.pr; });
+
+  var h = '<div class="swap-modal">';
+  h += '<div class="swap-backdrop" onclick="closeSwap()"></div>';
+  h += '<div class="swap-panel">';
+  h += '<div class="swap-close" onclick="closeSwap()">&times;</div>';
+  h += '<div class="swap-title">Swap Exercise</div>';
+  h += '<div class="swap-subtitle">Replacing: ' + escAttr(ex.name) + ' &middot; ' + options.length + ' alternatives available</div>';
+
+  for (var i = 0; i < options.length; i++) {
+    var o = options[i];
+    var isCurrent = o.id === ex.id;
+    var cls = "swap-option" + (isCurrent ? " current" : "");
+    h += '<div class="' + cls + '" onclick="doSwap(' + dayIdx + ',' + exIdx + ',\'' + o.id + '\')">';
+    h += '<div><div class="swap-option-name">' + o.n + '</div>';
+    h += '<div class="swap-option-meta">' + o.m + ' &middot; ' + o.t + (o.j ? ' &middot; joint-friendly' : '') + '</div>';
+    h += '<div class="swap-option-equip">' + o.ed + '</div></div>';
+    if (isCurrent) h += '<div class="swap-option-badge">Current</div>';
+    h += '</div>';
+  }
+
+  h += '</div></div>';
+  document.getElementById("swapModal").innerHTML = h;
+}
+
+function closeSwap() {
+  document.getElementById("swapModal").innerHTML = "";
+}
+
+function doSwap(dayIdx, exIdx, newExId) {
+  var swapKey = dayIdx + "-" + exIdx;
+  // Check if this is the original (generated) exercise — if so, remove swap
+  var tmpls = DAY_TEMPLATES[state.profile];
+  if (tmpls) {
+    // Regenerate without swaps to check original
+    var origSwaps = state.exSwaps;
+    state.exSwaps = {};
+    generateDays(state.profile);
+    var origEx = PROGRAMS[state.profile].generatedDays[dayIdx].exercises[exIdx];
+    state.exSwaps = origSwaps;
+    if (origEx && origEx.id === newExId) {
+      delete state.exSwaps[swapKey];
+    } else {
+      state.exSwaps[swapKey] = newExId;
+    }
+  } else {
+    state.exSwaps[swapKey] = newExId;
+  }
+  saveState();
+  generateDays(state.profile);
+  DAYS = PROGRAMS[state.profile].generatedDays || PROGRAMS[state.profile].days;
+  closeSwap();
+  render();
 }
 
 // ===== THEME =====
