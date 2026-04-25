@@ -217,6 +217,33 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .completion-pr-title{font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
 .completion-pr-list{font-size:13px;color:var(--text0);font-weight:500;margin-top:4px}
 .completion-compare{padding:12px 20px;font-size:13px;color:var(--text1);text-align:center}
+.completion-rpe{margin:0 20px 12px;padding:12px 14px;background:var(--bg3);border-radius:10px}
+.completion-rpe-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;text-align:center}
+.completion-rpe-chips{display:flex;gap:4px;justify-content:space-between}
+.srpe-chip{flex:1;background:var(--bg2);color:var(--text1);border:1px solid var(--border);border-radius:8px;padding:10px 0;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .12s;min-width:0}
+.srpe-chip:hover{border-color:var(--border2);background:var(--bg4);color:var(--text0)}
+.srpe-chip.selected{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.05)}
+.srpe-chip-low.selected{background:var(--green);border-color:var(--green)}
+.srpe-chip-high.selected{background:#e74c3c;border-color:#e74c3c}
+.completion-rpe-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--text2);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+
+/* FATIGUE / DELOAD BANNER */
+.deload-banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin:0 0 14px;background:linear-gradient(135deg,rgba(231,76,60,.1),rgba(240,180,41,.05));border:1px solid rgba(231,76,60,.35);border-radius:10px;position:relative}
+.deload-banner-icon{font-size:18px;color:#e74c3c;flex-shrink:0;margin-top:1px}
+.deload-banner-body{flex:1;min-width:0}
+.deload-banner-title{font-size:13px;font-weight:600;color:var(--text0);margin-bottom:2px}
+.deload-banner-desc{font-size:12px;color:var(--text1);line-height:1.4}
+.deload-banner-close{background:transparent;border:none;color:var(--text2);font-size:18px;line-height:1;cursor:pointer;padding:0 4px;align-self:flex-start}
+.deload-banner-close:hover{color:var(--text0)}
+
+/* SRPE TREND STAT CARD */
+.stat-card-load{cursor:default}
+.stat-card-load .stat-val{font-size:16px !important;display:flex;align-items:baseline;gap:4px}
+.stat-card-load .stat-val-spark{display:inline-block;margin-top:2px}
+.stat-card-load .stat-load-good{color:var(--green)}
+.stat-card-load .stat-load-mid{color:#f0b429}
+.stat-card-load .stat-load-high{color:#e74c3c}
+@media(max-width:400px){.srpe-chip{padding:8px 0;font-size:13px}}
 .completion-actions{padding:12px 20px 20px;display:flex;gap:8px}
 .completion-btn{flex:1;padding:12px;border-radius:8px;font-weight:500;font-size:14px;cursor:pointer}
 .completion-btn-primary{background:var(--accent);color:#fff}
@@ -225,6 +252,9 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 
 /* ACHIEVEMENTS */
 .achievement-toast{position:fixed;top:80px;right:20px;z-index:350;background:var(--bg1);border:2px solid var(--accent);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(228,100,42,.4);animation:achSlide .4s cubic-bezier(.34,1.56,.64,1);max-width:320px}
+.sync-toast{border-color:var(--blue);box-shadow:0 8px 32px rgba(90,160,255,.25)}
+.sync-toast-success{border-color:var(--green);box-shadow:0 8px 32px rgba(80,200,120,.25)}
+.sync-toast-error{border-color:#e74c3c;box-shadow:0 8px 32px rgba(231,76,60,.25)}
 @keyframes achSlide{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
 .achievement-toast.closing{animation:achSlideOut .3s ease forwards}
 @keyframes achSlideOut{to{opacity:0;transform:translateX(100%)}}
@@ -254,7 +284,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .glp1-tip strong{color:var(--text0);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;color:var(--green)}
 
 /* EXERCISE CARDS */
-.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.ex-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:8px}
 .ex-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:0;cursor:pointer;transition:background .15s,border-color .15s;position:relative;display:flex;gap:10px;touch-action:manipulation;min-height:40px}
 .ex-card:hover{background:var(--bg3);border-color:var(--border2)}
 .ex-card.completed{background:rgba(46,204,122,.05);border-color:rgba(46,204,122,.2)}
@@ -347,7 +377,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 
 /* WIDE DESKTOP */
 @media(min-width:1200px){
-  .ex-grid{grid-template-columns:1fr 1fr 1fr}
+  .ex-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .overview-grid-desktop{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .progress-grid-desktop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .chart-grid-desktop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -367,7 +397,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
   .streak-cell{width:16px;height:16px}
 }
 @media(min-width:1600px){
-  .ex-grid{grid-template-columns:1fr 1fr 1fr 1fr}
+  .ex-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .equip-grid{grid-template-columns:1fr 1fr 1fr 1fr}
   .workout-layout{grid-template-columns:2fr 1fr}
 }
@@ -380,13 +410,22 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .detail-done .ex-check .ex-check-inner{background:#fff}
 .ex-detail-panel::before{content:'';position:absolute;top:-7px;left:var(--arrow-pos,50px);width:12px;height:12px;background:var(--bg2);border-left:1px solid var(--accent);border-top:1px solid var(--accent);transform:rotate(45deg)}
 .ex-detail-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.ex-detail-title{font-weight:600;font-size:15px;color:var(--text0);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.ex-detail-close{width:28px;height:28px;border-radius:6px;background:var(--bg3);color:var(--text1);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:all .12s;border:1px solid var(--border)}
+.ex-detail-title{font-weight:600;font-size:15px;color:var(--text0);min-width:0;flex:1;line-height:1.3;word-break:break-word}
+.ex-detail-close{width:28px;height:28px;border-radius:6px;background:var(--bg3);color:var(--text1);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:all .12s;border:1px solid var(--border);flex-shrink:0}
 .ex-detail-close:hover{background:var(--bg4);color:var(--text0)}
 .ex-detail-body{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .ex-detail-sets{min-width:0}
 .ex-detail-meta{min-width:0}
 .ex-detail-map{max-width:220px;margin:0 auto 12px}
+
+/* TABLET (iPad & similar): single-column detail body, centered muscle map */
+@media(min-width:801px) and (max-width:1199px){
+  .ex-detail-body{grid-template-columns:1fr;gap:12px}
+  .ex-detail-map{max-width:180px}
+  .ex-detail-panel{padding:18px 20px}
+  .ex-detail-header{flex-wrap:wrap}
+  .ex-detail-header .ex-tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 @keyframes panelSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .ex-log-row{display:flex;gap:8px;margin-bottom:6px;align-items:center}
 .ex-log-input{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;color:var(--text0);font-family:'Barlow',sans-serif;font-size:14px;width:100%}
@@ -431,30 +470,49 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .data-btn-import:hover{border-color:var(--border2);background:var(--bg3)}
 .data-btn-import input{position:absolute;inset:0;opacity:0;cursor:pointer}
 
-/* REST TIMER */
-.rest-timer{position:fixed;bottom:80px;right:16px;z-index:200;background:var(--bg1);border:2px solid var(--accent);border-radius:16px;padding:14px 20px;text-align:center;box-shadow:0 8px 32px var(--shadow);min-width:140px;animation:fadeIn .2s ease both}
-.rest-timer.done{border-color:var(--green);animation:timerPulse .5s ease 3}
+/* REST TIMER — inline panel (inside detail card) */
 @keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.rest-timer-time{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:42px;line-height:1;color:var(--text0)}
-.rest-timer.done .rest-timer-time{color:var(--green)}
-.rest-timer-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
-.rest-timer-btns{display:flex;gap:6px;margin-top:8px;justify-content:center}
-.rest-timer-btn{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500}
-.rest-timer-btn-stop{background:var(--bg3);color:var(--text1);border:1px solid var(--border)}
-.rest-timer-btn-restart{background:var(--accent);color:#fff}
-.ex-timer-btn{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:500;background:rgba(228,100,42,.1);color:var(--accent);cursor:pointer;vertical-align:middle;touch-action:manipulation}
-.ex-timer-btn:hover{background:rgba(228,100,42,.2)}
-@media(max-width:800px){.rest-timer{bottom:80px;right:10px;left:10px;min-width:auto}}
+.rest-timer-inline{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin:8px 0;transition:border-color .15s}
+.rest-timer-inline.running{border-color:var(--accent);background:var(--bg2)}
+.rest-timer-inline.paused{border-color:var(--text2)}
+.rest-timer-inline.done{border-color:var(--green);background:var(--bg2);animation:timerPulse .5s ease 2}
+.rest-timer-inline-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rest-timer-inline-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.rest-timer-inline.done .rest-timer-inline-label{color:var(--green)}
+.rest-timer-inline-time{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:32px;line-height:1;color:var(--text0);font-variant-numeric:tabular-nums}
+.rest-timer-inline.done .rest-timer-inline-time{color:var(--green)}
+.rest-timer-presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.rest-preset{padding:6px 10px;border-radius:14px;font-size:12px;font-weight:500;background:var(--bg2);color:var(--text1);border:1px solid var(--border);cursor:pointer;touch-action:manipulation;transition:all .12s}
+.rest-preset:hover{background:var(--bg4);border-color:var(--border2);color:var(--text0)}
+.rest-preset.primary{background:rgba(228,100,42,.12);color:var(--accent);border-color:var(--accent)}
+.rest-preset.primary:hover{background:rgba(228,100,42,.2)}
+.rest-sound-test{background:transparent;border:1px solid var(--border);color:var(--text1);border-radius:50%;width:24px;height:24px;padding:0;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.rest-sound-test:hover{background:var(--bg4);color:var(--accent)}
+.rest-timer-ctrls{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.rest-timer-ctrl{padding:7px 12px;border-radius:8px;font-size:13px;font-weight:500;min-height:36px;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:4px}
+.rest-timer-ctrl-adj{background:var(--bg3);color:var(--text0);border:1px solid var(--border2);min-width:52px}
+.rest-timer-ctrl-adj:hover{background:var(--bg4)}
+.rest-timer-ctrl-pause{background:var(--accent);color:#fff;flex:1;min-width:90px}
+.rest-timer-ctrl-pause:hover{filter:brightness(1.05)}
+.rest-timer-ctrl-skip{background:var(--bg3);color:var(--text1);border:1px solid var(--border);min-width:60px}
+
+@media(max-width:800px){.rest-timer-inline-time{font-size:28px}.rest-timer-ctrl{padding:9px 10px;font-size:13px}}
 
 /* SET-BY-SET LOGGING */
 .set-rows{margin-bottom:6px}
 .set-row{display:flex;gap:6px;align-items:center;margin-bottom:4px}
 .set-num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:var(--text2);min-width:20px;text-align:center}
-.set-input{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text0);font-family:'Barlow',sans-serif;font-size:13px;width:100%}
+.set-input{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text0);font-family:'Barlow',sans-serif;font-size:13px;width:100%;flex:1;min-width:0}
 .set-input:focus{outline:none;border-color:var(--accent)}
 .set-input::placeholder{color:var(--text2)}
 .set-header{display:flex;gap:6px;margin-bottom:4px;padding-left:26px}
 .set-header span{flex:1;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.set-header span.set-header-rpe{flex:0 0 58px;text-align:center}
+.set-rpe{flex:0 0 58px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:6px 4px;color:var(--text0);font-family:'Barlow',sans-serif;font-size:13px;height:34px;text-align:center;appearance:none;-webkit-appearance:none}
+.set-rpe:focus{outline:none;border-color:var(--accent)}
+.set-rpe[data-high="1"]{border-color:var(--green);color:var(--green)}
+.set-rpe[data-high="2"]{border-color:#f0b429;color:#f0b429}
+.set-rpe[data-high="3"]{border-color:#e74c3c;color:#e74c3c}
 
 /* BODY STATS */
 .body-stats-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
@@ -482,11 +540,14 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 @media(max-width:800px){.streak-cell{width:10px;height:10px}}
 
 /* LAST WEEK REFERENCE */
-.ex-lastweek{font-size:11px;color:var(--blue);font-weight:400;margin-top:4px;padding:4px 8px;background:rgba(74,158,255,.06);border-radius:4px;line-height:1.4}
+.ex-lastweek{font-size:11px;color:var(--blue);font-weight:400;margin-top:4px;padding:4px 8px;background:rgba(74,158,255,.06);border-radius:4px;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
 .ex-lastweek strong{font-weight:600}
 
 /* COPY LAST WEEK */
-.ex-copy-btn{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:500;background:rgba(74,158,255,.1);color:var(--blue);cursor:pointer;touch-action:manipulation;margin-bottom:6px}
+.ex-copy-btn{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:500;background:rgba(74,158,255,.1);color:var(--blue);cursor:pointer;touch-action:manipulation;margin-bottom:6px;border:1px solid transparent}
+.ex-copy-btn:hover{background:rgba(74,158,255,.2)}
+.ex-progress-btn{background:rgba(80,200,120,.12);color:var(--green);border-color:rgba(80,200,120,.3)}
+.ex-progress-btn:hover{background:rgba(80,200,120,.22)}
 .ex-copy-btn:hover{background:rgba(74,158,255,.2)}
 
 /* SESSION TIMER */
@@ -605,7 +666,6 @@ html.light .ex-tag-muscle{background:var(--bg3);color:var(--text0)}
 html.light .ex-timer-btn{background:rgba(212,85,30,.08);color:var(--accent)}
 html.light .ex-log-save{color:#fff}
 html.light .undo-toast-btn{color:#fff}
-html.light .rest-timer-btn-restart{color:#fff}
 html.light .plate{color:#fff}
 html.light input[type="number"],html.light input[type="text"],html.light input[type="date"],html.light textarea{color:var(--text0)}
 html.light .hamburger{color:var(--text0)}
@@ -725,7 +785,6 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
   <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">Switch to Light Mode</button>
 </aside>
 
-<div id="restTimer"></div>
 <div id="completionModal" class="completion-modal" onclick="closeCompletionModal()"></div>
 <div id="achievementToasts"></div>
 <div id="confettiContainer"></div>
@@ -1730,6 +1789,7 @@ var state = {
   bodyStats: {},
   dayNotes: {},
   sessionTimes: {},
+  sessionRPE: {}, // {"week-day": 1..10} — whole-session RPE captured at day-end
   equipment: {},
   exSwaps: {},
   exHidden: {},
@@ -1744,8 +1804,17 @@ var state = {
   progressDay: -1
 };
 var timerInterval = null;
-var timerSeconds = 0;
+var timerSeconds = 0;         // derived snapshot for rendering; source of truth is timerEndAt / timerRemainingMs
+var timerTotal = 0;
 var timerExName = "";
+var timerExKey = "";
+var timerPaused = false;
+var timerEndAt = 0;           // Date.now() ms when timer fires; 0 if not running
+var timerRemainingMs = 0;     // ms remaining while paused; 0 otherwise
+var timerCompletionTimeout = null;
+var timerScheduledWebAudio = null;
+var timerCompleted = false;
+var timerLastTickBeepAt = 0;  // avoid duplicate last-3s ticks on resume
 var sessionStart = null;
 var sessionInterval = null;
 var undoStack = [];
@@ -1856,11 +1925,12 @@ function resetSbConfig() {
   }
 }
 function reinitSync() {
-  // Reset state and re-init with new credentials
+  // Reset state and re-init with new credentials — clear hydrated so next push waits for a pull
   sync.client = null;
   sync.user = null;
   sync.status = "disconnected";
   sync.lastSync = 0;
+  sync.hydrated = false;
   syncInit();
 }
 
@@ -1871,21 +1941,88 @@ var sync = {
   lastSync: 0,
   saveTimer: null,
   online: navigator.onLine !== false,
-  pin: null // cached for session (also mirrored to localStorage if user opts to remember)
+  pin: null, // cached for session (also mirrored to localStorage if user opts to remember)
+  hydrated: false, // set true ONLY after a successful pull from cloud this session — gates auto-push to prevent overwriting cloud with empty local state
+  lastPull: (function(){ try { return JSON.parse(localStorage.getItem("mk52-sync-lastpull")) || {}; } catch(e) { return {}; } })() // {profile: updated_at ISO} — last-known cloud timestamp per profile, used to detect remote-newer conflicts
 };
+function persistLastPull() {
+  try { localStorage.setItem("mk52-sync-lastpull", JSON.stringify(sync.lastPull || {})); } catch(e) {}
+}
+
+// ===== LOCAL SNAPSHOTS =====
+// Before every cloud push we snapshot the outgoing (unencrypted) blob to localStorage
+// so an accidental overwrite can be recovered without round-tripping the cloud.
+// Auto-pushes are throttled (at most one snapshot every 5 min) so rapid-fire autosaves
+// during a workout don't flood out older recovery points; manual "Sync now" always snapshots.
+var SNAPSHOT_MAX = 20;
+var SNAPSHOT_MIN_INTERVAL_MS = 5 * 60 * 1000;
+function snapshotKey(profile, ts) { return "mk52-snap-" + profile + "-" + ts; }
+function snapshotListKey(profile) { return "mk52-snap-idx-" + profile; }
+function saveSnapshot(profile, blob, opts) {
+  opts = opts || {};
+  try {
+    var idx = [];
+    try { idx = JSON.parse(localStorage.getItem(snapshotListKey(profile))) || []; } catch(e) {}
+    // Throttle auto-snapshots to one per SNAPSHOT_MIN_INTERVAL_MS; manual pushes always snapshot
+    if (!opts.force && idx.length) {
+      var lastAge = Date.now() - new Date(idx[0]).getTime();
+      if (lastAge < SNAPSHOT_MIN_INTERVAL_MS) return null;
+    }
+    var ts = new Date().toISOString();
+    localStorage.setItem(snapshotKey(profile, ts), JSON.stringify(blob));
+    idx.unshift(ts);
+    // Prune oldest beyond SNAPSHOT_MAX
+    while (idx.length > SNAPSHOT_MAX) {
+      var drop = idx.pop();
+      try { localStorage.removeItem(snapshotKey(profile, drop)); } catch(e) {}
+    }
+    localStorage.setItem(snapshotListKey(profile), JSON.stringify(idx));
+    return ts;
+  } catch(e) { return null; }
+}
+function listSnapshots(profile) {
+  try { return JSON.parse(localStorage.getItem(snapshotListKey(profile))) || []; } catch(e) { return []; }
+}
+function restoreSnapshot(profile, ts) {
+  var raw = null;
+  try { raw = localStorage.getItem(snapshotKey(profile, ts)); } catch(e) {}
+  if (!raw) { showSyncToast("Snapshot not found", "error"); return; }
+  try {
+    var blob = JSON.parse(raw);
+    syncApplyBlob(profile, blob);
+    if (profile === state.profile) { loadProfileState(); render(); }
+    showSyncToast("Restored snapshot from " + new Date(ts).toLocaleString(), "success");
+  } catch(e) {
+    showSyncToast("Snapshot corrupt: " + e.message, "error");
+  }
+}
 
 // ===== PIN / ENCRYPTION =====
-// Session-gated cloud sync. PIN "121212" unlocks cloud push/pull for this session only.
-// Local storage always works regardless of PIN. Wrong/missing PIN blocks cloud access entirely.
-var CLOUD_PIN = "121212"; // The required PIN to sync (hardcoded)
+// Device-gated cloud sync. PIN is user-chosen (no longer hardcoded in source).
+// Persists in localStorage — survives tab close and normal refresh. Clears on explicit Lock or browser data reset.
+// Local storage (of workout data) always works regardless of PIN. Wrong/missing PIN blocks cloud access entirely.
+// Verification is via AES-GCM authenticated decryption: wrong PIN = decrypt fails; we treat that as "wrong PIN".
 function pinGetStored() {
-  try { return sessionStorage.getItem("mk52-sync-pin") || null; } catch(e) { return null; }
+  try {
+    var p = localStorage.getItem("mk52-sync-pin");
+    if (p) return p;
+    // Migrate any old sessionStorage PIN forward so existing users aren't forced to re-enter
+    var legacy = sessionStorage.getItem("mk52-sync-pin");
+    if (legacy) { try { localStorage.setItem("mk52-sync-pin", legacy); } catch(e) {} sessionStorage.removeItem("mk52-sync-pin"); return legacy; }
+    return null;
+  } catch(e) { return null; }
 }
 function pinStore(pin) {
-  try { if (pin) sessionStorage.setItem("mk52-sync-pin", pin); else sessionStorage.removeItem("mk52-sync-pin"); } catch(e) {}
+  try {
+    if (pin) localStorage.setItem("mk52-sync-pin", pin);
+    else localStorage.removeItem("mk52-sync-pin");
+    sessionStorage.removeItem("mk52-sync-pin");
+  } catch(e) {}
 }
 function pinActive() { return sync.pin || pinGetStored(); }
-function pinIsCorrect(pin) { return pin === CLOUD_PIN; }
+// Format check only — real correctness is verified by AES-GCM decrypt on pull.
+// Require at least 4 chars so single-digit guesses don't fly through.
+function pinIsCorrect(pin) { return typeof pin === "string" && pin.length >= 4; }
 
 function b64enc(buf) {
   var bytes = new Uint8Array(buf);
@@ -1950,7 +2087,7 @@ function showPinModal(opts) {
     modal.id = "pinModal";
     modal.className = "auth-modal";
     var title = opts.title || "Enter Cloud Sync PIN";
-    var desc = opts.desc || "Enter the PIN to unlock cloud sync for this session. Local data saves normally without a PIN.";
+    var desc = opts.desc || "Enter the PIN to unlock cloud sync on this device. Stays unlocked until you lock it or reset browser data. Local data saves normally without a PIN.";
     modal.innerHTML =
       '<div class="auth-panel" onclick="event.stopPropagation()">' +
         '<div class="auth-header">' +
@@ -1962,8 +2099,8 @@ function showPinModal(opts) {
           '<label class="auth-label">PIN</label>' +
           '<input class="auth-input" type="password" id="pinInput1" inputmode="numeric" autocomplete="off" minlength="4" maxlength="32" required>' +
           '<div id="pinError" class="auth-error"></div>' +
-          '<button type="submit" class="auth-submit">' + (opts.submitLabel || "Unlock for Session") + '</button>' +
-          '<div style="font-size:11px;color:var(--text2);margin-top:10px;text-align:center">Closes on tab close. Local data always saves without a PIN.</div>' +
+          '<button type="submit" class="auth-submit">' + (opts.submitLabel || "Unlock Device") + '</button>' +
+          '<div style="font-size:11px;color:var(--text2);margin-top:10px;text-align:center">Stays unlocked until you lock it or clear browser data. Local data always saves without a PIN.</div>' +
         '</form>' +
       '</div>';
     document.body.appendChild(modal);
@@ -2052,6 +2189,32 @@ function lockSyncSession() {
   renderSyncUI();
 }
 
+function openSnapshotPicker() {
+  var snaps = listSnapshots(state.profile);
+  if (!snaps.length) { alert("No local snapshots available."); return; }
+  var lines = snaps.map(function(ts, i) {
+    var d = new Date(ts);
+    var raw = null;
+    try { raw = localStorage.getItem(snapshotKey(state.profile, ts)); } catch(e) {}
+    var size = raw ? Math.round(raw.length / 1024) + "KB" : "?";
+    var logCount = 0;
+    if (raw) {
+      try { var b = JSON.parse(raw); logCount = b.logs ? Object.keys(b.logs).length : 0; } catch(e) {}
+    }
+    return (i + 1) + ". " + d.toLocaleString() + "  —  " + logCount + " logs, " + size;
+  });
+  var choice = prompt(
+    "Local snapshots for " + state.profile + " (newest first):\n\n" + lines.join("\n") +
+    "\n\nEnter the number of the snapshot to restore, or Cancel.\nRestoring OVERWRITES your current local data for this profile."
+  );
+  if (choice == null) return;
+  var n = parseInt(choice, 10);
+  if (isNaN(n) || n < 1 || n > snaps.length) { alert("Invalid choice."); return; }
+  if (!confirm("Restore snapshot " + n + "? This overwrites your current local data for '" + state.profile + "'.")) return;
+  restoreSnapshot(state.profile, snaps[n - 1]);
+  renderSyncUI();
+}
+
 function syncInit() {
   if (typeof supabase === "undefined") {
     setTimeout(syncInit, 800);
@@ -2063,7 +2226,14 @@ function syncInit() {
     });
     sync.user = { id: "anon" };
     sync.status = pinActive() && pinIsCorrect(pinActive()) ? "connected" : "locked";
-    window.addEventListener("online", function() { sync.online = true; if (pinActive() && pinIsCorrect(pinActive())) sync.status = "connected"; renderSyncUI(); syncScheduleSave(); });
+    window.addEventListener("online", function() {
+      sync.online = true;
+      if (pinActive() && pinIsCorrect(pinActive())) sync.status = "connected";
+      renderSyncUI();
+      // Back online — if we haven't hydrated yet, pull first. Otherwise flush any pending local changes.
+      if (!sync.hydrated && pinActive() && pinIsCorrect(pinActive())) syncPullAllProfiles();
+      else syncScheduleSave();
+    });
     window.addEventListener("offline", function() { sync.online = false; sync.status = "offline"; renderSyncUI(); });
     renderSyncUI();
     // Auto-pull only if PIN is already in session (e.g., back from a hot reload during same tab)
@@ -2102,6 +2272,7 @@ function syncBuildBlob(profile) {
     bodyStats: readJSON("bodystats") || {},
     dayNotes: readJSON("daynotes") || {},
     sessionTimes: readJSON("sessiontimes") || {},
+    sessionRPE: readJSON("sessionrpe") || {},
     equipment: readJSON("equipment") || {},
     exSwaps: readJSON("exswaps") || {},
     exHidden: readJSON("exhidden") || {},
@@ -2128,6 +2299,7 @@ function syncApplyBlob(profile, blob) {
   writeJSON("bodystats", blob.bodyStats);
   writeJSON("daynotes", blob.dayNotes);
   writeJSON("sessiontimes", blob.sessionTimes);
+  writeJSON("sessionrpe", blob.sessionRPE);
   writeJSON("equipment", blob.equipment);
   writeJSON("exswaps", blob.exSwaps);
   writeJSON("exhidden", blob.exHidden);
@@ -2144,34 +2316,78 @@ function syncApplyBlob(profile, blob) {
   }
 }
 
-function syncPush() {
+function syncPush(opts) {
   if (!sync.client || !sync.online) return;
+  opts = opts || {};
   sync.status = "syncing";
   renderSyncUI();
-  var blob = syncBuildBlob(state.profile);
-  ensurePinForEncrypt().then(function(pin) {
-    return encryptBlob(blob, pin);
-  }).then(function(encBlob) {
-    return sync.client
-      .from("app_data")
-      .upsert({
-        profile: state.profile,
-        state_blob: encBlob,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "profile" });
-  }).then(function(res) {
-    if (res.error) {
-      console.error("Push error", res.error);
-      sync.status = "error";
-    } else {
-      sync.lastSync = Date.now();
+  var profile = state.profile;
+  var blob = syncBuildBlob(profile);
+  // Local snapshot BEFORE push — recovery point if anything goes wrong.
+  // Explicit user pushes always snapshot; auto-saves throttle to one per 5 min.
+  saveSnapshot(profile, blob, {force: !opts.silent});
+  // Timestamp guard: ensure cloud hasn't moved forward since we last pulled.
+  // Skip when opts.force is true (user explicitly overriding).
+  var guardPromise;
+  if (opts.force) {
+    guardPromise = Promise.resolve({proceed: true});
+  } else {
+    guardPromise = sync.client.from("app_data").select("updated_at").eq("profile", profile).maybeSingle().then(function(res) {
+      if (res.error) return {proceed: true}; // non-blocking — don't fail push on a check error
+      var remoteTs = res.data && res.data.updated_at;
+      var lastKnown = sync.lastPull && sync.lastPull[profile];
+      if (remoteTs && lastKnown && remoteTs > lastKnown) {
+        return {proceed: false, remoteTs: remoteTs, lastKnown: lastKnown};
+      }
+      return {proceed: true};
+    });
+  }
+  guardPromise.then(function(guard) {
+    if (!guard.proceed) {
       sync.status = "connected";
+      renderSyncUI();
+      showSyncToast("Cloud has newer data from another device — pull first to avoid overwriting. Use 'Force push' if you're sure.", "error");
+      // Surface a one-tap override via console and a sidebar button (see renderSyncUI)
+      window._pendingForcePush = function() { delete window._pendingForcePush; syncPush({force: true, silent: false}); };
+      return;
     }
-    renderSyncUI();
+    return ensurePinForEncrypt().then(function(pin) {
+      return encryptBlob(blob, pin);
+    }).then(function(encBlob) {
+      var nowIso = new Date().toISOString();
+      return sync.client
+        .from("app_data")
+        .upsert({
+          profile: profile,
+          state_blob: encBlob,
+          updated_at: nowIso
+        }, { onConflict: "profile" })
+        .select("updated_at")
+        .then(function(res) {
+          if (res.error) {
+            console.error("Push error", res.error);
+            sync.status = "error";
+            renderSyncUI();
+            if (!opts.silent) showSyncToast("Push failed: " + (res.error.message || "unknown"), "error");
+          } else {
+            // Record the new cloud timestamp so the next push's guard compares correctly
+            var newTs = (res.data && res.data[0] && res.data[0].updated_at) || nowIso;
+            sync.lastPull[profile] = newTs;
+            persistLastPull();
+            sync.lastSync = Date.now();
+            sync.status = "connected";
+            renderSyncUI();
+            if (!opts.silent) showSyncToast("Pushed to cloud", "success");
+          }
+        });
+    });
   }).catch(function(err) {
     console.error("Push catch", err);
     sync.status = (err && err.message === "cancelled") ? "connected" : "error";
     renderSyncUI();
+    if (err && err.message !== "cancelled" && !opts.silent) {
+      showSyncToast("Push failed: " + (err.message || "unknown"), "error");
+    }
   });
 }
 
@@ -2190,6 +2406,7 @@ function syncPullAllProfiles() {
 function _doPull() {
   sync.status = "syncing";
   renderSyncUI();
+  showSyncToast("Loading from cloud…", "info", {persist: true});
   return sync.client
     .from("app_data")
     .select("profile, state_blob, updated_at")
@@ -2197,9 +2414,11 @@ function _doPull() {
       if (res.error) throw res.error;
       var rows = res.data || [];
       if (!rows.length) {
-        // Nothing remote yet — push current profile (will prompt for PIN)
+        // Nothing remote yet — cloud is empty so mark hydrated so first push is allowed
+        sync.hydrated = true;
         sync.status = "connected";
         renderSyncUI();
+        showSyncToast("No cloud data yet — pushing local", "info");
         syncPush();
         return;
       }
@@ -2214,6 +2433,8 @@ function _doPull() {
           if (!r.state_blob || !r.profile || !PROGRAMS[r.profile]) return decryptRow(idx + 1);
           return decryptBlob(r.state_blob, pin).then(function(blob) {
             syncApplyBlob(r.profile, blob);
+            // Record the cloud timestamp for this profile so the push-guard knows our baseline
+            if (r.updated_at) sync.lastPull[r.profile] = r.updated_at;
             return decryptRow(idx + 1);
           }).catch(function(err) {
             // Decryption failure — wrong PIN
@@ -2221,12 +2442,15 @@ function _doPull() {
           });
         }
         return decryptRow(0).then(function() {
+          persistLastPull();
           loadProfileState();
           setActiveProgram(state.profile);
           sync.lastSync = Date.now();
           sync.status = "connected";
+          sync.hydrated = true;
           renderSyncUI();
           render();
+          showSyncToast("Loaded " + rows.length + " profile" + (rows.length === 1 ? "" : "s") + " from cloud", "success");
         });
       });
     })
@@ -2236,6 +2460,7 @@ function _doPull() {
         // Default PIN failed — prompt for a different one
         sync.status = "locked";
         renderSyncUI();
+        showSyncToast("Wrong PIN — enter the PIN you used to encrypt", "error");
         showPinModal({
           title: "Enter Sync PIN",
           desc: "The default PIN didn't work — your cloud data was encrypted with a custom PIN. Enter it to unlock.",
@@ -2248,20 +2473,24 @@ function _doPull() {
       } else if (err && err.message === "cancelled") {
         sync.status = "locked";
         renderSyncUI();
+        dismissSyncToast();
       } else {
         sync.status = "error";
         renderSyncUI();
+        showSyncToast("Pull failed: " + (err && err.message ? err.message : "unknown error"), "error");
       }
     });
 }
 
 function syncScheduleSave() {
   if (!sync.client || !sync.online) return;
-  // Only auto-push if PIN is already unlocked this session; don't spam-prompt on every save
   var p = pinActive();
   if (!p || !pinIsCorrect(p)) return;
+  // CRITICAL: don't auto-push until we've successfully pulled this session.
+  // Otherwise a fresh browser with empty state could overwrite your cloud data.
+  if (!sync.hydrated) return;
   if (sync.saveTimer) clearTimeout(sync.saveTimer);
-  sync.saveTimer = setTimeout(syncPush, 3000);
+  sync.saveTimer = setTimeout(function() { syncPush({silent: true}); }, 3000);
 }
 
 function renderSyncUI() {
@@ -2305,9 +2534,14 @@ function renderSyncUI() {
     if (unlocked) {
       html += '<button class="sync-btn primary" onclick="syncPush()">Sync now</button>';
       html += '<button class="sync-btn" onclick="syncPullAllProfiles()">Pull from cloud</button>';
-      html += '<button class="sync-btn" onclick="lockSyncSession()">Lock session</button>';
+      html += '<button class="sync-btn" onclick="changeSyncPin()">Change PIN</button>';
+      var snaps = listSnapshots(state.profile);
+      if (snaps.length) {
+        html += '<button class="sync-btn" onclick="openSnapshotPicker()" title="Restore a local pre-push snapshot">Restore snapshot (' + snaps.length + '/' + SNAPSHOT_MAX + ')</button>';
+      }
+      html += '<button class="sync-btn" onclick="lockSyncSession()">Lock device</button>';
     } else {
-      html += '<button class="sync-btn primary" onclick="requirePin().then(function(){renderSyncUI()})">Unlock for Session</button>';
+      html += '<button class="sync-btn primary" onclick="requirePin().then(function(){renderSyncUI()})">Unlock Device</button>';
     }
     actionsEl.innerHTML = html;
   }
@@ -2316,12 +2550,18 @@ function renderSyncUI() {
 function syncPillClick() {
   var p = pinActive();
   if (!p || !pinIsCorrect(p)) {
-    // Not unlocked — prompt for PIN, then push
+    // Not unlocked — prompt for PIN, then PULL (never push) so we don't overwrite
+    // cloud data with whatever's currently in this browser's local state.
     requirePin().then(function() {
       sync.status = "connected";
       renderSyncUI();
-      syncPush();
+      syncPullAllProfiles();
     }).catch(function(){});
+    return;
+  }
+  if (!sync.hydrated) {
+    // Haven't pulled yet — force a pull before allowing any push
+    syncPullAllProfiles();
     return;
   }
   var choice = confirm("Cloud Sync (unlocked)\n\nOK = Push local data to cloud\nCancel = Pull cloud data to local");
@@ -2337,7 +2577,7 @@ function showSyncSetup() {
     "  • Without the PIN, visitors can use the app locally but can't push or pull from your cloud\n" +
     "  • PIN expires when you close the tab (stored only in sessionStorage)\n\n" +
     "The PIN encrypts your cloud data with AES-GCM — even Supabase can't read it.\n\n" +
-    "Click the sync pill or the 'Unlock for Session' button to enter your PIN.";
+    "Click the sync pill or the 'Unlock Device' button to enter your PIN.";
   alert(msg);
 }
 
@@ -2373,6 +2613,8 @@ function loadProfileState() {
     state.dayNotes = dn ? JSON.parse(dn) : {};
     var st = localStorage.getItem(sk("sessiontimes"));
     state.sessionTimes = st ? JSON.parse(st) : {};
+    var srp = localStorage.getItem(sk("sessionrpe"));
+    state.sessionRPE = srp ? JSON.parse(srp) : {};
     var eq = localStorage.getItem(sk("equipment"));
     state.equipment = eq ? JSON.parse(eq) : getDefaultEquipment();
     // Upgrade pre-v1.8.3 saves where SelectTech was the primary dumbbell — promote to Snode AD80.
@@ -2418,6 +2660,7 @@ function saveState() {
     localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
     localStorage.setItem(sk("daynotes"), JSON.stringify(state.dayNotes));
     localStorage.setItem(sk("sessiontimes"), JSON.stringify(state.sessionTimes));
+    localStorage.setItem(sk("sessionrpe"), JSON.stringify(state.sessionRPE || {}));
     localStorage.setItem(sk("equipment"), JSON.stringify(state.equipment));
     localStorage.setItem(sk("exswaps"), JSON.stringify(state.exSwaps));
     localStorage.setItem(sk("exhidden"), JSON.stringify(state.exHidden));
@@ -2709,11 +2952,20 @@ function renderSidebar() {
   }
   document.getElementById("profileNav").innerHTML = pnav;
 
-  document.getElementById("sidebarStats").innerHTML =
-    '<div class="stat-card"><div class="stat-val bc">' + state.week + '</div><div class="stat-lbl">Week</div></div>' +
+  // Build stat grid — adds a Training Load card if we have enough sRPE data
+  var statHTML = '<div class="stat-card"><div class="stat-val bc">' + state.week + '</div><div class="stat-lbl">Week</div></div>' +
     '<div class="stat-card"><div class="stat-val bc" style="font-size:16px;color:' + phase.color + '">' + phase.name + '</div><div class="stat-lbl">Phase</div></div>' +
     '<div class="stat-card"><div class="stat-val bc">' + wd + '</div><div class="stat-lbl">Weeks Done</div></div>' +
     '<div class="stat-card"><div class="stat-val bc">' + tw + '</div><div class="stat-lbl">Workouts</div></div>';
+  var loadStats = computeLoadStats();
+  if (loadStats && loadStats.window.length >= 2) {
+    var monCls = loadStats.monotony > 2.0 ? "stat-load-high" : loadStats.monotony > 1.5 ? "stat-load-mid" : "stat-load-good";
+    var rpeCls = loadStats.avgRpe >= 8 ? "stat-load-high" : loadStats.avgRpe >= 6 ? "stat-load-mid" : "stat-load-good";
+    var title = "Monotony: " + loadStats.monotony.toFixed(2) + " (Foster). Avg session RPE over last " + loadStats.window.length + " sessions: " + loadStats.avgRpe.toFixed(1);
+    statHTML += '<div class="stat-card stat-card-load" title="' + escAttr(title) + '"><div class="stat-val bc ' + monCls + '">' + loadStats.monotony.toFixed(1) + '</div><div class="stat-lbl">Monotony</div></div>';
+    statHTML += '<div class="stat-card stat-card-load" title="' + escAttr(title) + '"><div class="stat-val bc ' + rpeCls + '" style="display:flex;align-items:center;gap:6px;font-size:14px"><span>' + loadStats.avgRpe.toFixed(1) + '</span><span class="stat-val-spark">' + sparklineSRPE(loadStats.window, 70, 22) + '</span></div><div class="stat-lbl">Avg sRPE (' + loadStats.window.length + ')</div></div>';
+  }
+  document.getElementById("sidebarStats").innerHTML = statHTML;
 
   // 52-week progress ring
   var ringEl = document.getElementById("sidebarRing");
@@ -2783,7 +3035,7 @@ function renderSidebar() {
 
 function renderTopbar() {
   var phase = getPhase(state.week);
-  var h = '<button class="hamburger" onclick="toggleSidebar()">&#9776;</button>';
+  var h = '<button class="hamburger" onclick="toggleSidebar()" aria-label="Open menu" aria-expanded="false">&#9776;</button>';
   var dateRange = getWeekDateRange(state.week);
   h += '<span class="topbar-week">Week ' + state.week + (dateRange ? ' <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:Barlow,sans-serif">' + dateRange + '</span>' : '') + '</span>';
   h += '<span class="topbar-phase" style="background:' + phase.color + '">' + phase.name + '</span>';
@@ -2807,7 +3059,7 @@ function renderTopbar() {
   h += '<button class="' + oCls + '" onclick="state.view=\'overview\';saveState();render()">Overview</button>';
   h += '<button class="' + pCls + '" onclick="state.view=\'progress\';saveState();render()">Progress</button>';
   h += '</div>';
-  h += '<button class="sync-pill" id="syncPill" onclick="syncPillClick()" title="Cloud sync"></button>';
+  h += '<button class="sync-pill" id="syncPill" onclick="syncPillClick()" title="Cloud sync" aria-label="Cloud sync status and actions"></button>';
   document.getElementById("topbar").innerHTML = h;
   renderSyncUI();
 }
@@ -2842,6 +3094,9 @@ function renderWorkout() {
   var isoScheme = getScheme(phase, "isolation");
 
   var h = "";
+
+  // Fatigue / strain banner — shows up when sRPE signals suggest a deload
+  h += renderDeloadBanner();
 
   // Week strip
   h += '<div class="scroll-hint" id="weekStripWrap"><div class="week-strip" id="weekStrip">';
@@ -2983,10 +3238,10 @@ function renderWorkout() {
     var prevLog = state.week > 1 ? (state.logs[prevKey] || null) : null;
 
     h += '<div class="' + exCls + '" data-key="' + key + '" data-muscles="' + escAttr(ex.muscles) + '" onclick="toggleExpand(this)">';
-    h += '<div class="ex-check" onclick="event.stopPropagation();toggleEx(\'' + key + '\')"><div class="ex-check-inner"></div></div>';
+    h += '<div class="ex-check" onclick="event.stopPropagation();toggleEx(\'' + key + '\')" role="checkbox" tabindex="0" aria-label="Mark ' + escAttr(ex.name) + ' ' + (done ? 'incomplete' : 'complete') + '" aria-checked="' + (done ? 'true' : 'false') + '"><div class="ex-check-inner"></div></div>';
     h += '<div class="ex-body">';
     h += '<div class="ex-name">' + ex.name + ' <a class="ex-link" href="' + exLink(ex.name) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">how to &#8599;</a>';
-    h += '<span class="ex-swap-btn" onclick="event.stopPropagation();openSwap(' + state.day + ',' + i + ')">swap</span></div>';
+    h += '<span class="ex-swap-btn" onclick="event.stopPropagation();openSwap(' + state.day + ',' + i + ')" role="button" tabindex="0" aria-label="Swap ' + escAttr(ex.name) + ' for a different exercise">swap</span></div>';
     h += '<div class="ex-note">' + ex.cue + '</div>';
     var numSets = parseInt(exScheme.sets) || 3;
     var logSets = (log.sets && log.sets.length) ? log.sets : [];
@@ -3012,32 +3267,80 @@ function renderWorkout() {
     // Detail panel (separate grid item, rendered after card)
     h += '<div class="ex-detail-panel' + (done ? ' detail-done' : '') + '" id="detail-' + i + '" data-idx="' + i + '" data-key="' + key + '" onclick="event.stopPropagation()">';
     h += '<div class="ex-detail-header">';
-    h += '<div class="ex-check" onclick="toggleEx(\'' + key + '\')" style="margin-top:2px"><div class="ex-check-inner"></div></div>';
+    h += '<div class="ex-check" onclick="toggleEx(\'' + key + '\')" style="margin-top:2px" role="checkbox" tabindex="0" aria-label="Mark ' + escAttr(ex.name) + ' ' + (done ? 'incomplete' : 'complete') + '" aria-checked="' + (done ? 'true' : 'false') + '"><div class="ex-check-inner"></div></div>';
     h += '<div style="flex:1;min-width:0">';
     h += '<div class="ex-detail-title">' + ex.name + '</div>';
     h += '<div style="font-size:13px;color:var(--text1);line-height:1.45;margin:4px 0 6px">' + ex.cue + '</div>';
-    h += '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">';
+    h += '<div style="display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;row-gap:6px">';
+    h += '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:0">';
     h += '<span class="ex-tag ex-tag-equip">' + ex.equip + '</span>';
     h += '<span class="ex-tag ex-tag-muscle">' + ex.muscles + '</span>';
     if (ex.joint) h += '<span class="ex-tag ex-tag-joint">Joint-friendly</span>';
-    h += '<span style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:16px;margin-left:auto;white-space:nowrap">' + setsReps + '</span>';
-    h += '<span style="font-size:11px;color:var(--text2)">' + rpeRest + '</span>';
+    h += '</div>';
+    h += '<div style="display:flex;gap:8px;align-items:baseline;margin-left:auto;flex-shrink:0">';
+    h += '<span style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:16px;white-space:nowrap">' + setsReps + '</span>';
+    h += '<span style="font-size:11px;color:var(--text2);white-space:nowrap">' + rpeRest + '</span>';
+    h += '</div>';
     h += '</div></div>';
-    h += '<div class="ex-detail-close" onclick="closeDetail()">&#10005;</div>';
+    h += '<button class="ex-detail-close" onclick="closeDetail()" aria-label="Close exercise details" type="button">&#10005;</button>';
     h += '</div>';
     h += '<div class="ex-detail-body">';
     h += '<div class="ex-detail-sets">';
     if (!isCardio) {
-      if (prevLog && prevLog.sets && prevLog.sets.length && !logSets.length) {
-        h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastWeek(\'' + key + '\',\'' + prevKey + '\')">Copy last week\'s weights</button>';
+      // Per-exercise smallest-plate increment (AD80 → 1.25, Arcadia → 2.5, default 2.5)
+      var minInc = minIncrementForEx(ex);
+      // Autoregulation signal — avg RPE from last session (if the user logged it)
+      var prevAvgRpe = computeAvgRPE((prevLog && prevLog.sets) || []);
+      // Build suggestion per set from previous week, factoring in phase + RPE-based autoregulation
+      var suggestions = [];
+      if (prevLog && prevLog.sets && prevLog.sets.length) {
+        for (var ps = 0; ps < prevLog.sets.length; ps++) {
+          suggestions.push(suggestNextWeight(prevLog.sets[ps].weight, ex.type, phase, minInc, prevAvgRpe));
+        }
       }
-      h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span></div>';
+      var deload = isDeloadPhase(phase);
+      // Most-recent session for THIS exercise (any day/week) — only surfaced when the current log is empty.
+      var mostRecent = !logSets.length ? findMostRecentLogForExercise(ex.id, key) : null;
+      var hasBase = (prevLog && prevLog.sets && prevLog.sets.length) || logSets.length || mostRecent;
+      if (hasBase) {
+        // Compute autoregulated step for label (reflects last session's avg RPE)
+        var stepPct = progressStepPct(ex.type, prevAvgRpe);
+        var pctLbl;
+        if (stepPct > 0) pctLbl = "+" + (stepPct * 100).toFixed(stepPct < 0.02 ? 2 : (stepPct < 0.03 ? 2 : 1)).replace(/\.0$/, "") + "%";
+        else if (stepPct < 0) pctLbl = (stepPct * 100).toFixed(1).replace(/\.0$/, "") + "%";
+        else pctLbl = "Hold";
+        var btnTitle = "Bump all sets by " + pctLbl + (prevAvgRpe != null ? " (autoregulated from last session's RPE " + prevAvgRpe.toFixed(1) + ")" : " (log RPE for smarter progression)");
+        h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">';
+        if (prevLog && prevLog.sets && prevLog.sets.length && !logSets.length) {
+          h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastWeek(\'' + key + '\',\'' + prevKey + '\')">Copy last week</button>';
+        }
+        // "Copy last" — only when most-recent session differs from the last-week-same-day source
+        if (mostRecent && mostRecent.key !== prevKey) {
+          var mrLbl = "W" + mostRecent.week + "·D" + mostRecent.day;
+          h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastSession(\'' + key + '\',\'' + mostRecent.key + '\')" title="Copy from your most recent session of this exercise (' + mrLbl + ')">Copy last (' + mrLbl + ')</button>';
+        }
+        if (!deload && (prevLog && prevLog.sets && prevLog.sets.length || logSets.length)) {
+          h += '<button class="ex-copy-btn ex-progress-btn" onclick="event.stopPropagation();applyProgression(\'' + key + '\',\'' + prevKey + '\',\'' + ex.type + '\',\'' + escAttr(phase.name || '') + '\',' + minInc + ',' + i + ',' + numSets + ')" title="' + escAttr(btnTitle) + '">&#8679; ' + pctLbl + '</button>';
+        }
+        h += '</div>';
+      }
+      h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span><span class="set-header-rpe" title="Rate of Perceived Exertion — 6 easy to 10 max effort">RPE</span></div>';
       h += '<div class="set-rows">';
       for (var s = 0; s < numSets; s++) {
         var sv = logSets[s] || {};
+        var suggest = suggestions[s] != null ? suggestions[s] : (suggestions.length ? suggestions[suggestions.length - 1] : null);
+        var wPlaceholder = suggest != null ? String(suggest) : wPlace;
+        var curRpe = sv.rpe ? String(sv.rpe) : "";
+        var hi = rpeHighlight(curRpe);
         h += '<div class="set-row"><span class="set-num">' + (s+1) + '</span>';
-        h += '<input class="set-input" type="number" min="0" step="any" id="log-w-' + i + '-' + s + '" placeholder="' + wPlace + '" value="' + escAttr(sv.weight || '') + '" oninput="updatePlateCalc(' + i + ',' + s + ')">';
+        h += '<input class="set-input" type="number" min="0" step="' + minInc + '" id="log-w-' + i + '-' + s + '" placeholder="' + wPlaceholder + '" value="' + escAttr(sv.weight || '') + '" oninput="updatePlateCalc(' + i + ',' + s + ')">';
         h += '<input class="set-input" type="number" min="0" step="1" id="log-r-' + i + '-' + s + '" placeholder="reps" value="' + escAttr(sv.reps || '') + '">';
+        h += '<select class="set-rpe" id="log-rpe-' + i + '-' + s + '" data-high="' + hi + '" onchange="this.setAttribute(\'data-high\', rpeHighlight(this.value))" title="Rate of Perceived Exertion (6=easy, 10=max)">';
+        h += '<option value=""' + (curRpe ? '' : ' selected') + '>&mdash;</option>';
+        for (var rp = 6; rp <= 10; rp++) {
+          h += '<option value="' + rp + '"' + (curRpe === String(rp) ? ' selected' : '') + '>' + rp + '</option>';
+        }
+        h += '</select>';
         h += '</div>';
       }
       h += '</div>';
@@ -3055,8 +3358,16 @@ function renderWorkout() {
         }
       }
       var restSec = parseRestSeconds(exScheme.rest);
-      h += '<button class="ex-timer-btn" onclick="event.stopPropagation();startTimer(' + restSec + ',\'' + escAttr(ex.name) + '\')">&#9201; Rest ' + exScheme.rest + '</button>';
+      h += '<div class="rest-timer-inline" data-key="' + key + '" data-prescribed="' + restSec + '" data-prescribed-lbl="' + escAttr(exScheme.rest) + '" data-exname="' + escAttr(ex.name) + '"></div>';
     } else {
+      // Cardio — offer Copy last (W#·D#) when current duration is empty and a prior cardio log exists
+      var cardioMostRecent = !log.weight ? findMostRecentLogForExercise(ex.id, key) : null;
+      if (cardioMostRecent) {
+        var crLbl = "W" + cardioMostRecent.week + "·D" + cardioMostRecent.day;
+        h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">';
+        h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastSession(\'' + key + '\',\'' + cardioMostRecent.key + '\')" title="Copy duration from your most recent session of this exercise (' + crLbl + ')">Copy last (' + crLbl + ')</button>';
+        h += '</div>';
+      }
       h += '<div class="ex-log-row"><span class="ex-log-lbl">Duration</span>';
       h += '<input class="ex-log-input" type="text" id="log-w-' + i + '-0" placeholder="minutes" value="' + escAttr(log.weight || '') + '"></div>';
     }
@@ -3105,6 +3416,11 @@ function renderWorkout() {
       h += '<div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Last Week (W' + (state.week - 1) + ')</div>';
       var prevSummary = summarizeSets(prevLog.sets || [], prevLog, wPlace);
       h += '<div style="font-size:14px;color:var(--text0);font-weight:500">' + prevSummary + '</div>';
+      if (prevAvgRpe != null) {
+        var rpeZone = rpeHighlight(prevAvgRpe);
+        var rpeColor = rpeZone === 1 ? 'var(--green)' : rpeZone === 3 ? '#e74c3c' : '#f0b429';
+        h += '<div style="font-size:12px;color:' + rpeColor + ';margin-top:3px;font-weight:500">Avg RPE ' + prevAvgRpe.toFixed(1) + '</div>';
+      }
       if (prevLog.note) h += '<div style="font-size:12px;color:var(--text2);margin-top:2px;font-style:italic">' + escAttr(prevLog.note) + '</div>';
       h += '</div>';
     }
@@ -3176,6 +3492,8 @@ function renderWorkout() {
     }
     initScrollHints();
     initTableScrollHints();
+    renderInlineTimer();
+    restoreExpandedDetail();
   }, 10);
 }
 
@@ -3546,6 +3864,8 @@ function toggleEx(key) {
   render();
 }
 
+// Track the currently-expanded exercise detail so render() can restore it
+var _expandedKey = null;
 function toggleExpand(el) {
   var wasExpanded = el.classList.contains("expanded");
   // Close all expanded cards and panels
@@ -3555,32 +3875,50 @@ function toggleExpand(el) {
   for (var i = 0; i < panels.length; i++) panels[i].classList.remove("open");
   clearMuscleGlow();
   if (!wasExpanded) {
+    _expandedKey = el.getAttribute("data-key");
     el.classList.add("expanded");
     // Find the corresponding detail panel (next sibling)
     var panel = el.nextElementSibling;
     if (panel && panel.classList.contains("ex-detail-panel")) {
       panel.classList.add("open");
-      // Position the arrow to point at the card
-      var grid = el.closest(".ex-grid");
-      if (grid) {
-        var cardRect = el.getBoundingClientRect();
-        var gridRect = grid.getBoundingClientRect();
-        var arrowLeft = (cardRect.left - gridRect.left) + (cardRect.width / 2) - 6;
-        panel.style.setProperty("--arrow-pos", arrowLeft + "px");
-      }
+      positionDetailArrow(el, panel);
       // Smooth scroll into view
       setTimeout(function() { panel.scrollIntoView({behavior:"smooth",block:"nearest"}); }, 50);
     }
     var muscleStr = el.getAttribute("data-muscles");
     if (muscleStr) highlightMuscles(muscleStr);
+  } else {
+    _expandedKey = null;
   }
 }
 function closeDetail() {
+  _expandedKey = null;
   var cards = document.querySelectorAll(".ex-card.expanded");
   for (var i = 0; i < cards.length; i++) cards[i].classList.remove("expanded");
   var panels = document.querySelectorAll(".ex-detail-panel.open");
   for (var i = 0; i < panels.length; i++) panels[i].classList.remove("open");
   clearMuscleGlow();
+}
+function positionDetailArrow(cardEl, panelEl) {
+  var grid = cardEl.closest(".ex-grid");
+  if (!grid) return;
+  var cardRect = cardEl.getBoundingClientRect();
+  var gridRect = grid.getBoundingClientRect();
+  var arrowLeft = (cardRect.left - gridRect.left) + (cardRect.width / 2) - 6;
+  panelEl.style.setProperty("--arrow-pos", arrowLeft + "px");
+}
+function restoreExpandedDetail() {
+  if (!_expandedKey) return;
+  var card = document.querySelector('.ex-card[data-key="' + _expandedKey + '"]');
+  if (!card) { _expandedKey = null; return; }
+  card.classList.add("expanded");
+  var panel = card.nextElementSibling;
+  if (panel && panel.classList.contains("ex-detail-panel")) {
+    panel.classList.add("open");
+    positionDetailArrow(card, panel);
+  }
+  var muscleStr = card.getAttribute("data-muscles");
+  if (muscleStr) highlightMuscles(muscleStr);
 }
 
 function highlightMuscles(muscleStr) {
@@ -3633,8 +3971,9 @@ function saveLog(key, idx, numSets, isCardio) {
     for (var s = 0; s < numSets; s++) {
       var sw = sanitizeNum((document.getElementById("log-w-" + idx + "-" + s) || {}).value || "", true);
       var sr = sanitizeNum((document.getElementById("log-r-" + idx + "-" + s) || {}).value || "", false);
-      sets.push({weight: sw, reps: sr});
-      if (sw || sr) hasData = true;
+      var sp = (document.getElementById("log-rpe-" + idx + "-" + s) || {}).value || "";
+      sets.push({weight: sw, reps: sr, rpe: sp});
+      if (sw || sr || sp) hasData = true;
     }
     if (hasData || note) {
       var maxW = 0;
@@ -3798,6 +4137,19 @@ function showCompletionModal() {
     h += '</div>';
   }
   h += '<div class="completion-compare">' + compareTxt + '</div>';
+  // Session RPE — "How hard was this session overall?" Captured once per day.
+  var srpeKey = state.week + "-" + state.day;
+  var curSRPE = (state.sessionRPE && state.sessionRPE[srpeKey]) ? String(state.sessionRPE[srpeKey]) : "";
+  h += '<div class="completion-rpe">';
+  h += '<div class="completion-rpe-label">How hard was this session? (1 = easy / 10 = max effort)</div>';
+  h += '<div class="completion-rpe-chips">';
+  for (var sr = 1; sr <= 10; sr++) {
+    var zoneCls = sr <= 3 ? ' srpe-chip-low' : (sr <= 7 ? ' srpe-chip-mid' : ' srpe-chip-high');
+    h += '<button type="button" class="srpe-chip' + zoneCls + (String(sr) === curSRPE ? ' selected' : '') + '" data-rpe="' + sr + '" onclick="setSessionRPE(' + sr + ')" aria-label="Session RPE ' + sr + '">' + sr + '</button>';
+  }
+  h += '</div>';
+  h += '<div class="completion-rpe-scale"><span>Too easy</span><span>Near-max</span></div>';
+  h += '</div>';
   h += '<div class="completion-actions">';
   h += '<button class="completion-btn completion-btn-primary" onclick="closeCompletionModal()">Nice work</button>';
   h += '</div></div>';
@@ -3811,6 +4163,117 @@ function showCompletionModal() {
 function closeCompletionModal() {
   var modal = document.getElementById("completionModal");
   if (modal) modal.classList.remove("open");
+}
+
+// ===== TRAINING LOAD / FATIGUE (Foster 1998 monotony + strain) =====
+// Daily load = session RPE × duration (min). Over a rolling window we compute
+// monotony = mean / stddev of daily load, and strain = sum × monotony.
+// Monotony > 2 and avg sRPE ≥ 8 over recent sessions suggests a deload.
+function computeLoadStats() {
+  if (!state.sessionRPE) return null;
+  var sessions = [];
+  for (var w = 1; w <= 52; w++) {
+    for (var d = 0; d < NUM_DAYS; d++) {
+      var k = w + "-" + d;
+      var rpe = parseInt(state.sessionRPE[k], 10);
+      if (!rpe) continue;
+      var durStr = state.sessionTimes[k] || "";
+      var m = durStr.match(/(\d+)/);
+      var dur = m ? parseInt(m[1], 10) : 45; // default 45 min if not logged
+      sessions.push({week: w, day: d, rpe: rpe, dur: dur, load: rpe * dur, order: w * 10 + d});
+    }
+  }
+  if (!sessions.length) return null;
+  sessions.sort(function(a, b) { return a.order - b.order; });
+  // Only trigger analysis up to and including current week so a user on week 1
+  // doesn't see warnings from future data imported via sync.
+  var eligible = sessions.filter(function(s) { return s.week <= state.week; });
+  if (!eligible.length) return null;
+  var window = eligible.slice(-7); // last 7 sessions
+  var loads = window.map(function(s) { return s.load; });
+  var sum = loads.reduce(function(a, b) { return a + b; }, 0);
+  var mean = sum / loads.length;
+  var variance = loads.reduce(function(a, b) { return a + Math.pow(b - mean, 2); }, 0) / loads.length;
+  var stddev = Math.sqrt(variance);
+  var monotony = stddev > 0 ? mean / stddev : (loads.length > 1 ? 3.0 : 0);
+  var strain = sum * monotony;
+  var avgRpe = window.reduce(function(a, s) { return a + s.rpe; }, 0) / window.length;
+  var reasons = [];
+  if (window.length >= 5 && monotony > 2.0) reasons.push("monotony " + monotony.toFixed(1));
+  if (window.length >= 3 && avgRpe >= 8.0) reasons.push("avg session RPE " + avgRpe.toFixed(1));
+  if (window.length >= 5 && strain > 6000) reasons.push("strain " + Math.round(strain).toLocaleString());
+  return {
+    allSessions: sessions,
+    eligible: eligible,
+    window: window,
+    meanLoad: mean,
+    monotony: monotony,
+    strain: strain,
+    avgRpe: avgRpe,
+    shouldDeload: reasons.length >= 2,
+    reasons: reasons
+  };
+}
+
+function renderDeloadBanner() {
+  var stats = computeLoadStats();
+  if (!stats || !stats.shouldDeload) return "";
+  if (sessionStorage.getItem("mk52-deload-dismissed-" + state.week)) return "";
+  var reasonsTxt = stats.reasons.join(" · ");
+  return '<div class="deload-banner" role="alert">' +
+    '<div class="deload-banner-icon">&#9888;</div>' +
+    '<div class="deload-banner-body">' +
+      '<div class="deload-banner-title">Fatigue signals — consider a deload</div>' +
+      '<div class="deload-banner-desc">Recent sessions show <strong>' + reasonsTxt + '</strong>. ' +
+        'Drop volume ~40% or load ~20% for one week, then reassess. ' +
+        'High monotony with repeated RPE 8+ correlates with overreaching and injury risk.</div>' +
+    '</div>' +
+    '<button class="deload-banner-close" onclick="dismissDeloadBanner()" aria-label="Dismiss deload warning">&times;</button>' +
+  '</div>';
+}
+function dismissDeloadBanner() {
+  try { sessionStorage.setItem("mk52-deload-dismissed-" + state.week, "1"); } catch(e) {}
+  render();
+}
+
+// Compact sparkline for recent sRPE trend — returns an SVG string
+function sparklineSRPE(sessions, width, height) {
+  width = width || 120;
+  height = height || 28;
+  if (!sessions || !sessions.length) return "";
+  var pad = 2;
+  var step = sessions.length > 1 ? (width - pad * 2) / (sessions.length - 1) : 0;
+  var pts = sessions.map(function(s, i) {
+    var x = pad + i * step;
+    var y = height - pad - ((s.rpe - 1) / 9) * (height - pad * 2);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  });
+  var last = sessions[sessions.length - 1];
+  var lastX = pad + (sessions.length - 1) * step;
+  var lastY = height - pad - ((last.rpe - 1) / 9) * (height - pad * 2);
+  var color = last.rpe >= 8 ? "#e74c3c" : last.rpe >= 5 ? "#f0b429" : "#50c878";
+  return '<svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" style="overflow:visible">' +
+    '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="2.5" fill="' + color + '"/>' +
+  '</svg>';
+}
+
+function setSessionRPE(val) {
+  var n = parseInt(val, 10);
+  if (isNaN(n) || n < 1 || n > 10) return;
+  if (!state.sessionRPE) state.sessionRPE = {};
+  var k = state.week + "-" + state.day;
+  state.sessionRPE[k] = n;
+  saveState();
+  // Update chip selection in place (no full modal re-render)
+  var modal = document.getElementById("completionModal");
+  if (!modal) return;
+  var chips = modal.querySelectorAll(".srpe-chip");
+  for (var i = 0; i < chips.length; i++) {
+    var v = chips[i].getAttribute("data-rpe");
+    if (v === String(n)) chips[i].classList.add("selected");
+    else chips[i].classList.remove("selected");
+  }
 }
 
 // ===== PR CONFETTI =====
@@ -3968,6 +4431,43 @@ function showAchievementToast(ach) {
   setTimeout(function() { if (toast.parentElement) toast.remove(); }, 4400);
 }
 
+// Sync toast — reuses the achievement-toast container but with a cloud icon and shorter lifetime
+var _syncToastEl = null;
+function showSyncToast(msg, type, opts) {
+  opts = opts || {};
+  var container = document.getElementById("achievementToasts");
+  if (!container) return;
+  // Replace any existing sync toast so we don't stack
+  if (_syncToastEl && _syncToastEl.parentElement) _syncToastEl.remove();
+  var toast = document.createElement("div");
+  toast.className = "achievement-toast sync-toast sync-toast-" + (type || "info");
+  var icon = type === "error" ? "&#9888;" : type === "success" ? "&#10003;" : "&#9729;";
+  toast.innerHTML =
+    '<div class="achievement-icon" style="font-size:22px">' + icon + '</div>' +
+    '<div class="achievement-text">' +
+      '<div class="achievement-eyebrow">Cloud Sync</div>' +
+      '<div class="achievement-name" style="font-size:14px">' + msg + '</div>' +
+    '</div>';
+  container.appendChild(toast);
+  _syncToastEl = toast;
+  var dur = opts.persist ? 0 : (type === "error" ? 5000 : 2500);
+  if (dur) {
+    setTimeout(function() { toast.classList.add("closing"); }, dur);
+    setTimeout(function() {
+      if (toast.parentElement) toast.remove();
+      if (_syncToastEl === toast) _syncToastEl = null;
+    }, dur + 400);
+  }
+}
+function dismissSyncToast() {
+  if (_syncToastEl && _syncToastEl.parentElement) {
+    _syncToastEl.classList.add("closing");
+    var t = _syncToastEl;
+    setTimeout(function() { if (t.parentElement) t.remove(); }, 400);
+    _syncToastEl = null;
+  }
+}
+
 function clearLog(key) {
   if (state.logs[key]) {
     pushUndo("clearLog", key, state.logs[key]);
@@ -4047,47 +4547,486 @@ function initTableScrollHints() {
 }
 
 // ===== REST TIMER =====
-function startTimer(seconds, exName) {
-  clearInterval(timerInterval);
-  timerSeconds = seconds;
+// Timestamp-based so backgrounded tabs don't drift: we store an absolute end-time
+// (timerEndAt). tickTimer recomputes remaining from Date.now() every 500ms, and a
+// visibilitychange listener catches completion if the tab was asleep past the end.
+// Audio path: HTMLAudio + WebAudio fire on completion (playTimerBeep). In addition,
+// a Web Notification fires for backgrounded tabs (OS plays its default sound even
+// when the tab is frozen). WebAudio beeps are also hardware-scheduled at endAt —
+// desktop browsers will play those even if JS is throttled.
+
+function timerComputeRemaining() {
+  if (timerRemainingMs > 0 && !timerEndAt) return timerRemainingMs; // paused
+  if (!timerEndAt) return 0;
+  return Math.max(0, timerEndAt - Date.now());
+}
+function timerSyncDerived() {
+  var ms = timerComputeRemaining();
+  timerSeconds = Math.max(0, Math.ceil(ms / 1000));
+  timerPaused = (timerRemainingMs > 0 && !timerEndAt);
+}
+function timerIsActive() { return timerEndAt > 0 || timerRemainingMs > 0; }
+
+function startTimer(seconds, exName, exKey) {
+  clearTimerInternals();
+  timerTotal = seconds;
+  timerEndAt = Date.now() + seconds * 1000;
+  timerRemainingMs = 0;
   timerExName = exName || "";
+  timerExKey = exKey || "";
+  timerCompleted = false;
+  timerLastTickBeepAt = 0;
+  // User gesture — unlock both audio paths and ask for notification permission (once).
+  var ctx = getAudioCtx();
+  if (ctx && ctx.state === "suspended") { try { ctx.resume(); } catch(e) {} }
+  primeTimerAudio();
+  requestNotifyPermissionSoft();
+  requestWakeLock();
+  scheduleTimerCompletion();
+  timerSyncDerived();
   renderTimer();
-  timerInterval = setInterval(function() {
-    timerSeconds--;
-    if (timerSeconds <= 0) {
-      timerSeconds = 0;
-      clearInterval(timerInterval);
-      timerInterval = null;
-      renderTimer();
-      try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e) {}
-    } else {
-      renderTimer();
-    }
-  }, 1000);
+  timerInterval = setInterval(tickTimer, 500);
 }
 
-function stopTimer() {
+function scheduleTimerCompletion() {
+  if (timerCompletionTimeout) { clearTimeout(timerCompletionTimeout); timerCompletionTimeout = null; }
+  cancelScheduledWebAudio();
+  if (!timerEndAt) return;
+  var msUntil = Math.max(0, timerEndAt - Date.now());
+  // Exact-timing fallback (may be throttled in background, but tickTimer + visibilitychange also handle it)
+  timerCompletionTimeout = setTimeout(function() {
+    timerCompletionTimeout = null;
+    onTimerComplete();
+  }, msUntil);
+  // Pre-schedule the WebAudio beep so it plays from audio hardware even if JS is throttled
+  scheduleWebAudioBeep(msUntil / 1000);
+}
+
+function scheduleWebAudioBeep(secondsFromNow) {
+  cancelScheduledWebAudio();
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  if (ctx.state === "suspended") { try { ctx.resume(); } catch(e) {} }
+  try {
+    var t0 = ctx.currentTime + secondsFromNow;
+    var freqs = [880, 1100, 1400];
+    var dur = 0.15, gap = 0.07;
+    timerScheduledWebAudio = [];
+    for (var i = 0; i < freqs.length; i++) {
+      var start = t0 + i * (dur + gap);
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = "square";
+      o.frequency.value = freqs[i];
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(ctx.destination);
+      g.gain.exponentialRampToValueAtTime(0.35, start + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.start(start); o.stop(start + dur + 0.02);
+      timerScheduledWebAudio.push(o);
+    }
+  } catch(e) {}
+}
+function cancelScheduledWebAudio() {
+  if (!timerScheduledWebAudio) return;
+  for (var i = 0; i < timerScheduledWebAudio.length; i++) {
+    try { timerScheduledWebAudio[i].stop(0); } catch(e) {}
+  }
+  timerScheduledWebAudio = null;
+}
+
+function tickTimer() {
+  if (!timerIsActive()) return;
+  if (timerRemainingMs > 0 && !timerEndAt) return; // paused
+  var remainingMs = Math.max(0, timerEndAt - Date.now());
+  if (remainingMs <= 0) {
+    if (!timerCompleted) onTimerComplete();
+    return;
+  }
+  timerSyncDerived();
+  renderTimer();
+  var remainSec = Math.ceil(remainingMs / 1000);
+  // Last-3-seconds tick (only when visible — avoids a burst of catch-up ticks on resume)
+  if (!document.hidden && remainSec <= 3 && remainSec > 0) {
+    var nowTick = Date.now();
+    if (nowTick - timerLastTickBeepAt >= 750) {
+      timerLastTickBeepAt = nowTick;
+      try { navigator.vibrate && navigator.vibrate(60); } catch(e) {}
+      try { playTimerTick(); } catch(e) {}
+    }
+  }
+}
+
+function onTimerComplete() {
+  if (timerCompleted) return;
+  timerCompleted = true;
+  if (timerCompletionTimeout) { clearTimeout(timerCompletionTimeout); timerCompletionTimeout = null; }
   clearInterval(timerInterval);
   timerInterval = null;
-  timerSeconds = 0;
-  document.getElementById("restTimer").innerHTML = "";
+  releaseWakeLock();
+  timerEndAt = 0;
+  timerRemainingMs = 0;
+  timerSyncDerived();
+  // Keep timerExKey so the UI shows "done" on the right card
+  renderTimer();
+  try { navigator.vibrate && navigator.vibrate([250, 100, 250, 100, 250]); } catch(e) {}
+  try { playTimerBeep(); } catch(e) {}
+  try { showTimerNotification(); } catch(e) {}
+}
+
+function pauseTimer() {
+  if (!timerIsActive()) return;
+  if (timerRemainingMs > 0 && !timerEndAt) {
+    // Resume
+    timerEndAt = Date.now() + timerRemainingMs;
+    timerRemainingMs = 0;
+    scheduleTimerCompletion();
+  } else {
+    // Pause — keep the setInterval alive (UI uses timerInterval as "is active")
+    timerRemainingMs = Math.max(0, timerEndAt - Date.now());
+    timerEndAt = 0;
+    if (timerCompletionTimeout) { clearTimeout(timerCompletionTimeout); timerCompletionTimeout = null; }
+    cancelScheduledWebAudio();
+  }
+  timerSyncDerived();
+  renderTimer();
+}
+
+function adjustTimer(delta) {
+  // delta in seconds
+  if (timerCompleted && delta > 0) {
+    // Restart from done state when the user adds time
+    startTimer(delta, timerExName, timerExKey);
+    return;
+  }
+  if (timerRemainingMs > 0 && !timerEndAt) {
+    // Paused — adjust remaining
+    timerRemainingMs = Math.max(0, timerRemainingMs + delta * 1000);
+    var remainSec = Math.ceil(timerRemainingMs / 1000);
+    if (remainSec > timerTotal) timerTotal = remainSec;
+  } else if (timerEndAt) {
+    // Running — shift endAt
+    timerEndAt = Math.max(Date.now(), timerEndAt + delta * 1000);
+    var rSec = Math.ceil((timerEndAt - Date.now()) / 1000);
+    if (rSec > timerTotal) timerTotal = rSec;
+    scheduleTimerCompletion();
+  }
+  timerSyncDerived();
+  renderTimer();
+}
+
+function clearTimerInternals() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  if (timerCompletionTimeout) { clearTimeout(timerCompletionTimeout); timerCompletionTimeout = null; }
+  cancelScheduledWebAudio();
+  releaseWakeLock();
+  timerEndAt = 0;
+  timerRemainingMs = 0;
+  timerCompleted = false;
+}
+
+// ===== WAKE LOCK (keeps display on while timer is active) =====
+var _wakeLock = null;
+function requestWakeLock() {
+  try {
+    if (!("wakeLock" in navigator)) return;
+    if (_wakeLock) return;
+    var p = navigator.wakeLock.request("screen");
+    if (p && p.then) p.then(function(lock) {
+      _wakeLock = lock;
+      lock.addEventListener("release", function() { _wakeLock = null; });
+    }).catch(function(){});
+  } catch(e) {}
+}
+function releaseWakeLock() {
+  if (!_wakeLock) return;
+  try { _wakeLock.release(); } catch(e) {}
+  _wakeLock = null;
+}
+// Re-request wake lock when tab becomes visible again during an active timer
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden && timerIsActive()) requestWakeLock();
+});
+
+function skipTimer() {
+  clearTimerInternals();
+  timerTotal = 0;
+  timerExName = "";
+  timerExKey = "";
+  timerSyncDerived();
+  renderTimer();
+}
+
+// Alias for backward compatibility
+function stopTimer() { skipTimer(); }
+
+// ===== NOTIFICATIONS (for backgrounded tabs) =====
+function requestNotifyPermissionSoft() {
+  try {
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "default") {
+      // Fire-and-forget; the browser shows its own prompt
+      var p = Notification.requestPermission();
+      if (p && p.then) p.catch(function(){});
+    }
+  } catch(e) {}
+}
+function showTimerNotification() {
+  try {
+    if (!("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+    // Don't show if the tab is visible and focused — the in-page beep is enough
+    if (!document.hidden && document.hasFocus && document.hasFocus()) return;
+    var body = timerExName ? "Next set — " + timerExName : "Time for the next set";
+    var n = new Notification("Rest complete", {
+      body: body,
+      tag: "mk52-rest",
+      renotify: true,
+      silent: false
+    });
+    n.onclick = function() { try { window.focus(); n.close(); } catch(e) {} };
+    setTimeout(function() { try { n.close(); } catch(e) {} }, 10000);
+  } catch(e) {}
+}
+
+// Re-sync timer state when the tab becomes visible (catches completion that fired in background)
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) return;
+  if (!timerIsActive() && !timerCompleted) return;
+  if (timerEndAt && Date.now() >= timerEndAt && !timerCompleted) {
+    onTimerComplete();
+    return;
+  }
+  timerSyncDerived();
+  renderTimer();
+});
+
+// Shared AudioContext — browsers require user gesture to unlock, then reuse
+var _audioCtx = null;
+function getAudioCtx() {
+  if (_audioCtx) return _audioCtx;
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    _audioCtx = new Ctx();
+    return _audioCtx;
+  } catch(e) { return null; }
+}
+// HTMLAudio path — iOS Safari / iPad often silences WebAudio even when unlocked,
+// especially inside a home-screen PWA. A pre-baked <audio> element primed during
+// the same user gesture that starts the timer is more reliable.
+function _makeWavBlobUrl(tones) {
+  var sampleRate = 22050;
+  var totalSamps = 0;
+  for (var i = 0; i < tones.length; i++) totalSamps += Math.floor(sampleRate * (tones[i].dur + (tones[i].gap || 0)));
+  var dataLen = totalSamps * 2;
+  var buffer = new ArrayBuffer(44 + dataLen);
+  var view = new DataView(buffer);
+  function w(o, s) { for (var i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }
+  w(0, "RIFF"); view.setUint32(4, 36 + dataLen, true);
+  w(8, "WAVE"); w(12, "fmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  w(36, "data"); view.setUint32(40, dataLen, true);
+  var offset = 44;
+  var amp = Math.floor(0.5 * 32767);
+  for (var t = 0; t < tones.length; t++) {
+    var tone = tones[t];
+    var sampsBeep = Math.floor(sampleRate * tone.dur);
+    var sampsGap = Math.floor(sampleRate * (tone.gap || 0));
+    var attack = Math.floor(sampleRate * 0.008);
+    var decay = Math.floor(sampleRate * 0.012);
+    for (var i = 0; i < sampsBeep; i++) {
+      var env = 1;
+      if (i < attack) env = i / attack;
+      else if (i > sampsBeep - decay) env = Math.max(0, (sampsBeep - i) / decay);
+      var phase = (i * tone.freq) / sampleRate;
+      var sq = ((phase - Math.floor(phase)) < 0.5) ? 1 : -1;
+      var s = sq * amp * env;
+      view.setInt16(offset, s | 0, true);
+      offset += 2;
+    }
+    for (var j = 0; j < sampsGap; j++) { view.setInt16(offset, 0, true); offset += 2; }
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+var _beepAudio = null, _tickAudio = null, _audioPrimed = false;
+function _ensureHTMLAudio() {
+  try {
+    if (!_beepAudio) {
+      _beepAudio = new Audio(_makeWavBlobUrl([
+        {freq:880, dur:0.15, gap:0.07},
+        {freq:1100, dur:0.15, gap:0.07},
+        {freq:1400, dur:0.22, gap:0}
+      ]));
+      _beepAudio.preload = "auto";
+      _beepAudio.setAttribute("playsinline", "");
+    }
+    if (!_tickAudio) {
+      _tickAudio = new Audio(_makeWavBlobUrl([{freq:660, dur:0.08, gap:0}]));
+      _tickAudio.preload = "auto";
+      _tickAudio.setAttribute("playsinline", "");
+    }
+  } catch(e) {}
+}
+function primeTimerAudio() {
+  // Call from inside a user gesture to unlock HTMLAudio on iOS.
+  _ensureHTMLAudio();
+  if (_audioPrimed) return;
+  function primeOne(el) {
+    if (!el) return;
+    try {
+      el.muted = true;
+      var p = el.play();
+      var done = function() { try { el.pause(); el.currentTime = 0; el.muted = false; } catch(e) {} };
+      if (p && p.then) p.then(done).catch(function(){ el.muted = false; });
+      else done();
+    } catch(e) {}
+  }
+  primeOne(_beepAudio);
+  primeOne(_tickAudio);
+  _audioPrimed = true;
+}
+function _playViaHTMLAudio(el, volume) {
+  if (!el) return false;
+  try {
+    el.volume = (typeof volume === "number") ? volume : 1;
+    el.currentTime = 0;
+    var p = el.play();
+    if (p && p.catch) p.catch(function(){});
+    return true;
+  } catch(e) { return false; }
+}
+
+function unlockAudioOnFirstGesture() {
+  var events = ["touchstart", "mousedown", "keydown"];
+  function unlock() {
+    var ctx = getAudioCtx();
+    if (ctx && ctx.state === "suspended") { try { ctx.resume(); } catch(e) {} }
+    // Play an inaudible blip so iOS definitely considers the context "activated"
+    if (ctx) {
+      try {
+        var o = ctx.createOscillator(); var g = ctx.createGain();
+        g.gain.value = 0.0001; o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.02);
+      } catch(e) {}
+    }
+    primeTimerAudio();
+    for (var i = 0; i < events.length; i++) document.removeEventListener(events[i], unlock, true);
+  }
+  for (var i = 0; i < events.length; i++) document.addEventListener(events[i], unlock, true);
+}
+
+function playTimerBeep() {
+  _ensureHTMLAudio();
+  // HTMLAudio first — most reliable on iOS / iPad
+  if (_playViaHTMLAudio(_beepAudio, 1)) {
+    // Fire WebAudio too as a belt-and-suspenders backup; if HTMLAudio already played,
+    // the tiny overlap is fine. If WebAudio is the one that actually works on this
+    // device, we still hear something.
+  }
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  if (ctx.state === "suspended") { try { ctx.resume(); } catch(e) {} }
+  var freqs = [880, 1100, 1400];
+  var dur = 0.15;
+  var gap = 0.07;
+  var t0 = ctx.currentTime;
+  for (var i = 0; i < freqs.length; i++) {
+    var start = t0 + i * (dur + gap);
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = "square";
+    o.frequency.value = freqs[i];
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(ctx.destination);
+    g.gain.exponentialRampToValueAtTime(0.35, start + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.start(start); o.stop(start + dur + 0.02);
+  }
+}
+
+function playTimerTick() {
+  _ensureHTMLAudio();
+  _playViaHTMLAudio(_tickAudio, 0.5);
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  if (ctx.state === "suspended") { try { ctx.resume(); } catch(e) {} }
+  try {
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 660;
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(ctx.destination);
+    var t = ctx.currentTime;
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.start(t); o.stop(t + 0.1);
+  } catch(e) {}
+}
+
+function fmtTimerTime(s) {
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return m + ":" + (r < 10 ? "0" : "") + r;
 }
 
 function renderTimer() {
-  var el = document.getElementById("restTimer");
-  if (!el) return;
-  var min = Math.floor(timerSeconds / 60);
-  var sec = timerSeconds % 60;
-  var display = min + ":" + (sec < 10 ? "0" : "") + sec;
-  var done = timerSeconds <= 0;
-  var cls = "rest-timer" + (done ? " done" : "");
-  el.innerHTML = '<div class="' + cls + '">' +
-    (timerExName ? '<div style="font-size:11px;color:var(--text2);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">' + timerExName + '</div>' : '') +
-    '<div class="rest-timer-time">' + display + '</div>' +
-    '<div class="rest-timer-lbl">' + (done ? "Go!" : "Rest") + '</div>' +
-    '<div class="rest-timer-btns">' +
-    '<button class="rest-timer-btn rest-timer-btn-stop" onclick="stopTimer()">Dismiss</button>' +
-    '</div></div>';
+  // Only the inline panel inside the active exercise's detail card
+  renderInlineTimer();
+}
+
+function renderInlineTimer() {
+  var panels = document.querySelectorAll(".rest-timer-inline");
+  for (var p = 0; p < panels.length; p++) {
+    var panel = panels[p];
+    var key = panel.getAttribute("data-key");
+    var prescribedSec = parseInt(panel.getAttribute("data-prescribed") || "60", 10);
+    var prescribedLbl = panel.getAttribute("data-prescribed-lbl") || "Prescribed";
+    var active = timerInterval && timerExKey === key;
+    var done = active && timerSeconds <= 0;
+    var running = active && !done && !timerPaused;
+    var paused = active && !done && timerPaused;
+    var cls = "rest-timer-inline";
+    if (done) cls += " done";
+    else if (paused) cls += " paused";
+    else if (running) cls += " running";
+    panel.className = cls;
+    var h = "";
+    if (active) {
+      h += '<div class="rest-timer-inline-head">';
+      h += '<span class="rest-timer-inline-label">' + (done ? "Go — next set" : paused ? "Rest (paused)" : "Rest") + '</span>';
+      h += '<span class="rest-timer-inline-time">' + fmtTimerTime(timerSeconds) + '</span>';
+      h += '</div>';
+      h += '<div class="rest-timer-ctrls">';
+      h += '<button class="rest-timer-ctrl rest-timer-ctrl-adj" onclick="event.stopPropagation();adjustTimer(-15)">&minus;15s</button>';
+      if (done) {
+        h += '<button class="rest-timer-ctrl rest-timer-ctrl-pause" onclick="event.stopPropagation();adjustTimer(30)">+30s &amp; restart</button>';
+      } else {
+        h += '<button class="rest-timer-ctrl rest-timer-ctrl-pause" onclick="event.stopPropagation();pauseTimer()">' + (paused ? "&#9654; Resume" : "&#10074;&#10074; Pause") + '</button>';
+      }
+      h += '<button class="rest-timer-ctrl rest-timer-ctrl-adj" onclick="event.stopPropagation();adjustTimer(15)">+15s</button>';
+      h += '<button class="rest-timer-ctrl rest-timer-ctrl-skip" onclick="event.stopPropagation();skipTimer()">Skip</button>';
+      h += '</div>';
+    } else {
+      h += '<div class="rest-timer-inline-head">';
+      h += '<span class="rest-timer-inline-label">Rest Timer</span>';
+      h += '<span style="font-size:11px;color:var(--text2);display:flex;align-items:center;gap:8px">Tap to start <button class="rest-sound-test" onclick="event.stopPropagation();primeTimerAudio();playTimerBeep()" title="Test sound (if silent on iPad, flip mute switch or open Control Center)">&#128266;</button></span>';
+      h += '</div>';
+      h += '<div class="rest-timer-presets">';
+      var exName = panel.getAttribute("data-exname") || "";
+      h += '<button class="rest-preset primary" onclick="event.stopPropagation();startTimer(' + prescribedSec + ',\'' + escAttr(exName) + '\',\'' + key + '\')">&#9201; ' + prescribedLbl + '</button>';
+      var presets = [[30,"30s"],[60,"1m"],[90,"1:30"],[120,"2m"],[180,"3m"]];
+      for (var pi = 0; pi < presets.length; pi++) {
+        if (presets[pi][0] === prescribedSec) continue;
+        h += '<button class="rest-preset" onclick="event.stopPropagation();startTimer(' + presets[pi][0] + ',\'' + escAttr(exName) + '\',\'' + key + '\')">' + presets[pi][1] + '</button>';
+      }
+      h += '</div>';
+    }
+    panel.innerHTML = h;
+  }
 }
 
 // ===== DATA EXPORT/IMPORT =====
@@ -4104,6 +5043,7 @@ function exportData() {
     bodyStats: state.bodyStats,
     dayNotes: state.dayNotes,
     sessionTimes: state.sessionTimes,
+    sessionRPE: state.sessionRPE,
     equipment: state.equipment,
     exSwaps: state.exSwaps,
     exHidden: state.exHidden,
@@ -4144,6 +5084,7 @@ function importData(evt) {
       if (data.bodyStats) state.bodyStats = data.bodyStats;
       if (data.dayNotes) state.dayNotes = data.dayNotes;
       if (data.sessionTimes) state.sessionTimes = data.sessionTimes;
+      if (data.sessionRPE) state.sessionRPE = data.sessionRPE;
       if (data.equipment) state.equipment = data.equipment;
       if (data.exSwaps) state.exSwaps = data.exSwaps;
       if (data.exHidden) state.exHidden = data.exHidden;
@@ -4202,10 +5143,222 @@ function saveBodyStat(week) {
 function copyLastWeek(key, prevKey) {
   var prev = state.logs[prevKey];
   if (!prev || !prev.sets) return;
-  state.logs[key] = {weight: prev.weight, reps: prev.reps, note: "", sets: JSON.parse(JSON.stringify(prev.sets))};
-  state.completed[key] = true;
+  var newSets = prev.sets.map(function(s) { return {weight: s.weight || "", reps: s.reps || "", rpe: s.rpe || ""}; });
+  var existingNote = (state.logs[key] && state.logs[key].note) || "";
+  state.logs[key] = {weight: prev.weight, reps: prev.reps, note: existingNote, sets: newSets};
   saveState();
-  render();
+  // DOM-only update — keeps the detail panel open and input focus intact
+  updateSetInputsFromState(key);
+}
+
+// Most recent log for a given exercise id across ALL weeks and days, excluding excludeKey.
+// Useful when the last time the user did this exercise wasn't on the same day of last week.
+function findMostRecentLogForExercise(exId, excludeKey) {
+  var best = null, bestWeek = 0, bestDay = 0;
+  for (var k in state.logs) {
+    if (!state.logs.hasOwnProperty(k)) continue;
+    if (k === excludeKey) continue;
+    var firstDash = k.indexOf("-");
+    if (firstDash < 0) continue;
+    var secondDash = k.indexOf("-", firstDash + 1);
+    if (secondDash < 0) continue;
+    var w = parseInt(k.slice(0, firstDash), 10);
+    var d = parseInt(k.slice(firstDash + 1, secondDash), 10);
+    var thisExId = k.slice(secondDash + 1);
+    if (isNaN(w) || isNaN(d) || thisExId !== exId) continue;
+    var log = state.logs[k];
+    if (!log) continue;
+    var sets = log.sets || [];
+    var hasData = false;
+    for (var si = 0; si < sets.length; si++) {
+      if (sets[si].weight || sets[si].reps) { hasData = true; break; }
+    }
+    if (!hasData && !log.weight && !log.reps) continue;
+    if (w > bestWeek || (w === bestWeek && d > bestDay)) {
+      bestWeek = w; bestDay = d; best = { key: k, week: w, day: d, log: log };
+    }
+  }
+  return best;
+}
+
+function copyLastSession(key, srcKey) {
+  var prev = state.logs[srcKey];
+  if (!prev) return;
+  var existingNote = (state.logs[key] && state.logs[key].note) || "";
+  if (prev.sets && prev.sets.length) {
+    // Strength: copy weight/reps/RPE per set
+    var newSets = prev.sets.map(function(s) { return {weight: s.weight || "", reps: s.reps || "", rpe: s.rpe || ""}; });
+    state.logs[key] = {weight: prev.weight, reps: prev.reps, note: existingNote, sets: newSets};
+    saveState();
+    updateSetInputsFromState(key);
+  } else if (prev.weight) {
+    // Cardio: copy duration (stored in log.weight)
+    state.logs[key] = {weight: prev.weight, reps: "", note: existingNote, sets: []};
+    saveState();
+    updateCardioInputFromState(key);
+  }
+}
+
+function updateCardioInputFromState(key) {
+  var panel = document.querySelector('.ex-detail-panel[data-key="' + key + '"]');
+  if (!panel) return;
+  var idx = panel.getAttribute('data-idx');
+  var log = state.logs[key] || {};
+  var d = document.getElementById("log-w-" + idx + "-0");
+  if (d) d.value = log.weight || "";
+}
+
+// ===== PROGRESSIVE OVERLOAD =====
+function isDeloadPhase(phase) { return !!(phase && /deload/i.test(phase.name || "")); }
+
+function computeAvgRPE(sets) {
+  if (!sets || !sets.length) return null;
+  var total = 0, n = 0;
+  for (var i = 0; i < sets.length; i++) {
+    var r = parseFloat(sets[i].rpe);
+    if (!isNaN(r) && r > 0) { total += r; n++; }
+  }
+  return n ? (total / n) : null;
+}
+
+// Zone for the RPE chip border color: 0=none, 1=green (easy, room to grow),
+// 2=amber (productive working zone), 3=red (near-max, back off)
+function rpeHighlight(rpe) {
+  var r = parseFloat(rpe);
+  if (isNaN(r) || !r) return 0;
+  if (r <= 6.5) return 1;
+  if (r <= 8.5) return 2;
+  return 3;
+}
+
+function progressStepPct(exType, avgRpe) {
+  // Base step by exercise type
+  var base = (exType === "compound") ? 0.025 : (exType === "isolation") ? 0.05 : 0;
+  if (base === 0) return 0;
+  // Autoregulation: scale the step based on last session's effort
+  if (avgRpe != null) {
+    if (avgRpe <= 6.5) return base * 2;   // Too easy — double step
+    if (avgRpe <= 7.5) return base;        // Sweet spot — default step
+    if (avgRpe <= 8.5) return base * 0.5;  // Getting hard — half step
+    if (avgRpe <= 9.5) return 0;           // Near failure — hold
+    return -0.05;                           // RPE 10 — back off
+  }
+  return base;
+}
+
+function minIncrementForEx(ex) {
+  // Match the smallest micro-plate / adder Mike owns for each piece of equipment
+  var s = ((ex && (ex.equip || ex.ed || "")) + "").toLowerCase();
+  var hasAD80 = /ad80|snode/.test(s);
+  var hasArcadia = /arcadia/.test(s);
+  // If both present, the finer AD80 adders apply
+  if (hasAD80) return 1.25;
+  if (hasArcadia) return 2.5;
+  // Default for barbell/other adjustables — 2.5 lb micro-plates
+  return 2.5;
+}
+
+function suggestNextWeight(prevWeight, exType, phase, minInc, avgRpe) {
+  minInc = minInc || 2.5;
+  var w = parseFloat(prevWeight) || 0;
+  if (w <= 0) return null;
+  if (isDeloadPhase(phase)) return Math.round((w * 0.6) / minInc) * minInc; // 60% during deload
+  var step = progressStepPct(exType, avgRpe);
+  if (step === 0) return w; // hold
+  if (step < 0) return Math.round((w * (1 + step)) / minInc) * minInc; // RPE 10 — reduce
+  var next = w * (1 + step);
+  // Enforce at least one smallest-increment bump so light weights don't round back to the same number
+  if (next - w < minInc && next > w) next = w + minInc;
+  // Snap to nearest available increment (e.g., 1.25 for AD80, 2.5 for Arcadia)
+  var r = Math.round(next / minInc) * minInc;
+  return Math.round(r * 100) / 100;
+}
+
+function applyProgression(key, prevKey, exType, phaseName, minInc, idx, numSets) {
+  // Bump each set's weight by the progression step. Read from the DOM first
+  // so typed-but-unsaved values count, fall back to state.logs, then last week.
+  var phase = { name: phaseName || "" };
+  var prev = state.logs[prevKey];
+  var stored = state.logs[key];
+  // Derive avg RPE for autoregulation — prefer current (typed) RPEs if any, else last week's
+  var currentRpes = [];
+  for (var sr = 0; sr < numSets; sr++) {
+    var rpEl = (idx != null) ? document.getElementById("log-rpe-" + idx + "-" + sr) : null;
+    if (rpEl && rpEl.value) currentRpes.push({rpe: rpEl.value});
+  }
+  var avgRpe = computeAvgRPE(currentRpes);
+  if (avgRpe == null) avgRpe = computeAvgRPE((prev && prev.sets) || []);
+  var newSets = [];
+  for (var s = 0; s < numSets; s++) {
+    var wEl = (idx != null) ? document.getElementById("log-w-" + idx + "-" + s) : null;
+    var rEl = (idx != null) ? document.getElementById("log-r-" + idx + "-" + s) : null;
+    var pEl = (idx != null) ? document.getElementById("log-rpe-" + idx + "-" + s) : null;
+    var baseW = (wEl && wEl.value) ? wEl.value : "";
+    var baseR = (rEl && rEl.value) ? rEl.value : "";
+    var baseRpe = (pEl && pEl.value) ? pEl.value : "";
+    if (!baseW && stored && stored.sets && stored.sets[s] && stored.sets[s].weight) baseW = stored.sets[s].weight;
+    if (!baseW && prev && prev.sets && prev.sets.length) {
+      var pIdx = Math.min(s, prev.sets.length - 1);
+      baseW = prev.sets[pIdx].weight;
+    }
+    if (!baseR && stored && stored.sets && stored.sets[s] && stored.sets[s].reps) baseR = stored.sets[s].reps;
+    if (!baseR && prev && prev.sets && prev.sets.length) {
+      var pIdx2 = Math.min(s, prev.sets.length - 1);
+      baseR = prev.sets[pIdx2].reps;
+    }
+    var nextW = suggestNextWeight(baseW, exType, phase, minInc, avgRpe);
+    // Clear RPE on the new target set so user re-rates after the session
+    newSets.push({weight: nextW != null ? String(nextW) : "", reps: baseR || "", rpe: ""});
+  }
+  state.logs[key] = {
+    weight: (stored && stored.weight) || "",
+    reps: (stored && stored.reps) || "",
+    note: (stored && stored.note) || "",
+    sets: newSets
+  };
+  saveState();
+  // DOM-only update — keeps the detail panel open, preserves scroll & focus context
+  updateSetInputsFromState(key);
+  refreshProgressButton(key);
+}
+
+// Update the weight/reps/RPE inputs inside the detail panel from state — no full re-render.
+function updateSetInputsFromState(key) {
+  var panel = document.querySelector('.ex-detail-panel[data-key="' + key + '"]');
+  if (!panel) return;
+  var idx = panel.getAttribute('data-idx');
+  var log = state.logs[key] || {};
+  var sets = log.sets || [];
+  for (var s = 0; s < sets.length; s++) {
+    var w = document.getElementById("log-w-" + idx + "-" + s);
+    var r = document.getElementById("log-r-" + idx + "-" + s);
+    var rp = document.getElementById("log-rpe-" + idx + "-" + s);
+    if (w) w.value = sets[s].weight || "";
+    if (r) r.value = sets[s].reps || "";
+    if (rp) {
+      rp.value = sets[s].rpe || "";
+      rp.setAttribute('data-high', String(rpeHighlight(sets[s].rpe)));
+    }
+  }
+}
+
+// Recompute the Progress button label after inputs change (autoregulation may have changed the step).
+function refreshProgressButton(key) {
+  var panel = document.querySelector('.ex-detail-panel[data-key="' + key + '"]');
+  if (!panel) return;
+  var btn = panel.querySelector('.ex-progress-btn');
+  if (!btn) return;
+  // The onclick already captures exType/minInc; we just visually nudge the label based on current avg RPE
+  var idx = panel.getAttribute('data-idx');
+  var rpes = [];
+  var selects = panel.querySelectorAll('[id^="log-rpe-' + idx + '-"]');
+  for (var i = 0; i < selects.length; i++) if (selects[i].value) rpes.push({rpe: selects[i].value});
+  var avg = computeAvgRPE(rpes);
+  if (avg == null) return;
+  var hint = " (avg RPE " + avg.toFixed(1) + ")";
+  var cur = btn.textContent;
+  // Strip any previous hint and append the new one
+  btn.textContent = cur.replace(/\s*\(avg RPE[^)]*\)\s*$/, "") + hint;
 }
 
 // ===== PLATE CALCULATOR =====
@@ -4796,10 +5949,222 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.20.3",date:"2026-04-25",sections:[
+    {title:"Copy Last for Cardio",type:"feat",items:[
+      "<em>Copy last (W# · D#)</em> button now appears in cardio exercise panels too &mdash; pulls the duration from your most recent log of that cardio exercise (any day, any week)",
+      "Same gating as strength: only shown when the current duration is empty"
+    ]}
+  ]},
+  {ver:"1.20.2",date:"2026-04-24",sections:[
+    {title:"Copy Buttons Now Include RPE",type:"fix",items:[
+      "<em>Copy last week</em> and <em>Copy last (W# · D#)</em> now bring the RPE across alongside weight and reps, so you start the current session with the previous effort rating as a reference",
+      "Update it as you go if this session felt different"
+    ]}
+  ]},
+  {ver:"1.20.1",date:"2026-04-24",sections:[
+    {title:"Copy From Most Recent Session",type:"feat",items:[
+      "New <strong>Copy last (W# · D#)</strong> button in the exercise detail panel pulls weights and reps from the most recent time you did that exercise &mdash; across any day or week",
+      "Useful when the last time wasn't the same day of last week (e.g. you swapped an exercise in, or the split shifted)",
+      "Only shows when it would populate different numbers than <em>Copy last week</em> (no duplicate when same-day-last-week IS your most recent session)",
+      "Hidden once the current log has entries &mdash; won't overwrite what you've already typed"
+    ]}
+  ]},
+  {ver:"1.20.0",date:"2026-04-24",sections:[
+    {title:"Timer Survives Tab Switches",type:"feat",items:[
+      "Timer is now timestamp-based — stores an absolute end time and recomputes remaining from <code>Date.now()</code>, so a backgrounded tab doesn't drift",
+      "When the tab comes back to the foreground, a <code>visibilitychange</code> listener re-syncs the display and catches completion if the timer fired while asleep",
+      "Pre-schedules the WebAudio beep at the exact end time (<code>oscillator.start(endTime)</code>) — on desktop browsers the hardware plays it even if JS is throttled in the background",
+      "OS-level <code>Notification</code> fires on completion when the tab is hidden/unfocused, so you hear the system sound even from another tab or app (desktop + Android Chrome; iOS PWA requires a home-screen install + Web Push which isn't wired up yet)",
+      "<code>Screen Wake Lock</code> is acquired while a timer runs to keep the display awake and the JS alive (released on skip/complete); re-acquired when the tab becomes visible again"
+    ]},
+    {title:"iPad Caveat",type:"fix",items:[
+      "iOS Safari freezes JavaScript when its tab is backgrounded, so audio and setInterval stop mid-timer. No web API fully bypasses that today.",
+      "Workaround: keep Safari in the foreground (the Wake Lock keeps the screen from sleeping), or swipe over to the app quickly — the timestamp-based timer will show the correct remaining time even after a stall"
+    ]}
+  ]},
+  {ver:"1.19.3",date:"2026-04-24",sections:[
+    {title:"Timer Sounds on iPad",type:"fix",items:[
+      "Added an HTMLAudio path alongside WebAudio: a WAV blob is generated in-memory at init and primed on the user gesture that starts the timer — HTMLAudio tends to work on iPad / iOS PWAs where WebAudio stays silent",
+      "Both paths fire on timer completion, so whichever one this device actually honors will play",
+      "Test-sound button now primes audio right before playing, useful if you tap it without having started a timer yet",
+      "If sound still fails on iPad: it's the hardware silent/mute switch — no web API can bypass it, flip it and try again"
+    ]}
+  ]},
+  {ver:"1.19.2",date:"2026-04-24",sections:[
+    {title:"Fix Squished Exercise Cards on Circuit Day",type:"fix",items:[
+      "Exercise grid columns now use <code>minmax(0,1fr)</code> so a card with a long unbreakable string (e.g. pasted notes) can't starve its neighbors into single-character-per-line columns",
+      "<code>.ex-lastweek</code> wraps long tokens with <code>overflow-wrap:anywhere</code> instead of forcing the column wider"
+    ]}
+  ]},
+  {ver:"1.19.1",date:"2026-04-21",sections:[
+    {title:"Scrub Legacy PIN References",type:"fix",items:[
+      "Removed the <code>LEGACY_DEFAULT_PIN</code> constant, <code>pinIsLegacyDefault</code> helper, and the legacy-default warning banner + CSS",
+      "Stripped the literal old-default PIN value from historical changelog entries so it no longer lives in the shipped source"
+    ]}
+  ]},
+  {ver:"1.19.0",date:"2026-04-21",sections:[
+    {title:"Fatigue Monitoring — Monotony, Strain, Deload Trigger",type:"feat",items:[
+      "Sidebar now shows <strong>Monotony</strong> (Foster 1998: mean/stddev of daily load) and <strong>Avg sRPE</strong> cards, color-coded green/amber/red",
+      "Last-7-sessions sparkline on the Avg sRPE card visualizes the RPE trend at a glance",
+      "Red banner appears on the workout view when 2+ of these fire: monotony &gt; 2.0, avg session RPE &ge; 8, or strain &gt; 6000",
+      "Banner text cites the specific triggers and recommends a &minus;40% volume or &minus;20% load deload week",
+      "Dismissible per-week (session-scoped) — it comes back next week if the signals persist",
+      "Requires at least 3&ndash;5 session RPEs logged to surface — below that, no false alarms"
+    ]}
+  ]},
+  {ver:"1.18.0",date:"2026-04-21",sections:[
+    {title:"Ship-Stop — PIN No Longer Hardcoded",type:"fix",items:[
+      "Removed the hardcoded <code>CLOUD_PIN</code> constant from the source",
+      "PIN correctness is now verified by AES-GCM authenticated decryption — wrong PIN = decrypt fails, which we surface as 'Wrong PIN'",
+      "'Change PIN' button now permanently visible in the sync panel (unlocked state)"
+    ]},
+    {title:"Accessibility Pass",type:"feat",items:[
+      "Added <code>aria-label</code> + <code>aria-checked</code> / <code>aria-expanded</code> to key controls: sync pill, hamburger menu, exercise checkmarks, swap buttons, detail-panel close, RPE chips",
+      "Exercise checkmarks and swap buttons are now focusable (<code>tabindex=0</code>) and respond to Space/Enter via a global keyboard handler",
+      "<code>role=\"button\"</code> / <code>role=\"checkbox\"</code> annotations for screen-reader clarity",
+      "Close button in detail panel is now a semantic <code>&lt;button&gt;</code> element"
+    ]}
+  ]},
+  {ver:"1.17.1",date:"2026-04-21",sections:[
+    {title:"Session RPE at Day-End",type:"feat",items:[
+      "Day-completion modal now asks 'How hard was this session?' with a 1&ndash;10 chip row",
+      "Selected rating persists to state.sessionRPE and syncs to cloud with your other data",
+      "Low scores (1&ndash;3) highlight green, mid (4&ndash;7) orange, high (8&ndash;10) red — fatigue at a glance",
+      "Complements per-set RPE: session RPE is the global 'how wrecked am I' signal for monotony/overreaching tracking"
+    ]}
+  ]},
+  {ver:"1.17.0",date:"2026-04-21",sections:[
+    {title:"Per-Set RPE + Autoregulated Progression",type:"feat",items:[
+      "Every set row now has an RPE selector (6&ndash;10) next to weight and reps — Zourdos scale",
+      "RPE chips color-code: green=easy (room to grow), amber=productive, red=near-max (back off)",
+      "'Last Week' display now shows the average RPE so you can see how hard the session felt",
+      "Progress button auto-tunes its step: RPE &le;6.5 → double step, RPE 7&ndash;7.5 → default, RPE 8&ndash;8.5 → half step, RPE 9 → hold, RPE 10 → suggest -5%",
+      "Deload weeks now suggest a 60% load drop instead of holding steady — proper volume reduction",
+      "Button title text explains the autoregulation reasoning (e.g. 'autoregulated from last session's RPE 7.2')"
+    ]},
+    {title:"Typed Values No Longer Wiped",type:"fix",items:[
+      "'Progress +%' and 'Copy last week' buttons now update inputs in-place instead of re-rendering the whole page",
+      "Detail panel stays at the same scroll position, focus is preserved, no visual flicker",
+      "'Copy last week' no longer auto-marks the exercise complete — you have to actually do the reps first",
+      "Copied/progressed sets reset the RPE field to empty so you can rate the new session"
+    ]}
+  ]},
+  {ver:"1.16.3",date:"2026-04-21",sections:[
+    {title:"Smarter Snapshot Retention",type:"feat",items:[
+      "Bumped snapshot max to 20 per profile",
+      "Auto-push snapshots throttled to one per 5 minutes — stops rapid autosaves from flooding out older recovery points",
+      "Manual 'Sync now' pushes always snapshot (bypass the throttle)",
+      "Effective undo window: ~100 minutes of meaningful history instead of ~1 minute of duplicates",
+      "Sidebar button shows count-over-max (e.g. 'Restore snapshot (5/20)') so the limit is visible"
+    ]}
+  ]},
+  {ver:"1.16.2",date:"2026-04-21",sections:[
+    {title:"More Snapshot Headroom",type:"feat",items:[
+      "Local pre-push snapshots retained: 5 → 10 per profile — deeper undo history"
+    ]}
+  ]},
+  {ver:"1.16.1",date:"2026-04-21",sections:[
+    {title:"Overwrite Safeguards — Timestamp Guard + Local Snapshots",type:"feat",items:[
+      "Before every push, the app reads the cloud's updated_at and aborts if it's newer than what we last pulled (protection against cross-device overwrites)",
+      "Conflict toast: 'Cloud has newer data from another device — pull first to avoid overwriting'",
+      "Local snapshot saved to localStorage before every push — last 5 per profile, under mk52-snap-{profile}-{timestamp}",
+      "New 'Restore snapshot' sidebar button lists snapshots with timestamp and log count; one-tap restore",
+      "Force-push escape hatch available via window._pendingForcePush() after a conflict, if you truly want to overwrite"
+    ]}
+  ]},
+  {ver:"1.16.0",date:"2026-04-21",sections:[
+    {title:"Cloud Data Loss Fix — Pull Before Push",type:"fix",items:[
+      "Fixed the bug where a fresh browser load (or unlock) could overwrite your cloud data with empty local state",
+      "Added a 'hydrated' flag — auto-push is now blocked until a successful pull from the cloud completes this session",
+      "Clicking the sync pill to unlock now pulls from cloud instead of pushing",
+      "Reconnecting from offline pulls first (if not yet hydrated) instead of flushing possibly-empty local state",
+      "Manual push still works after hydration; cloud-empty case still auto-pushes as before"
+    ]}
+  ]},
+  {ver:"1.15.5",date:"2026-04-20",sections:[
+    {title:"iPad Detail Panel Fixes",type:"fix",items:[
+      "Tablet breakpoint (801&#8211;1199px): detail panel body stacks to a single column so the form and muscle map no longer fight for space",
+      "Exercise title now wraps instead of truncating with ellipsis, preventing overlap with the close button",
+      "Tags and sets/RPE badge are grouped into separate flex containers so they don't overlap when wrapping",
+      "Close button and muscle map gained explicit flex-shrink:0 to hold their size on narrow tablet widths"
+    ]}
+  ]},
+  {ver:"1.15.4",date:"2026-04-20",sections:[
+    {title:"Inline-Only Rest Timer",type:"fix",items:[
+      "Removed the floating bottom-right timer popup — the inline timer in the exercise detail card is now the only view",
+      "Cleaner layout, no duplicate controls, and no overlap with the sticky muscle-map column"
+    ]}
+  ]},
+  {ver:"1.15.3",date:"2026-04-20",sections:[
+    {title:"Repeatable Progress Bumps",type:"feat",items:[
+      "Progress +2.5% / +5% button stays visible even after you've started logging — tap it multiple times to keep bumping",
+      "Each tap reads the current (typed or saved) weights and adds another step, rounded to your equipment's smallest adder",
+      "Rep counts carry through each bump, so you can dial in the load quickly before starting your working set"
+    ]}
+  ]},
+  {ver:"1.15.2",date:"2026-04-20",sections:[
+    {title:"Detail Panel Stays Open",type:"fix",items:[
+      "Clicking Save, Copy last week, Progress +%, or any button that triggered a re-render no longer collapses the exercise detail panel",
+      "The expanded card is now tracked by key and restored after every render, so you can keep working without losing your place"
+    ]}
+  ]},
+  {ver:"1.15.1",date:"2026-04-20",sections:[
+    {title:"Equipment-Aware Plate Rounding",type:"feat",items:[
+      "Progressive-overload suggestions now snap to the smallest adder weight you actually own",
+      "AD80 dumbbell exercises round to nearest 1.25 lb (matches Mike's 1.25 / 2.5 / 5 lb adder set)",
+      "Arcadia cable exercises round to nearest 2.5 lb",
+      "Other equipment keeps the 2.5 lb default",
+      "Weight input step attribute matches the increment, so the &uarr;/&darr; spinner uses the correct jump"
+    ]}
+  ]},
+  {ver:"1.15.0",date:"2026-04-20",sections:[
+    {title:"Progressive Overload Suggestions",type:"feat",items:[
+      "Empty weight inputs now show a suggested next-set weight as placeholder text — your last-week load stepped up for progressive overload",
+      "'Progress +2.5%' button for compound lifts (squat, bench, etc.) next to 'Copy last week'",
+      "'Progress +5%' button for isolation lifts (curls, lateral raises, etc.)",
+      "Suggestions round to the nearest 2.5 lb so they land on real plate loadouts",
+      "Deload weeks suppress the progression button and hold weight steady instead of bumping it"
+    ]}
+  ]},
+  {ver:"1.14.3",date:"2026-04-20",sections:[
+    {title:"Louder Rest Timer Alert",type:"feat",items:[
+      "Rest timer completion now plays a 3-beep rising pattern (880 → 1100 → 1400 Hz) — clearly audible",
+      "Last-3-second countdown ticks quietly so you know the timer is about to finish",
+      "Haptic vibrate pattern extended (250-100-250-100-250ms) for phones in your pocket",
+      "Audio context unlocks on first user interaction so iOS Safari actually plays the sound",
+      "Speaker icon (&#128266;) next to each timer lets you test the beep before starting"
+    ]}
+  ]},
+  {ver:"1.14.2",date:"2026-04-20",sections:[
+    {title:"Visible Cloud Load",type:"feat",items:[
+      "Toast notification shows when auto-pull starts on load: 'Loading from cloud…'",
+      "Success toast confirms how many profiles were synced from the cloud",
+      "Push actions now show a 'Pushed to cloud' toast (silent during the 3s debounced autosave)",
+      "Pull/push errors surface as visible red toasts instead of only logging to console"
+    ]}
+  ]},
+  {ver:"1.14.1",date:"2026-04-20",sections:[
+    {title:"Persistent Device Unlock",type:"feat",items:[
+      "Cloud sync PIN now stored in localStorage — survives tab close and normal refresh",
+      "Enter PIN once, stays unlocked until you click 'Lock device' or clear your browser data",
+      "Existing sessionStorage PIN is migrated forward automatically on first load",
+      "UI copy updated: 'Unlock Device' / 'Lock device' replaces the old session-scoped wording"
+    ]}
+  ]},
+  {ver:"1.14.0",date:"2026-04-20",sections:[
+    {title:"Proper Rest Timer",type:"feat",items:[
+      "Inline rest timer panel inside each exercise's detail card — no more hunting for a tiny pill button",
+      "Preset chips: Prescribed (from phase scheme), 30s, 1m, 1:30, 2m, 3m — one tap to start",
+      "Running timer shows big tabular digits with Pause/Resume, &minus;15s / +15s quick-adjust, and Skip",
+      "Floating overlay also gets the full control set so you can manage the timer while scrolling elsewhere",
+      "When the timer hits zero: audio beep, haptic vibrate, green 'Go' state; +30s button to restart if you need more rest",
+      "Timer state tied to the exercise key so only the active card shows its running state"
+    ]}
+  ]},
   {ver:"1.13.0",date:"2026-04-16",sections:[
     {title:"Session-Gated Cloud Sync",type:"feat",items:[
       "Cloud sync now requires a PIN once per session — enter it and the sync pill turns green for the rest of the tab's lifetime",
-      "Correct PIN: 121212 (hardcoded, verified client-side before any cloud call)",
+      "PIN hardcoded in source and verified client-side before any cloud call",
       "PIN stored in sessionStorage — clears automatically when you close the tab",
       "Without the PIN, visitors can still use the app fully (local saves always work) but cannot push or pull your cloud data",
       "Wrong PIN shows inline error; right PIN unlocks for the session",
@@ -5436,6 +6801,20 @@ function updateThemeMeta() {
 loadTheme();
 loadState();
 render();
+unlockAudioOnFirstGesture();
+
+// Keyboard activation for divs/spans used as buttons (role=button, role=checkbox).
+// Space/Enter trigger click, matching native button behavior.
+document.addEventListener("keydown", function(e) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  var t = e.target;
+  if (!t || t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.tagName === "BUTTON") return;
+  var role = t.getAttribute && t.getAttribute("role");
+  if (role === "button" || role === "checkbox") {
+    e.preventDefault();
+    t.click();
+  }
+});
 // Supabase cloud sync init — wait briefly for SDK to load
 setTimeout(syncInit, 600);
 if ('serviceWorker' in navigator) {
