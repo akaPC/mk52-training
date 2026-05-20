@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Finder "Duplicate" copies (e.g. "index copy.html")
+* copy*.*
+
+# Stray npm artifacts — this is a no-build single-file app
+package-lock.json
+node_modules/
