@@ -867,6 +867,7 @@ PROGRAMS.mike = {name:"Mike",subtitle:"52 weeks · 5 days/week",phases:[
      {id:"d3e5",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar, choose grip width. Elbows pinned, full extension at bottom."},
      {id:"d3e6",name:"Incline dumbbell curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
      {id:"d3e7",name:"Preacher curl",equip:"ABX Preacher",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Armpits against pad, lower to near-full extension — keep slight bend to protect tendon. Curl to shoulder, control negative."},
+     {id:"d3e9",name:"Spider curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Bench at 45°, lie face-down with chest on pad. Arms hang straight down, dumbbells under shoulders. Strict curl to full contraction, squeeze hard at top, 2s eccentric. No body english — the bench eliminates it."},
      {id:"d3e8",name:"Cable low-to-high woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"Low pulley, rotate upward across body. Drive through hips, arms stay extended. Reverse of Day 4 chop angle."}
    ]},
   {name:"Cardio + Core",short:"D4 Core",muscles:"Cardio · Abs · Core",
@@ -952,6 +953,7 @@ PROGRAMS.partner = {name:"Moxy",subtitle:"52 weeks · 4 days/week",phases:[
      {id:"p3e3",name:"Face pull",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rear delt · Rotator cuff",cue:"High pulley, rope to face, externally rotate at end. Hold 1s. Non-negotiable exercise."},
      {id:"p3e4",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar. Elbows pinned, full extension at bottom. Squeeze at top."},
      {id:"p3e5",name:"Incline dumbbell curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
+     {id:"p3e8",name:"Spider curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Bench at 45°, lie face-down with chest on pad. Arms hang straight down, dumbbells under shoulders. Strict curl to full contraction, squeeze hard at top, 2s eccentric. No body english — the bench eliminates it."},
      {id:"p3e6",name:"Pallof press",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Core stability",cue:"Stand sideways to cable, press handle straight out. Resist rotation. Hold 2s extended."},
      {id:"p3e7",name:"Cable woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"High-to-low diagonal chop. Rotate through hips and torso, arms stay extended."}
    ]},
@@ -977,7 +979,8 @@ var EQUIPMENT = [
     {id:"abx-dip",name:"ABX Dip Station",def:true},
     {id:"abx-leg",name:"ABX Leg Developer",def:true},
     {id:"abx-situp",name:"ABX Sit-Up Attachment",def:true},
-    {id:"abx-preacher",name:"ABX Preacher Curl",def:true}
+    {id:"abx-preacher",name:"ABX Preacher Curl",def:true},
+    {id:"nordic-back-machine",name:"Nordic Back Extension Machine (Tib Bar Guy V3)",def:true}
   ]},
   {cat:"Commercial Gym Machines",items:[
     {id:"chest-press-m",name:"Chest Press Machine",def:false},
@@ -1140,6 +1143,7 @@ var EXERCISE_DB = [
   {id:"cable-curl",n:"Cable bicep curl",eq:["arcadia-max","curl-bar"],ed:"Arcadia Max + Curl Bar",t:"isolation",j:false,m:"Biceps",c:"Multi-grip curl bar. Elbows pinned, full extension at bottom.",p:"bicep-curl",pr:1},
   {id:"incline-db-curl",n:"Incline dumbbell curl",eq:["abx-bench","snode-ad80"],ed:"ABX + Snode AD80",t:"isolation",j:false,m:"Biceps long head",c:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom.",p:"bicep-curl",pr:2},
   {id:"preacher-curl",n:"Preacher curl",eq:["abx-preacher","snode-ad80"],ed:"ABX Preacher + Snode AD80",t:"isolation",j:false,m:"Biceps short head",c:"Armpits against pad, lower to near-full extension — keep slight bend to protect tendon. Curl to shoulder, control negative.",p:"bicep-curl",pr:3},
+  {id:"spider-curl",n:"Spider curl",eq:["abx-bench","snode-ad80"],ed:"ABX + Snode AD80",t:"isolation",j:false,m:"Biceps short head",c:"Bench at 45°, lie face-down with chest on pad. Arms hang straight down, dumbbells under shoulders. Strict curl to full contraction, squeeze hard at top, 2s eccentric. No body english — the bench eliminates it.",p:"bicep-curl",pr:3},
   {id:"bb-curl",n:"Barbell curl",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"isolation",j:false,m:"Biceps",c:"Shoulder-width grip, elbows pinned. Curl to shoulders, slow negative.",p:"bicep-curl",pr:2},
   {id:"ez-curl",n:"EZ bar curl",eq:["ez-curl-bar"],ed:"EZ Curl Bar",t:"isolation",j:true,m:"Biceps",c:"Angled grip reduces wrist strain. Curl with full ROM.",p:"bicep-curl",pr:3},
   {id:"standing-db-curl",n:"Standing dumbbell curl",eq:["snode-ad80"],ed:"Snode AD80",t:"isolation",j:false,m:"Biceps",c:"Alternating or together. Full extension, squeeze at top. No swinging.",p:"bicep-curl",pr:4},
@@ -1177,8 +1181,10 @@ var EXERCISE_DB = [
   {id:"seated-leg-curl-ex",n:"Seated leg curl",eq:["seated-leg-curl"],ed:"Seated Leg Curl Machine",t:"isolation",j:false,m:"Hamstrings",c:"Seated, curl behind pad. Squeeze at full contraction.",p:"leg-curl",pr:2},
   {id:"abx-ham-curl",n:"Hamstring curl",eq:["abx-leg"],ed:"ABX Leg Developer",t:"isolation",j:false,m:"Hamstrings",c:"Curl past 90°, squeeze at peak, slow eccentric release.",p:"leg-curl",pr:3},
   {id:"cable-ham-curl",n:"Cable hamstring curl",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Hamstrings",c:"Standing, curl heel to glute. Squeeze at top, controlled lower.",p:"leg-curl",pr:4},
-  {id:"nordic-curl",n:"Nordic hamstring curl",eq:[],ed:"Bodyweight",t:"isolation",j:false,m:"Hamstrings",c:"Kneel, slowly lower torso forward. Use hands to catch if needed. Build up slowly.",p:"leg-curl",pr:5},
-  // GLUTE ISOLATION
+  {id:"nordic-machine",n:"Nordic curl (machine)",eq:["nordic-back-machine"],ed:"Nordic Back Ext Machine",t:"isolation",j:false,m:"Hamstrings",c:"Set decline to 45° to start (gravity assists the return). Hands on uprights or crossed at chest. Lower torso forward slowly with hams (4–5s eccentric), pull back up. Reduce angle every 2–3 weeks (45→30→15→flat) as you nail full ROM unassisted. Flat is the long-term target.",p:"leg-curl",pr:1},
+  {id:"nordic-curl",n:"Nordic hamstring curl (bodyweight)",eq:[],ed:"Bodyweight",t:"isolation",j:false,m:"Hamstrings",c:"Kneel, slowly lower torso forward. Use hands to catch if needed. Build up slowly.",p:"leg-curl",pr:6},
+  // GLUTE ISOLATION / POSTERIOR CHAIN
+  {id:"back-ext-machine",n:"45° back extension",eq:["nordic-back-machine"],ed:"Nordic Back Ext Machine",t:"compound",j:true,m:"Erectors · Glutes · Hamstrings",c:"Hips on pad, body straight, hands across chest or behind head. Hinge at hips — lower torso to ~90°, drive up squeezing glutes. Stop at neutral; don't hyperextend the lumbar. Add weight (plate or DB at chest) when 12 reps feel easy.",p:"glute-iso",pr:1},
   {id:"machine-hip-thrust",n:"Machine hip thrust",eq:["hip-thrust-m"],ed:"Hip Thrust Machine",t:"compound",j:true,m:"Glutes",c:"Shoulders on pad, drive hips up. Squeeze glutes hard at top. Full lockout.",p:"glute-iso",pr:1},
   {id:"cable-kickback",n:"Cable glute kickback",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Glutes",c:"Anchor low, face machine. Kick leg straight back, squeeze glute at top.",p:"glute-iso",pr:2},
   {id:"db-hip-thrust",n:"Dumbbell hip thrust",eq:["snode-ad80","abx-bench"],ed:"Snode AD80 + ABX",t:"compound",j:true,m:"Glutes",c:"Shoulders on bench, dumbbell on hips. Drive up, squeeze glutes at top.",p:"glute-iso",pr:3},
@@ -1268,6 +1274,10 @@ var EXERCISE_DB = [
   {id:"bb-clean-press",n:"Barbell clean and press",eq:["olympic-barbell","weight-plates"],ed:"Barbell",t:"compound",j:false,m:"Full body",c:"Clean bar from floor to shoulders, then press overhead. Full-body power.",p:"full-body",pr:2},
   {id:"db-thruster",n:"Dumbbell thruster",eq:["snode-ad80"],ed:"Snode AD80",t:"compound",j:false,m:"Full body",c:"Front squat into overhead press. Explosive from the bottom. One fluid motion.",p:"full-body",pr:3},
   {id:"burpee",n:"Burpee",eq:[],ed:"Bodyweight",t:"compound",j:false,m:"Full body",c:"Drop to floor, chest down, push up, jump up. Maximum metabolic output.",p:"full-body",pr:5},
+  // NECK
+  {id:"band-neck-4way",n:"Banded neck four-way",eq:["resistance-bands"],ed:"Resistance Bands",t:"isolation",j:true,m:"Neck · Upper traps",c:"Anchor band at head height. Loop around forehead — flexion (face away from anchor, nod chin to chest, 10–12 reps). Then around back of head — extension (face anchor, push head back, 10–12). Then lateral each side (anchor at side, ear toward shoulder, 10–12). Slow and controlled — neck is small, never jerk. Progress band tension over time.",p:"neck",pr:1},
+  {id:"iso-neck-4way",n:"Isometric neck four-way (manual)",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Neck",c:"Place palm on forehead, push head into hand for 10s — no movement, just resistance. Repeat with palm on back of head, then each side. 2–3 rounds. Bodyweight progression toward banded work.",p:"neck",pr:5},
+  {id:"plate-neck-flex",n:"Plate neck flexion (bench)",eq:["abx-bench","weight-plates"],ed:"ABX + Plate",t:"isolation",j:false,m:"Neck flexors · Sternocleidomastoid",c:"Lie face up on bench, head off the end. Towel + small plate (start 2.5–5 lb) on forehead. Tuck chin to chest, slow lower. 10–15 reps. Add weight only when 15 is easy.",p:"neck",pr:2},
   // ===== PILATES (REFORMER) =====
   {id:"reformer-footwork",n:"Reformer footwork series",eq:["reformer"],ed:"Reformer",t:"compound",j:true,m:"Quads · Glutes · Calves",c:"Heels, arches, balls, toes — 10 reps each. STOTT: 3 red + 1 blue. Slow, controlled press.",p:"pilates-legs",pr:1},
   {id:"reformer-leg-circles",n:"Reformer leg circles",eq:["reformer"],ed:"Reformer",t:"isolation",j:true,m:"Hip flexors · Glutes",c:"Single leg in strap, draw circles. STOTT: 1 blue. 8 each direction per leg. Keep pelvis stable.",p:"pilates-legs",pr:2},
@@ -1315,12 +1325,12 @@ mike:[
    note:"Cable-dominant pressing reduces rotator cuff stress. Prioritize full ROM over load.",
    wup:[{t:"Reformer shoulder mobility",eq:["reformer"]},{t:"Peloton easy 5 min spin",eq:["peloton"]},{t:"5 min arm circles + band pull-aparts",eq:[]}],
    fin:[{t:"10 min treadmill incline walk — 3.5 mph, 8–10% grade",eq:["treadmill"]},{t:"10 min Peloton Zone 2",eq:["peloton"]},{t:"10 min brisk walk",eq:[]}],
-   slots:[{p:"chest-press"},{p:"shoulder-press"},{p:"chest-fly"},{p:"face-pull"},{p:"lateral-raise"},{p:"tricep-push"},{p:"tricep-ext"},{p:"core-hang"}]},
+   slots:[{p:"chest-press"},{p:"shoulder-press"},{p:"chest-fly"},{p:"face-pull"},{p:"lateral-raise"},{p:"tricep-push"},{p:"tricep-ext"},{p:"core-hang"},{p:"neck"}]},
   {name:"Lower Body",short:"D2 Legs",muscles:"Quads · Hamstrings · Glutes · Calves",
    note:"Biggest metabolic driver. Push progressive overload on squat and hinge patterns.",
    wup:[{t:"Reformer footwork + glute activation",eq:["reformer"]},{t:"5 min bodyweight squats + hip circles",eq:[]}],
    fin:[{t:"15 min treadmill incline walk — 3.5–4 mph, 10–12% grade",eq:["treadmill"]},{t:"15 min Peloton Zone 2",eq:["peloton"]},{t:"10 min walk",eq:[]}],
-   slots:[{p:"squat"},{p:"hinge"},{p:"hinge"},{p:"leg-ext"},{p:"leg-curl"},{p:"hip-abd"},{p:"calf"}]},
+   slots:[{p:"squat"},{p:"hinge"},{p:"glute-iso"},{p:"leg-ext"},{p:"leg-curl"},{p:"leg-curl"},{p:"hip-abd"},{p:"calf"}]},
   {name:"Upper Pull",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts",
    note:"Face pulls every pull day — non-negotiable for shoulder health. Form over load on curls.",
    wup:[{t:"Reformer upper back — thoracic extension, scapular retraction",eq:["reformer"]},{t:"5 min band pull-aparts + arm swings",eq:[]}],
@@ -2063,6 +2073,22 @@ function encryptBlob(blob, pin) {
   });
 }
 
+function pinHashFor(pin, profile) {
+  // Stable per-(pin, profile) hash sent to the server as a write-auth token.
+  // PBKDF2 with the same params as deriveKey, but a deterministic per-profile salt
+  // so the same (pin, profile) always hashes the same way — required for server-side compare.
+  var enc = new TextEncoder();
+  var salt = enc.encode("mk52-pin-hash:" + profile);
+  return crypto.subtle.importKey("raw", enc.encode(pin), {name:"PBKDF2"}, false, ["deriveBits"])
+    .then(function(km) {
+      return crypto.subtle.deriveBits(
+        {name:"PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256"},
+        km, 256
+      );
+    })
+    .then(function(bits) { return b64enc(new Uint8Array(bits)); });
+}
+
 function decryptBlob(payload, pin) {
   if (!payload || !payload._encrypted) {
     // Legacy plaintext blob — return as-is
@@ -2088,34 +2114,58 @@ function showPinModal(opts) {
     modal.className = "auth-modal";
     var title = opts.title || "Enter Cloud Sync PIN";
     var desc = opts.desc || "Enter the PIN to unlock cloud sync on this device. Stays unlocked until you lock it or reset browser data. Local data saves normally without a PIN.";
-    modal.innerHTML =
-      '<div class="auth-panel" onclick="event.stopPropagation()">' +
+    var pinLabel = opts.pinLabel || "PIN";
+    var html = '<div class="auth-panel" onclick="event.stopPropagation()">' +
         '<div class="auth-header">' +
           '<div class="auth-title">' + title + '</div>' +
           '<button class="auth-close" id="pinClose">&times;</button>' +
         '</div>' +
         '<form class="auth-form" id="pinForm">' +
-          '<div style="font-size:12px;color:var(--text1);line-height:1.5;margin-bottom:10px">' + desc + '</div>' +
-          '<label class="auth-label">PIN</label>' +
-          '<input class="auth-input" type="password" id="pinInput1" inputmode="numeric" autocomplete="off" minlength="4" maxlength="32" required>' +
-          '<div id="pinError" class="auth-error"></div>' +
-          '<button type="submit" class="auth-submit">' + (opts.submitLabel || "Unlock Device") + '</button>' +
-          '<div style="font-size:11px;color:var(--text2);margin-top:10px;text-align:center">Stays unlocked until you lock it or clear browser data. Local data always saves without a PIN.</div>' +
-        '</form>' +
-      '</div>';
+          '<div style="font-size:12px;color:var(--text1);line-height:1.5;margin-bottom:10px">' + desc + '</div>';
+    if (opts.requireCurrent) {
+      html += '<label class="auth-label">Current PIN</label>' +
+        '<input class="auth-input" type="password" id="pinInputCurrent" inputmode="numeric" autocomplete="off" minlength="4" maxlength="32" required>';
+    }
+    html += '<label class="auth-label">' + pinLabel + '</label>' +
+      '<input class="auth-input" type="password" id="pinInput1" inputmode="numeric" autocomplete="off" minlength="4" maxlength="32" required>';
+    if (opts.confirm) {
+      html += '<label class="auth-label">Confirm ' + pinLabel + '</label>' +
+        '<input class="auth-input" type="password" id="pinInput2" inputmode="numeric" autocomplete="off" minlength="4" maxlength="32" required>';
+    }
+    html += '<div id="pinError" class="auth-error"></div>' +
+        '<button type="submit" class="auth-submit">' + (opts.submitLabel || "Unlock Device") + '</button>' +
+        '<div style="font-size:11px;color:var(--text2);margin-top:10px;text-align:center">Stays unlocked until you lock it or clear browser data. Local data always saves without a PIN.</div>' +
+      '</form>' +
+    '</div>';
+    modal.innerHTML = html;
     document.body.appendChild(modal);
-    setTimeout(function(){ var e=document.getElementById("pinInput1"); if(e) e.focus(); }, 50);
+    setTimeout(function(){
+      var firstId = opts.requireCurrent ? "pinInputCurrent" : "pinInput1";
+      var e = document.getElementById(firstId);
+      if (e) e.focus();
+    }, 50);
     function cleanup() { if (modal.parentElement) modal.remove(); }
     document.getElementById("pinClose").onclick = function() { cleanup(); reject(new Error("cancelled")); };
     modal.onclick = function(e) { if (e.target === modal) { cleanup(); reject(new Error("cancelled")); } };
     document.getElementById("pinForm").onsubmit = function(e) {
       e.preventDefault();
-      var p1 = document.getElementById("pinInput1").value;
       var errEl = document.getElementById("pinError");
-      if (p1.length < 4) { errEl.textContent = "PIN must be at least 4 characters."; return; }
-      if (!pinIsCorrect(p1)) { errEl.textContent = "Wrong PIN — cloud sync not unlocked."; return; }
+      var p1 = document.getElementById("pinInput1").value;
+      if (p1.length < 4) { errEl.textContent = pinLabel + " must be at least 4 characters."; return; }
+      if (!pinIsCorrect(p1)) { errEl.textContent = pinLabel + " format invalid."; return; }
+      if (opts.confirm) {
+        var p2 = document.getElementById("pinInput2").value;
+        if (p1 !== p2) { errEl.textContent = "PINs don't match — re-enter the new PIN in both fields."; return; }
+      }
+      var out = {pin: p1};
+      if (opts.requireCurrent) {
+        var pc = document.getElementById("pinInputCurrent").value;
+        var active = pinActive();
+        if (!active || pc !== active) { errEl.textContent = "Current PIN is wrong."; return; }
+        out.currentPin = pc;
+      }
       cleanup();
-      resolve({pin: p1});
+      resolve(out);
     };
   });
 }
@@ -2141,40 +2191,118 @@ function changeSyncPin() {
   if (!sync.online) { alert("You need to be online to change the PIN (it re-encrypts all data)."); return; }
   var currentPin = pinActive();
   if (!currentPin) { alert("No PIN set yet. It will be created the next time you sync."); return; }
-  showPinModal({
-    title: "Change Sync PIN",
-    desc: "Enter a new PIN. All your cloud data will be re-encrypted with it.",
-    confirm: true,
-    submitLabel: "Re-encrypt"
-  }).then(function(res) {
-    // Pull all, re-encrypt with new PIN, push
-    sync.status = "syncing"; renderSyncUI();
-    sync.client.from("app_data").select("profile, state_blob").then(function(r) {
-      if (r.error) throw r.error;
-      var rows = r.data || [];
-      var promises = rows.map(function(row) {
-        return decryptBlob(row.state_blob, currentPin).then(function(blob) {
-          return encryptBlob(blob, res.pin).then(function(enc) {
-            return sync.client.from("app_data").upsert({profile: row.profile, state_blob: enc, updated_at: new Date().toISOString()}, {onConflict: "profile"});
+
+  // Step 1 — pre-flight: pull all cloud rows and verify the session PIN decrypts every one.
+  // This catches the "rows encrypted with mismatched PINs across profiles" case BEFORE we
+  // touch any data, so the user gets a clear message naming the bad profile rather than a
+  // mid-flight OperationError that leaves half the rows re-encrypted.
+  sync.status = "syncing"; renderSyncUI();
+  showSyncToast("Verifying current PIN against all cloud profiles…", "info", {persist: true});
+  sync.client.from("app_data").select("profile, state_blob").then(function(r) {
+    if (r.error) throw r.error;
+    var rows = (r.data || []).filter(function(row){ return row && row.state_blob && row.profile; });
+    if (!rows.length) {
+      dismissSyncToast();
+      sync.status = "connected"; renderSyncUI();
+      alert("No cloud rows yet — nothing to re-encrypt. A PIN will be created on the first sync.");
+      return;
+    }
+    var attempts = rows.map(function(row) {
+      return decryptBlob(row.state_blob, currentPin)
+        .then(function(blob) { return {profile: row.profile, blob: blob, ok: true}; })
+        .catch(function(e) { return {profile: row.profile, ok: false, err: e}; });
+    });
+    return Promise.all(attempts).then(function(results) {
+      var failed = results.filter(function(x){ return !x.ok; });
+      if (failed.length) {
+        dismissSyncToast();
+        sync.status = "error"; renderSyncUI();
+        alert(
+          "Cannot change PIN — your current session PIN didn't decrypt these profile(s):\n\n  " +
+          failed.map(function(f){ return f.profile; }).join("\n  ") +
+          "\n\nThose rows are encrypted with a different PIN. Either lock and unlock with the PIN that matches them, " +
+          "or fix the mismatched row(s) directly in the Supabase dashboard (table: app_data) before retrying.\n\n" +
+          "Nothing was changed."
+        );
+        return;
+      }
+      // Step 2 — every row decrypted. Snapshot each plaintext blob locally as a safety net.
+      // If the push half fails later, you can restore from these via 'Restore snapshot'.
+      results.forEach(function(x) { saveSnapshot(x.profile, x.blob, {force: true}); });
+
+      // Step 3 — prompt for the NEW PIN. Require typing the CURRENT PIN again (defense-in-
+      // depth against an unattended unlocked device) and double-enter the new one (catches typos).
+      dismissSyncToast();
+      sync.status = "connected"; renderSyncUI();
+      return showPinModal({
+        title: "Change Sync PIN",
+        desc: "All " + results.length + " cloud profile(s) decrypted OK. Re-type your CURRENT PIN, then enter a NEW PIN twice. A local snapshot of every profile was just saved as a safety net.",
+        pinLabel: "New PIN",
+        requireCurrent: true,
+        confirm: true,
+        submitLabel: "Re-encrypt"
+      }).then(function(res) {
+        if (res.pin === currentPin) {
+          alert("New PIN is the same as the current PIN — nothing to do.");
+          return;
+        }
+        // Step 4 — encrypt all blobs AND derive both old + new pin hashes in memory FIRST.
+        // Only if everything materializes do we push. Old hash is needed because the server-side
+        // change_pin_app_data RPC requires it to authorize the rotation.
+        sync.status = "syncing"; renderSyncUI();
+        showSyncToast("Re-encrypting " + results.length + " profile(s)…", "info", {persist: true});
+        var encryptAll = results.map(function(x) {
+          return Promise.all([
+            encryptBlob(x.blob, res.pin),
+            pinHashFor(currentPin, x.profile),
+            pinHashFor(res.pin, x.profile)
+          ]).then(function(triple) {
+            return {profile: x.profile, enc: triple[0], oldHash: triple[1], newHash: triple[2]};
           });
         });
+        return Promise.all(encryptAll).then(function(encRows) {
+          // Step 5 — push serially via change_pin_app_data RPC so we can stop cleanly on the
+          // first failure with a known boundary (everything before idx is on the new PIN,
+          // everything from idx onward is still on the old PIN).
+          var pushed = [];
+          function pushNext(idx) {
+            if (idx >= encRows.length) return Promise.resolve();
+            var row = encRows[idx];
+            return sync.client.rpc("change_pin_app_data", {
+              p_profile: row.profile,
+              p_state_blob: row.enc,
+              p_old_pin_hash: row.oldHash,
+              p_new_pin_hash: row.newHash,
+              p_updated_at: new Date().toISOString()
+            }).then(function(u) {
+              if (u.error) throw u.error;
+              pushed.push(row.profile);
+              return pushNext(idx + 1);
+            });
+          }
+          return pushNext(0).then(function() { return pushed; });
+        }).then(function(pushed) {
+          sync.pin = res.pin;
+          pinStore(res.pin);
+          sync.lastSync = Date.now();
+          sync.status = "connected";
+          renderSyncUI();
+          dismissSyncToast();
+          alert("PIN changed. Re-encrypted " + pushed.length + " profile(s) on cloud:\n  " + pushed.join("\n  "));
+        });
       });
-      return Promise.all(promises);
-    }).then(function() {
-      sync.pin = res.pin;
-      if (res.remember) pinStore(res.pin);
-      else pinStore(null);
-      sync.lastSync = Date.now();
-      sync.status = "connected";
-      renderSyncUI();
-      alert("PIN changed and all cloud data re-encrypted.");
-    }).catch(function(err) {
-      console.error(err);
-      alert("Re-encryption failed: " + (err.message || err));
-      sync.status = "error";
-      renderSyncUI();
     });
-  }).catch(function(){});
+  }).catch(function(err) {
+    if (err && err.message === "cancelled") {
+      dismissSyncToast();
+      sync.status = "connected"; renderSyncUI();
+      return;
+    }
+    console.error("Change PIN failed", err);
+    dismissSyncToast();
+    sync.status = "error"; renderSyncUI();
+    alert("Change PIN failed: " + (err.message || err) + "\n\nIf any rows were partially re-encrypted, your local data and pre-change snapshots are intact (sidebar → 'Restore snapshot'). No further action will run automatically.");
+  });
 }
 
 function forgetSyncPin() {
@@ -2352,27 +2480,36 @@ function syncPush(opts) {
       return;
     }
     return ensurePinForEncrypt().then(function(pin) {
-      return encryptBlob(blob, pin);
-    }).then(function(encBlob) {
+      return Promise.all([encryptBlob(blob, pin), pinHashFor(pin, profile)]);
+    }).then(function(arr) {
+      var encBlob = arr[0], pinHash = arr[1];
       var nowIso = new Date().toISOString();
+      // Write goes through upsert_app_data RPC (SECURITY DEFINER) so the server can
+      // enforce: only writes carrying the matching pin_hash succeed. Direct table writes
+      // are blocked by RLS — see migration SQL in v1.22.0 changelog.
       return sync.client
-        .from("app_data")
-        .upsert({
-          profile: profile,
-          state_blob: encBlob,
-          updated_at: nowIso
-        }, { onConflict: "profile" })
-        .select("updated_at")
+        .rpc("upsert_app_data", {
+          p_profile: profile,
+          p_state_blob: encBlob,
+          p_pin_hash: pinHash,
+          p_updated_at: nowIso
+        })
         .then(function(res) {
           if (res.error) {
             console.error("Push error", res.error);
             sync.status = "error";
             renderSyncUI();
-            if (!opts.silent) showSyncToast("Push failed: " + (res.error.message || "unknown"), "error");
+            if (!opts.silent) {
+              var msg = res.error.message || "unknown";
+              if (/PIN mismatch/i.test(msg)) {
+                msg = "PIN mismatch — this cloud row was created with a different PIN. Use Change PIN, or fix the row in Supabase directly.";
+              } else if (/function .* does not exist|could not find the function/i.test(msg)) {
+                msg = "Run the v1.22.0 migration SQL in Supabase first — RPC not found.";
+              }
+              showSyncToast("Push failed: " + msg, "error");
+            }
           } else {
-            // Record the new cloud timestamp so the next push's guard compares correctly
-            var newTs = (res.data && res.data[0] && res.data[0].updated_at) || nowIso;
-            sync.lastPull[profile] = newTs;
+            sync.lastPull[profile] = nowIso;
             persistLastPull();
             sync.lastSync = Date.now();
             sync.status = "connected";
@@ -2463,7 +2600,7 @@ function _doPull() {
         showSyncToast("Wrong PIN — enter the PIN you used to encrypt", "error");
         showPinModal({
           title: "Enter Sync PIN",
-          desc: "The default PIN didn't work — your cloud data was encrypted with a custom PIN. Enter it to unlock.",
+          desc: "Couldn't decrypt cloud data with the current PIN. Enter the PIN you used to encrypt it. If you've truly lost the PIN, your local data is safe — fix or delete the row directly in the Supabase dashboard (table: app_data) and a fresh row will be created on the next sync.",
           submitLabel: "Unlock"
         }).then(function(r) {
           sync.pin = r.pin;
@@ -2649,6 +2786,25 @@ function loadProfileState() {
     state.day = d ? parseInt(d, 10) || 0 : 0;
     var sd = localStorage.getItem(sk("startdate"));
     state.startDate = sd || null;
+    // One-time seed: RENPHO body composition scan, May 18 2026 (test date 2026-05-18).
+    // Maps to the program week containing the test date; falls back to current week if no start date.
+    // Only fills empty fields so a manual re-entry is never clobbered. Writes localStorage directly
+    // (no saveState) so it doesn't trigger a cloud push before the session has pulled.
+    if (!localStorage.getItem(sk("renpho_seed_20260518"))) {
+      var seedWk = state.week || 1;
+      if (state.startDate) {
+        var ss = new Date(state.startDate + "T00:00:00");
+        var tt = new Date("2026-05-18T00:00:00");
+        var dd = Math.floor((tt - ss) / 86400000);
+        if (dd >= 0) seedWk = Math.floor(dd / 7) + 1;
+      }
+      if (!state.bodyStats[seedWk]) state.bodyStats[seedWk] = {};
+      var rsv = {weight:"210.8",bodyfat:"29.7",fatmass:"62.6",muscle:"138.4",skmuscle:"84.8",water:"108.6",visceral:"11",bmi:"32.0",bmr:"1822",metage:"52"};
+      var rst = state.bodyStats[seedWk];
+      for (var rk in rsv) { if (rst[rk] === undefined || rst[rk] === null || rst[rk] === "") rst[rk] = rsv[rk]; }
+      localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
+      localStorage.setItem(sk("renpho_seed_20260518"), "1");
+    }
   } catch(e) {}
 }
 
@@ -2807,6 +2963,17 @@ function getWeekFromStartDate() {
   var diff = now - start;
   var days = Math.floor(diff / (1000 * 60 * 60 * 24));
   return Math.floor(days / 7) + 1;
+}
+
+function weekForDate(dateStr) {
+  if (!dateStr) return state.week || 1;
+  if (state.startDate) {
+    var s = new Date(state.startDate + "T00:00:00");
+    var t = new Date(dateStr + "T00:00:00");
+    var days = Math.floor((t - s) / 86400000);
+    if (days >= 0) return Math.floor(days / 7) + 1;
+  }
+  return state.week || 1;
 }
 
 function getWeekDateRange(weekNum) {
@@ -3572,12 +3739,67 @@ function renderProgress() {
   }
   h += '</div></div>';
 
+  // Import body scan (RENPHO PDF / photo) — upload, verify, auto-record
+  var nowD = new Date();
+  var nowM = nowD.getMonth() + 1, nowDy = nowD.getDate();
+  var scanISO = nowD.getFullYear() + '-' + (nowM < 10 ? '0' + nowM : nowM) + '-' + (nowDy < 10 ? '0' + nowDy : nowDy);
+  h += '<div class="body-stats-card">';
+  h += '<div class="body-stats-title">Import Body Scan</div>';
+  h += '<div style="font-size:12px;color:var(--text2);margin-bottom:8px">Upload your RENPHO PDF or a photo. With an API key set it auto-reads every value and records the scan on the matching week — no typing. Without a key, fill the form from the preview and Save.</div>';
+  var aiKey = "";
+  try { aiKey = localStorage.getItem("mk52-ai-key") || ""; } catch(e) {}
+  h += '<div class="body-stat-input-group" style="margin-bottom:8px"><span class="body-stat-lbl">Claude API key (stored only in this browser) — enables auto-extract</span>';
+  h += '<input class="body-stat-input" type="password" id="scan-aikey" placeholder="sk-ant-..." value="' + escAttr(aiKey) + '" onchange="saveAiKey(this.value)" autocomplete="off"></div>';
+  h += '<input type="file" accept="application/pdf,image/*" onchange="handleScanFile(this)" style="margin-bottom:8px;color:var(--text1);font-size:13px;max-width:100%">';
+  h += '<div id="scanPreview"></div>';
+  h += '<div class="body-stats-grid">';
+  h += '<div class="body-stat-input-group"><span class="body-stat-lbl">Scan Date</span><input class="body-stat-input" type="date" id="scan-date" value="' + scanISO + '"></div>';
+  var scanFields = [
+    {key:"weight",label:"Weight (lbs)"},
+    {key:"bodyfat",label:"Body Fat %"},
+    {key:"fatmass",label:"Fat Mass (lbs)"},
+    {key:"muscle",label:"Muscle Mass (lbs)"},
+    {key:"skmuscle",label:"Skeletal Muscle (lbs)"},
+    {key:"water",label:"Body Water (lbs)"},
+    {key:"visceral",label:"Visceral Fat"},
+    {key:"bmi",label:"BMI"},
+    {key:"bmr",label:"BMR (kcal)"},
+    {key:"metage",label:"Metabolic Age"}
+  ];
+  for (var si = 0; si < scanFields.length; si++) {
+    h += '<div class="body-stat-input-group"><span class="body-stat-lbl">' + scanFields[si].label + '</span>';
+    h += '<input class="body-stat-input" type="number" step="any" id="scan-' + scanFields[si].key + '" placeholder="—"></div>';
+  }
+  h += '</div>';
+  h += '<div style="margin-top:8px"><button class="ex-log-save" onclick="extractScanWithAI()">Auto-extract with AI</button> <button class="ex-log-save" onclick="saveScan()">Save Scan</button> <span id="scanMsg" style="font-size:12px;color:var(--text2);margin-left:8px"></span></div>';
+  h += '</div>';
+
+  // Import Apple Health export (zip)
+  h += '<div class="body-stats-card">';
+  h += '<div class="body-stats-title">Import Apple Health</div>';
+  h += '<div style="font-size:12px;color:var(--text2);margin-bottom:8px">Export your data from the Apple Health app (Profile &rarr; Export All Health Data), then upload the <code>.zip</code> here. Body weight, body fat %, BMI, and waist circumference are bucketed by week and merged into Body Stats — your existing entries are never overwritten. Nothing leaves the browser.</div>';
+  if (!state.startDate) {
+    h += '<div style="font-size:12px;color:#ff6b8a;margin-bottom:8px">Set a program start date first (in the workout view) so weekly buckets can be computed.</div>';
+  }
+  h += '<input type="file" accept=".zip,application/zip,application/x-zip-compressed" onchange="importAppleHealth(this)" style="margin-bottom:8px;color:var(--text1);font-size:13px;max-width:100%">';
+  h += '<div id="ahStatus" style="font-size:12px;color:var(--text2);min-height:18px"></div>';
+  h += '</div>';
+
   // Body stats for current week
   h += '<div class="body-stats-card">';
   h += '<div class="body-stats-title">Body Stats &mdash; Week ' + state.week + '</div>';
   var bs = state.bodyStats[state.week] || {};
   var bsFields = [
     {key:"weight",label:"Weight (lbs)",ph:"lbs"},
+    {key:"bodyfat",label:"Body Fat %",ph:"%"},
+    {key:"fatmass",label:"Fat Mass (lbs)",ph:"lbs"},
+    {key:"muscle",label:"Muscle Mass (lbs)",ph:"lbs"},
+    {key:"skmuscle",label:"Skeletal Muscle (lbs)",ph:"lbs"},
+    {key:"water",label:"Body Water (lbs)",ph:"lbs"},
+    {key:"visceral",label:"Visceral Fat",ph:"rating"},
+    {key:"bmi",label:"BMI",ph:"kg/m²"},
+    {key:"bmr",label:"BMR (kcal)",ph:"kcal"},
+    {key:"metage",label:"Metabolic Age",ph:"yrs"},
     {key:"waist",label:"Waist (in)",ph:"inches"},
     {key:"chest",label:"Chest (in)",ph:"inches"},
     {key:"arms",label:"Arms (in)",ph:"inches"},
@@ -3594,12 +3816,22 @@ function renderProgress() {
   // Body stat history
   var bsWeeks = Object.keys(state.bodyStats).map(Number).sort(function(a,b){return a-b;});
   if (bsWeeks.length > 0) {
-    h += '<div class="table-scroll"><table class="progress-table" style="margin-top:10px"><thead><tr><th>Week</th><th>Weight</th><th>Waist</th><th>Chest</th><th>Arms</th><th>Thighs</th></tr></thead><tbody>';
+    h += '<div class="table-scroll"><table class="progress-table" style="margin-top:10px"><thead><tr><th>Week</th><th>Date</th><th>Weight</th><th>BF%</th><th>Fat Mass</th><th>Muscle</th><th>Sk.Musc</th><th>Water</th><th>Visc</th><th>BMI</th><th>BMR</th><th>Met.Age</th><th>Waist</th><th>Chest</th><th>Arms</th><th>Thighs</th></tr></thead><tbody>';
     for (var i = bsWeeks.length - 1; i >= 0; i--) {
       var bw = bsWeeks[i];
       var bd = state.bodyStats[bw];
       h += '<tr><td>W' + bw + '</td>';
+      h += '<td>' + (bd.date || '—') + '</td>';
       h += '<td>' + (bd.weight || '—') + '</td>';
+      h += '<td>' + (bd.bodyfat || '—') + '</td>';
+      h += '<td>' + (bd.fatmass || '—') + '</td>';
+      h += '<td>' + (bd.muscle || '—') + '</td>';
+      h += '<td>' + (bd.skmuscle || '—') + '</td>';
+      h += '<td>' + (bd.water || '—') + '</td>';
+      h += '<td>' + (bd.visceral || '—') + '</td>';
+      h += '<td>' + (bd.bmi || '—') + '</td>';
+      h += '<td>' + (bd.bmr || '—') + '</td>';
+      h += '<td>' + (bd.metage || '—') + '</td>';
       h += '<td>' + (bd.waist || '—') + '</td>';
       h += '<td>' + (bd.chest || '—') + '</td>';
       h += '<td>' + (bd.arms || '—') + '</td>';
@@ -5122,7 +5354,7 @@ function calcE1RM(weight, reps) {
 
 // ===== BODY STATS =====
 function saveBodyStat(week) {
-  var fields = ["weight","waist","chest","arms","thighs"];
+  var fields = ["weight","bodyfat","fatmass","muscle","skmuscle","water","visceral","bmi","bmr","metage","waist","chest","arms","thighs"];
   var data = {};
   var hasData = false;
   for (var i = 0; i < fields.length; i++) {
@@ -5136,6 +5368,307 @@ function saveBodyStat(week) {
     state.bodyStats[week] = data;
     saveState();
     render();
+  }
+}
+
+// ===== IMPORT BODY SCAN =====
+var AI_SCAN_MODEL = "claude-haiku-4-5-20251001";
+var scanObjURL = null;
+var scanFileData = null; // {b64, mt, isPdf}
+
+function saveAiKey(v) {
+  try {
+    if (v && v.trim()) localStorage.setItem("mk52-ai-key", v.trim());
+    else localStorage.removeItem("mk52-ai-key");
+  } catch(e) {}
+  var m = document.getElementById("scanMsg");
+  if (m) m.textContent = v && v.trim() ? "API key saved in this browser." : "API key cleared.";
+}
+
+function handleScanFile(input) {
+  var prev = document.getElementById("scanPreview");
+  if (scanObjURL) { try { URL.revokeObjectURL(scanObjURL); } catch(e) {} scanObjURL = null; }
+  scanFileData = null;
+  if (!input.files || !input.files[0]) { if (prev) prev.innerHTML = ""; return; }
+  var file = input.files[0];
+  scanObjURL = URL.createObjectURL(file);
+  var isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  var inner;
+  if (isPdf) {
+    inner = '<iframe src="' + scanObjURL + '" style="width:100%;height:520px;border:1px solid var(--border);border-radius:8px;background:#fff"></iframe>';
+  } else {
+    inner = '<img src="' + scanObjURL + '" alt="body scan" style="max-width:100%;border:1px solid var(--border);border-radius:8px;display:block">';
+  }
+  inner += '<div style="margin-top:6px"><a href="' + scanObjURL + '" target="_blank" rel="noopener" class="ex-link">Open scan in new tab &#8599;</a></div>';
+  if (prev) prev.innerHTML = inner;
+  // Read bytes for the API, then auto-extract if a key is set
+  var reader = new FileReader();
+  reader.onload = function() {
+    var res = String(reader.result || "");
+    var comma = res.indexOf(",");
+    scanFileData = {
+      b64: comma >= 0 ? res.slice(comma + 1) : "",
+      mt: isPdf ? "application/pdf" : (file.type || "image/jpeg"),
+      isPdf: isPdf
+    };
+    var key = "";
+    try { key = localStorage.getItem("mk52-ai-key") || ""; } catch(e) {}
+    if (key) extractScanWithAI();
+  };
+  reader.readAsDataURL(file);
+}
+
+function extractScanWithAI() {
+  var msgEl = document.getElementById("scanMsg");
+  var key = "";
+  try { key = localStorage.getItem("mk52-ai-key") || ""; } catch(e) {}
+  if (!key) { if (msgEl) msgEl.textContent = "Add a Claude API key above to auto-extract."; return; }
+  if (!scanFileData || !scanFileData.b64) { if (msgEl) msgEl.textContent = "Upload a scan file first."; return; }
+  if (msgEl) msgEl.textContent = "Reading scan with AI…";
+  var src = scanFileData.isPdf
+    ? {type:"document", source:{type:"base64", media_type:"application/pdf", data:scanFileData.b64}}
+    : {type:"image", source:{type:"base64", media_type:scanFileData.mt, data:scanFileData.b64}};
+  var prompt = "This is a RENPHO Body Composition Analysis Report. Return ONLY a JSON object (no prose, no code fences) with these keys, numbers only, no units, and omit any key you cannot read: "
+    + "weight (Weight in lb), bodyfat (Body Fat Percentage %), fatmass (Body Fat Mass lb), muscle (Muscle Mass lb), skmuscle (Skeletal Muscle Mass lb), water (Body Water Mass lb), "
+    + "visceral (Visceral Fat rating, integer), bmi (BMI), bmr (BMR kcal), metage (Metabolic Age), date (Test Date as YYYY-MM-DD). "
+    + 'Example: {"weight":210.8,"bodyfat":29.7,"fatmass":62.6,"muscle":138.4,"skmuscle":84.8,"water":108.6,"visceral":11,"bmi":32.0,"bmr":1822,"metage":52,"date":"2026-05-18"}';
+  fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: AI_SCAN_MODEL,
+      max_tokens: 500,
+      messages: [{role:"user", content:[src, {type:"text", text:prompt}]}]
+    })
+  }).then(function(r) {
+    return r.json().then(function(j) { return {ok:r.ok, status:r.status, j:j}; });
+  }).then(function(out) {
+    if (!out.ok) {
+      var em = (out.j && out.j.error && out.j.error.message) ? out.j.error.message : ("HTTP " + out.status);
+      if (msgEl) msgEl.textContent = "AI extract failed: " + em + " — fill the form manually if needed.";
+      return;
+    }
+    var txt = "";
+    try { txt = out.j.content[0].text || ""; } catch(e) {}
+    var a = txt.indexOf("{"), b = txt.lastIndexOf("}");
+    if (a < 0 || b < 0) { if (msgEl) msgEl.textContent = "Couldn't parse AI response — fill the form manually."; return; }
+    var data;
+    try { data = JSON.parse(txt.slice(a, b + 1)); } catch(e) { if (msgEl) msgEl.textContent = "Couldn't parse AI response — fill the form manually."; return; }
+    var nf = ["weight","bodyfat","fatmass","muscle","skmuscle","water","visceral","bmi","bmr","metage"];
+    var filled = 0;
+    for (var i = 0; i < nf.length; i++) {
+      if (data[nf[i]] !== undefined && data[nf[i]] !== null && data[nf[i]] !== "") {
+        var fe = document.getElementById("scan-" + nf[i]);
+        if (fe) { fe.value = String(data[nf[i]]); filled++; }
+      }
+    }
+    if (data.date && /^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+      var de = document.getElementById("scan-date");
+      if (de) de.value = data.date;
+    }
+    if (filled === 0) { if (msgEl) msgEl.textContent = "AI returned no usable values — fill the form manually."; return; }
+    if (msgEl) msgEl.textContent = "Extracted " + filled + " values — saving…";
+    saveScan();
+  }).catch(function(err) {
+    if (msgEl) msgEl.textContent = "AI extract error: " + (err && err.message ? err.message : "network/CORS") + " — fill the form manually.";
+  });
+}
+
+function saveScan() {
+  var msgEl = document.getElementById("scanMsg");
+  var dEl = document.getElementById("scan-date");
+  var date = dEl && dEl.value ? dEl.value : "";
+  if (!date) { if (msgEl) msgEl.textContent = "Pick a scan date first."; return; }
+  var fields = ["weight","bodyfat","fatmass","muscle","skmuscle","water","visceral","bmi","bmr","metage"];
+  var picked = {};
+  var any = false;
+  for (var i = 0; i < fields.length; i++) {
+    var el = document.getElementById("scan-" + fields[i]);
+    if (el && el.value.trim()) { picked[fields[i]] = el.value.trim(); any = true; }
+  }
+  if (!any) { if (msgEl) msgEl.textContent = "Enter at least one value from the scan."; return; }
+  var wk = weekForDate(date);
+  var rec = state.bodyStats[wk] || {};
+  for (var k in picked) rec[k] = picked[k];
+  rec.date = date;
+  state.bodyStats[wk] = rec;
+  if (scanObjURL) { try { URL.revokeObjectURL(scanObjURL); } catch(e) {} scanObjURL = null; }
+  saveState();
+  render();
+}
+
+// ===== IMPORT APPLE HEALTH =====
+// Parses an Apple Health export.zip entirely in the browser (no libs).
+// Targets weight, body fat %, BMI, and waist; buckets by program week
+// (latest reading per week wins), merges into bodyStats with skip-non-empty.
+
+function _ahYield() { return new Promise(function(r){ setTimeout(r, 0); }); }
+
+function _ahFmtSize(n) {
+  return n >= 1048576 ? (Math.round(n / 1048576) + ' MB')
+       : n >= 1024    ? (Math.round(n / 1024) + ' KB')
+       :                (n + ' B');
+}
+
+// Locate a central-directory entry whose filename ends with `suffix` (skips export_cda.xml).
+function _ahZipFindEntry(buf, suffix) {
+  var n = buf.length;
+  var maxScan = Math.min(65557, n);
+  var eocd = -1;
+  for (var i = n - 22; i >= n - maxScan && i >= 0; i--) {
+    if (buf[i] === 0x50 && buf[i+1] === 0x4b && buf[i+2] === 0x05 && buf[i+3] === 0x06) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('not a zip (no EOCD record)');
+  var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  var cdSize = dv.getUint32(eocd + 12, true);
+  var cdOff  = dv.getUint32(eocd + 16, true);
+  if (cdOff === 0xffffffff || cdSize === 0xffffffff) throw new Error('zip64 not supported');
+  var p = cdOff, end = cdOff + cdSize;
+  var dec = new TextDecoder('utf-8');
+  while (p < end) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('bad central directory');
+    var method     = dv.getUint16(p + 10, true);
+    var compSize   = dv.getUint32(p + 20, true);
+    var uncompSize = dv.getUint32(p + 24, true);
+    var nameLen    = dv.getUint16(p + 28, true);
+    var extraLen   = dv.getUint16(p + 30, true);
+    var commentLen = dv.getUint16(p + 32, true);
+    var localOff   = dv.getUint32(p + 42, true);
+    var name = dec.decode(buf.subarray(p + 46, p + 46 + nameLen));
+    var ok = name.length >= suffix.length && name.slice(-suffix.length) === suffix && name.indexOf('export_cda.xml') === -1;
+    if (ok) return {name:name, method:method, compSize:compSize, uncompSize:uncompSize, localOff:localOff};
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return null;
+}
+
+async function _ahZipInflate(buf, entry) {
+  var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  var p = entry.localOff;
+  if (dv.getUint32(p, true) !== 0x04034b50) throw new Error('bad local header');
+  var nameLen  = dv.getUint16(p + 26, true);
+  var extraLen = dv.getUint16(p + 28, true);
+  var dataStart = p + 30 + nameLen + extraLen;
+  var comp = buf.subarray(dataStart, dataStart + entry.compSize);
+  if (entry.method === 0) return comp;
+  if (entry.method !== 8) throw new Error('unsupported zip method ' + entry.method);
+  var ds = new DecompressionStream('deflate-raw');
+  var stream = new Blob([comp]).stream().pipeThrough(ds);
+  var ab = await new Response(stream).arrayBuffer();
+  return new Uint8Array(ab);
+}
+
+async function _ahScanRecords(xml, setStatus) {
+  var TYPES = {
+    'HKQuantityTypeIdentifierBodyMass': 'weight',
+    'HKQuantityTypeIdentifierBodyFatPercentage': 'bodyfat',
+    'HKQuantityTypeIdentifierBodyMassIndex': 'bmi',
+    'HKQuantityTypeIdentifierWaistCircumference': 'waist'
+  };
+  var weekly = {};
+  var scanned = 0, kept = 0;
+  var startMs = new Date(state.startDate + 'T00:00:00').getTime();
+  var recRe   = /<Record\b[^>]*?>/g;
+  var attrType  = /\btype="([^"]+)"/;
+  var attrValue = /\bvalue="([^"]+)"/;
+  var attrUnit  = /\bunit="([^"]+)"/;
+  var attrDate  = /\bstartDate="([^"]+)"/;
+  var m;
+  while ((m = recRe.exec(xml)) !== null) {
+    scanned++;
+    if ((scanned & 0x1ffff) === 0) {
+      setStatus('Scanning records… ' + scanned.toLocaleString());
+      await _ahYield();
+    }
+    var tag = m[0];
+    var tm = attrType.exec(tag); if (!tm) continue;
+    var fieldKey = TYPES[tm[1]]; if (!fieldKey) continue;
+    var vm = attrValue.exec(tag); if (!vm) continue;
+    var dm = attrDate.exec(tag);  if (!dm) continue;
+    var um = attrUnit.exec(tag);
+    var raw = parseFloat(vm[1]); if (!isFinite(raw)) continue;
+    var unit = um ? um[1] : '';
+    var dateStr = dm[1].slice(0, 10);
+    var dateMs = new Date(dateStr + 'T00:00:00').getTime();
+    if (!isFinite(dateMs)) continue;
+    var days = Math.floor((dateMs - startMs) / 86400000);
+    if (days < 0) continue;
+    var wk = Math.floor(days / 7) + 1;
+    if (wk > 52) continue;
+    var val = raw;
+    if (fieldKey === 'weight')   { if (unit === 'kg') val = raw * 2.20462; }
+    else if (fieldKey === 'bodyfat') { if (raw <= 1)   val = raw * 100; }
+    else if (fieldKey === 'waist')   { if (unit === 'cm') val = raw / 2.54; }
+    val = Math.round(val * 10) / 10;
+    if (!weekly[wk]) weekly[wk] = {};
+    var cur = weekly[wk][fieldKey];
+    var ts = dm[1];
+    if (!cur || ts > cur.ts) weekly[wk][fieldKey] = {val:val, ts:ts, date:dateStr};
+    kept++;
+  }
+  return {weekly:weekly, scanned:scanned, kept:kept};
+}
+
+async function importAppleHealth(input) {
+  var s = document.getElementById('ahStatus');
+  function setStatus(t) { var el = document.getElementById('ahStatus'); if (el) el.textContent = t; }
+  if (!input.files || !input.files[0]) { setStatus(''); return; }
+  if (!state.startDate) { setStatus('Set a program start date first so weekly buckets can be computed.'); return; }
+  var file = input.files[0];
+  try {
+    setStatus('Reading ' + _ahFmtSize(file.size) + '…');
+    await _ahYield();
+    var buf = new Uint8Array(await file.arrayBuffer());
+    setStatus('Locating export.xml in zip…');
+    await _ahYield();
+    var entry = _ahZipFindEntry(buf, 'export.xml');
+    if (!entry) { setStatus('No export.xml found inside that zip — is this an Apple Health export?'); return; }
+    setStatus('Decompressing ' + _ahFmtSize(entry.uncompSize) + ' of XML… (the page may pause briefly)');
+    await _ahYield();
+    var xmlBytes = await _ahZipInflate(buf, entry);
+    buf = null;
+    var xml = new TextDecoder('utf-8').decode(xmlBytes);
+    xmlBytes = null;
+    setStatus('Scanning records…');
+    await _ahYield();
+    var result = await _ahScanRecords(xml, setStatus);
+    xml = null;
+    var weeksTouched = 0, fieldsFilled = 0, fieldsSkipped = 0;
+    for (var wk in result.weekly) {
+      var w = parseInt(wk, 10);
+      var rec = state.bodyStats[w] || {};
+      var src = result.weekly[wk];
+      var touched = false;
+      for (var k in src) {
+        if (rec[k] === undefined || rec[k] === null || rec[k] === '') {
+          rec[k] = String(src[k].val);
+          fieldsFilled++;
+          touched = true;
+        } else {
+          fieldsSkipped++;
+        }
+      }
+      if (touched) {
+        if (!rec.date) {
+          var latest = '';
+          for (var k2 in src) { if (src[k2].date && src[k2].date > latest) latest = src[k2].date; }
+          if (latest) rec.date = latest;
+        }
+        state.bodyStats[w] = rec;
+        weeksTouched++;
+      }
+    }
+    saveState();
+    render();
+    var summary = 'Done — ' + weeksTouched + ' week' + (weeksTouched === 1 ? '' : 's') + ' updated, ' + fieldsFilled + ' field' + (fieldsFilled === 1 ? '' : 's') + ' filled' + (fieldsSkipped ? (' (' + fieldsSkipped + ' skipped — already had a value)') : '') + '. Scanned ' + result.scanned.toLocaleString() + ' Apple Health records, ' + result.kept.toLocaleString() + ' inside program weeks 1–52.';
+    setStatus(summary);
+  } catch (e) {
+    setStatus('Import failed: ' + (e && e.message ? e.message : 'unknown error') + '. The page is unchanged.');
   }
 }
 
@@ -5841,16 +6374,20 @@ function initProgressCharts() {
   if (e1rmSeries.length > 0) drawLineChart('chartE1RM', {series:e1rmSeries, phases:phases});
 
   // Body comp
-  var bwData = [], waistData = [];
+  var bwData = [], waistData = [], bfData = [], muscleData = [];
   for (var w = 1; w <= 52; w++) {
     var bs = state.bodyStats[w];
     if (bs) {
       if (bs.weight) bwData.push({x:w, y:parseFloat(bs.weight)});
       if (bs.waist) waistData.push({x:w, y:parseFloat(bs.waist)});
+      if (bs.bodyfat) bfData.push({x:w, y:parseFloat(bs.bodyfat)});
+      if (bs.muscle) muscleData.push({x:w, y:parseFloat(bs.muscle)});
     }
   }
   var bsSeries = [];
   if (bwData.length > 0) bsSeries.push({label:'Weight (lbs)',color:'#e8642a',data:bwData,area:true});
+  if (muscleData.length > 0) bsSeries.push({label:'Muscle (lbs)',color:'#2ecc7a',data:muscleData});
+  if (bfData.length > 0) bsSeries.push({label:'Body Fat %',color:'#b06aff',data:bfData});
   if (waistData.length > 0) bsSeries.push({label:'Waist (in)',color:'#4a9eff',data:waistData});
   if (bsSeries.length > 0) drawLineChart('chartBodyComp', {series:bsSeries, phases:phases});
 
@@ -5949,6 +6486,91 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.27.0",date:"2026-05-20",sections:[
+    {title:"Apple Health Import",type:"feat",items:[
+      "New <strong>Import Apple Health</strong> card on the Progress view. Export from the Apple Health app (Profile → Export All Health Data), drop the <code>.zip</code> into the card, and it backfills your weekly Body Stats automatically",
+      "Pulls four fields: <strong>weight, body fat %, BMI, waist circumference</strong>. Units are normalized (kg→lb, cm→in, fraction→percent). Each program week takes the latest reading inside that week",
+      "Entirely client-side — no library, no network. ZIP is parsed via the native <code>DecompressionStream('deflate-raw')</code> API; XML is regex-scanned over the targeted record types. Nothing leaves the browser",
+      "Skip-non-empty merge: any field you've already entered manually or via a RENPHO scan is preserved",
+      "Caveats: needs a program start date set first; very large exports (>1 GB) may pause the page during decompression — desktop only is recommended for the first import"
+    ]}
+  ]},
+  {ver:"1.26.0",date:"2026-05-18",sections:[
+    {title:"AI Auto-Extract for Body Scans",type:"feat",items:[
+      "Set a <strong>Claude API key</strong> in the Import Body Scan card (stored only in this browser's localStorage) and uploads become fully automatic — the PDF/photo is sent to Claude vision, all values plus the test date are read back, the form auto-fills and the scan saves to the matching week with zero typing",
+      "Uses <code>" + "claude-haiku-4-5" + "</code> for speed/cost (~a cent per scan). PDFs are sent directly — no OCR library, no rasterizing",
+      "Graceful fallback: no key, offline, or a failed call just leaves the manual confirm form (and on-screen preview) in place — nothing breaks",
+      "Security note: the key lives in browser localStorage and requests go direct from the browser to Anthropic. Fine for a personal device; don't set it on a shared one"
+    ]}
+  ]},
+  {ver:"1.25.0",date:"2026-05-18",sections:[
+    {title:"Import Body Scan",type:"feat",items:[
+      "New <strong>Import Body Scan</strong> card on the Progress view: upload your RENPHO PDF or a photo and it renders inline (PDFs via the browser's native viewer — no library, still works offline)",
+      "Read the numbers off the on-screen preview into the labelled quick-entry form, set the scan date, hit <strong>Save Scan</strong> — it's auto-recorded on the program week containing that date and merged into existing Body Stats (tape measurements preserved)",
+      "Body Stats history table now has a <strong>Date</strong> column, so every scan is a dated record",
+      "Note: these RENPHO exports are flat images with no text layer, so values are human-confirmed by design — no OCR guesswork on health numbers"
+    ]}
+  ]},
+  {ver:"1.24.0",date:"2026-05-18",sections:[
+    {title:"Body Composition Tracking (RENPHO)",type:"feat",items:[
+      "Body Stats now tracks the full body-composition panel: <strong>body fat %, fat mass, muscle mass, skeletal muscle, body water, visceral fat, BMI, BMR, metabolic age</strong> — alongside the existing weight and tape measurements",
+      "History table and the Body Composition chart expanded — chart now overlays Weight, Muscle, Body Fat %, and Waist",
+      "Seeded the <strong>May 18 2026 RENPHO scan</strong> (210.8 lb, 29.7% BF, 138.4 lb muscle, visceral 11, BMR 1822) into the week containing the test date. One-time, fills only empty fields, never overwrites a manual entry"
+    ]}
+  ]},
+  {ver:"1.23.2",date:"2026-05-15",sections:[
+    {title:"Short-Head Bicep Emphasis",type:"feat",items:[
+      "Added <strong>Spider curl</strong> to both D3 Upper Pull days (default and Program). Face-down on the ABX bench at 45° with Snode AD80 — shoulder flexion biases the short head, and chest support kills body english",
+      "Stacks with the existing Preacher curl: preacher loads the bottom of the curve, spider loads the top — different stimulus across the same target",
+      "Also added to <code>EXERCISE_DB</code> as <code>spider-curl</code> (priority 3 in <code>bicep-curl</code> pattern), so it shows up in the swap picker"
+    ]}
+  ]},
+  {ver:"1.23.1",date:"2026-05-06",sections:[
+    {title:"Lower Body — Extra Hamstring Slot",type:"feat",items:[
+      "Lower Body day now has two <code>leg-curl</code> slots — first picks Nordic curl (machine), second picks ABX hamstring curl. Posterior chain now reads: deadlift → 45° back extension → Nordic → ABX ham curl"
+    ]}
+  ]},
+  {ver:"1.23.0",date:"2026-04-30",sections:[
+    {title:"Neck Training",type:"feat",items:[
+      "New <code>neck</code> movement pattern with three exercises: <strong>Banded neck four-way</strong> (Resistance Bands, pr:1), <strong>Plate neck flexion</strong> (ABX + plate, pr:2), <strong>Isometric four-way</strong> (bodyweight, pr:5)",
+      "<strong>Upper Push day</strong> picks up a closing <code>neck</code> slot — banded four-way auto-fills since you own the bands",
+      "Cue covers the four directions (flex/ext/lat-each-side), 10–12 reps per direction, slow and controlled — neck musculature is small, no jerking"
+    ]}
+  ]},
+  {ver:"1.22.0",date:"2026-04-30",sections:[
+    {title:"Server-Side PIN Gate (RLS)",type:"breaking",items:[
+      "Cloud writes now require the matching PIN <em>at the server</em>, not just the client. Anonymous visitors can no longer overwrite your data with a fresh PIN — the row is locked to the PIN that created it",
+      "Each row now stores a PBKDF2 hash of the PIN (deterministic per profile, 100k iterations, SHA-256). Writes go through two new <code>SECURITY DEFINER</code> RPCs that compare hashes server-side and reject mismatches with HTTP 42501",
+      "Direct table writes from the anon role are revoked; reads stay open (data is encrypted)",
+      "Pre-gate rows with <code>pin_hash IS NULL</code> are accepted on the next push (one-time backfill) — so existing data isn't bricked",
+      "<strong>Required migration:</strong> run the SQL block printed in the assistant's reply in your Supabase SQL editor. Until you do, pushes will fail with 'function not found'. Pulls keep working"
+    ]}
+  ]},
+  {ver:"1.21.2",date:"2026-04-30",sections:[
+    {title:"Harden Change PIN, Remove Wipe Button",type:"breaking",items:[
+      "Removed the <strong>Reset cloud + PIN</strong> button (added in v1.21.1) — too easy to nuke real cloud data with one tap. Truly lost PINs are now handled by deleting the row in the Supabase dashboard, which forces you to think first",
+      "<strong>Change PIN</strong> is now multi-step and validated end-to-end:",
+      "&nbsp;&nbsp;1. Pre-flight: pull every cloud row and try to decrypt with the session PIN. If <em>any</em> profile fails, abort with the failing profile name(s) — no cloud writes happen",
+      "&nbsp;&nbsp;2. Snapshot: save a local snapshot of every decrypted profile before anything else (recoverable via <em>Restore snapshot</em>)",
+      "&nbsp;&nbsp;3. Modal: re-type the CURRENT PIN <em>and</em> enter the new PIN twice — typos in the new PIN are caught instead of silently encrypting cloud with garbage",
+      "&nbsp;&nbsp;4. Encrypt all blobs in memory before any push, so a mid-flight error can't leave cloud half-converted",
+      "&nbsp;&nbsp;5. Push serially and report exactly which profiles landed",
+      "Wrong-PIN modal copy updated: removed the stale 'default PIN' phrasing (no default exists since v1.18.0) and points users at Supabase for unrecoverable cases"
+    ]}
+  ]},
+  {ver:"1.21.1",date:"2026-04-30",sections:[
+    {title:"Reset Cloud + PIN Button (REMOVED in 1.21.2)",type:"breaking",items:[
+      "Shipped a one-tap cloud-wipe button. Removed in 1.21.2 because it was too dangerous — kept here for changelog continuity"
+    ]}
+  ]},
+  {ver:"1.21.0",date:"2026-04-30",sections:[
+    {title:"Nordic Back Extension Machine",type:"feat",items:[
+      "Added <strong>Nordic Back Extension Machine (Tib Bar Guy V3)</strong> to Home Gym equipment, owned by default",
+      "<strong>Nordic curl (machine)</strong> now auto-fills the leg-curl slot on Lower Body day — cue describes the 45° → 30° → 15° → flat angle progression (drop angle every 2–3 weeks as full ROM gets unassisted)",
+      "<strong>45° back extension</strong> added to the glute-iso pattern — hits erectors, glutes, hams. Add weight at chest when 12 reps feel easy",
+      "Lower Body day swapped one hinge slot for a glute-iso slot so the back extension lands in rotation alongside the deadlift / RDL"
+    ]}
+  ]},
   {ver:"1.20.3",date:"2026-04-25",sections:[
     {title:"Copy Last for Cardio",type:"feat",items:[
       "<em>Copy last (W# · D#)</em> button now appears in cardio exercise panels too &mdash; pulls the duration from your most recent log of that cardio exercise (any day, any week)",
