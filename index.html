@@ -508,6 +508,8 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .set-header{display:flex;gap:6px;margin-bottom:4px;padding-left:26px}
 .set-header span{flex:1;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
 .set-header span.set-header-rpe{flex:0 0 58px;text-align:center}
+.rpe-clear-btn{margin-left:4px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:0 2px;font-family:inherit;vertical-align:baseline}
+.rpe-clear-btn:hover{color:var(--text0)}
 .set-rpe{flex:0 0 58px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:6px 4px;color:var(--text0);font-family:'Barlow',sans-serif;font-size:13px;height:34px;text-align:center;appearance:none;-webkit-appearance:none}
 .set-rpe:focus{outline:none;border-color:var(--accent)}
 .set-rpe[data-high="1"]{border-color:var(--green);color:var(--green)}
@@ -3489,7 +3491,7 @@ function renderWorkout() {
         }
         h += '</div>';
       }
-      h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span><span class="set-header-rpe" title="Rate of Perceived Exertion — 6 easy to 10 max effort">RPE</span></div>';
+      h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span><span class="set-header-rpe" title="Rate of Perceived Exertion — 6 easy to 10 max effort">RPE <button type="button" class="rpe-clear-btn" onclick="event.stopPropagation();clearRpeFields(' + i + ')" title="Clear all RPE values in this exercise" aria-label="Clear RPE">&times;</button></span></div>';
       h += '<div class="set-rows">';
       for (var s = 0; s < numSets; s++) {
         var sv = logSets[s] || {};
@@ -3500,7 +3502,7 @@ function renderWorkout() {
         h += '<div class="set-row"><span class="set-num">' + (s+1) + '</span>';
         h += '<input class="set-input" type="number" min="0" step="' + minInc + '" id="log-w-' + i + '-' + s + '" placeholder="' + wPlaceholder + '" value="' + escAttr(sv.weight || '') + '" oninput="updatePlateCalc(' + i + ',' + s + ')">';
         h += '<input class="set-input" type="number" min="0" step="1" id="log-r-' + i + '-' + s + '" placeholder="reps" value="' + escAttr(sv.reps || '') + '">';
-        h += '<select class="set-rpe" id="log-rpe-' + i + '-' + s + '" data-high="' + hi + '" onchange="this.setAttribute(\'data-high\', rpeHighlight(this.value))" title="Rate of Perceived Exertion (6=easy, 10=max)">';
+        h += '<select class="set-rpe" id="log-rpe-' + i + '-' + s + '" data-high="' + hi + '" onchange="onRpeChange(this)" title="Rate of Perceived Exertion (6=easy, 10=max)">';
         h += '<option value=""' + (curRpe ? '' : ' selected') + '>&mdash;</option>';
         for (var rp = 6; rp <= 10; rp++) {
           h += '<option value="' + rp + '"' + (curRpe === String(rp) ? ' selected' : '') + '>' + rp + '</option>';
@@ -5779,6 +5781,34 @@ function rpeHighlight(rpe) {
   return 3;
 }
 
+// RPE select change: update the chip color, and if a value was picked
+// (blank -> non-blank), auto-start the prescribed rest timer for this
+// exercise — unless a timer is already running for this same exercise.
+function onRpeChange(sel) {
+  sel.setAttribute('data-high', rpeHighlight(sel.value));
+  if (!sel.value) return;
+  var panel = sel.closest && sel.closest('.ex-detail-panel');
+  if (!panel) return;
+  var key = panel.getAttribute('data-key');
+  if (timerInterval && timerExKey === key) return;
+  var timerEl = panel.querySelector('.rest-timer-inline');
+  if (!timerEl) return;
+  var secs = parseInt(timerEl.getAttribute('data-prescribed') || '0', 10);
+  if (!secs) return;
+  var exName = timerEl.getAttribute('data-exname') || '';
+  startTimer(secs, exName, key);
+}
+
+// Clear every RPE select in this exercise's detail panel. UI-only —
+// nothing is persisted until the user hits Save.
+function clearRpeFields(idx) {
+  var selects = document.querySelectorAll('select[id^="log-rpe-' + idx + '-"]');
+  for (var k = 0; k < selects.length; k++) {
+    selects[k].value = '';
+    selects[k].setAttribute('data-high', '0');
+  }
+}
+
 function progressStepPct(exType, avgRpe) {
   // Base step by exercise type
   var base = (exType === "compound") ? 0.025 : (exType === "isolation") ? 0.05 : 0;
@@ -6501,6 +6531,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.28.0",date:"2026-05-21",sections:[
+    {title:"RPE Quality-of-Life — Auto-Start Timer + Clear Button",type:"feat",items:[
+      "Picking an RPE for a set now <strong>auto-starts the prescribed rest timer</strong> for that exercise (only when no timer is already running for the same exercise — editing an existing RPE never restarts the clock)",
+      "Added a small <strong>&times;</strong> button next to the RPE column header in each exercise's detail panel that <strong>clears every RPE value in that exercise</strong>. UI-only — your weights and reps stay; hit Save to persist the cleared RPEs"
+    ]}
+  ]},
   {ver:"1.27.2",date:"2026-05-21",sections:[
     {title:"Remove Spider Curl From Default D3",type:"breaking",items:[
       "Spider curl is no longer in either D3 Upper Pull day by default (added in v1.23.2). Still in <code>EXERCISE_DB</code>, so it remains available in the swap picker if you want it back",
