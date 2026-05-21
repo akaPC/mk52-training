@@ -867,7 +867,6 @@ PROGRAMS.mike = {name:"Mike",subtitle:"52 weeks · 5 days/week",phases:[
      {id:"d3e5",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar, choose grip width. Elbows pinned, full extension at bottom."},
      {id:"d3e6",name:"Incline dumbbell curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
      {id:"d3e7",name:"Preacher curl",equip:"ABX Preacher",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Armpits against pad, lower to near-full extension — keep slight bend to protect tendon. Curl to shoulder, control negative."},
-     {id:"d3e9",name:"Spider curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Bench at 45°, lie face-down with chest on pad. Arms hang straight down, dumbbells under shoulders. Strict curl to full contraction, squeeze hard at top, 2s eccentric. No body english — the bench eliminates it."},
      {id:"d3e8",name:"Cable low-to-high woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"Low pulley, rotate upward across body. Drive through hips, arms stay extended. Reverse of Day 4 chop angle."}
    ]},
   {name:"Cardio + Core",short:"D4 Core",muscles:"Cardio · Abs · Core",
@@ -953,7 +952,6 @@ PROGRAMS.partner = {name:"Moxy",subtitle:"52 weeks · 4 days/week",phases:[
      {id:"p3e3",name:"Face pull",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rear delt · Rotator cuff",cue:"High pulley, rope to face, externally rotate at end. Hold 1s. Non-negotiable exercise."},
      {id:"p3e4",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar. Elbows pinned, full extension at bottom. Squeeze at top."},
      {id:"p3e5",name:"Incline dumbbell curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
-     {id:"p3e8",name:"Spider curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Bench at 45°, lie face-down with chest on pad. Arms hang straight down, dumbbells under shoulders. Strict curl to full contraction, squeeze hard at top, 2s eccentric. No body english — the bench eliminates it."},
      {id:"p3e6",name:"Pallof press",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Core stability",cue:"Stand sideways to cable, press handle straight out. Resist rotation. Hold 2s extended."},
      {id:"p3e7",name:"Cable woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"High-to-low diagonal chop. Rotate through hips and torso, arms stay extended."}
    ]},
@@ -6503,6 +6501,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.27.2",date:"2026-05-21",sections:[
+    {title:"Remove Spider Curl From Default D3",type:"breaking",items:[
+      "Spider curl is no longer in either D3 Upper Pull day by default (added in v1.23.2). Still in <code>EXERCISE_DB</code>, so it remains available in the swap picker if you want it back",
+      "Existing logged sets keyed to <code>d3e9</code> / <code>p3e8</code> are not deleted — they sit in <code>state.completed</code> / <code>state.logs</code> harmlessly and would reappear if the exercise is re-added"
+    ]}
+  ]},
   {ver:"1.27.1",date:"2026-05-20",sections:[
     {title:"Apple Health Import — Stream-Scan Big Exports",type:"fix",items:[
       "v1.27.0 decoded the inflated XML into a single string, which crashes with <code>RangeError: Invalid string length</code> on any export over ~536 MB uncompressed (V8's max-string-length limit). Real-world Apple Health exports easily exceed this — a 47 MB zip can hold 870 MB of XML",
