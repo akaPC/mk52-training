@@ -555,6 +555,8 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 /* SESSION TIMER */
 .session-timer{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;color:var(--text1);cursor:pointer;touch-action:manipulation;margin-left:auto}
 .session-timer.running{color:var(--green);border-color:rgba(46,204,122,.3)}
+.session-timer.logged{color:var(--text0);border-color:var(--border2)}
+.session-timer.logged .session-timer-dot{background:var(--green)}
 .session-timer-dot{width:8px;height:8px;border-radius:50%;background:var(--text2)}
 .session-timer.running .session-timer-dot{background:var(--green);animation:blink 1s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
@@ -3208,10 +3210,12 @@ function renderTopbar() {
   h += '<span class="topbar-phase" style="background:' + phase.color + '">' + phase.name + '</span>';
   // Session timer
   var sessRunning = !!sessionStart;
-  var sessCls = "session-timer" + (sessRunning ? " running" : "");
-  h += '<div class="' + sessCls + '" id="sessionTimerBtn" onclick="toggleSession()">';
+  var sessRecorded = state.sessionTimes[state.week + "-" + state.day] || "";
+  var sessCls = "session-timer" + (sessRunning ? " running" : (sessRecorded ? " logged" : ""));
+  var sessLabel = sessRunning ? formatSessionTime() : (sessRecorded || "Start");
+  h += '<div class="' + sessCls + '" id="sessionTimerBtn" onclick="toggleSession()" title="' + (sessRunning ? "Tap to finish & record" : (sessRecorded ? "Recorded duration — tap to re-time" : "Auto-starts when you open an exercise")) + '">';
   h += '<span class="session-timer-dot"></span>';
-  h += '<span id="sessionTimerDisplay">' + (sessRunning ? formatSessionTime() : "Start") + '</span>';
+  h += '<span id="sessionTimerDisplay">' + sessLabel + '</span>';
   h += '</div>';
   h += '<span class="topbar-spacer"></span>';
   h += '<div class="topbar-nav">';
@@ -3400,9 +3404,13 @@ function renderWorkout() {
     var rLabel = isCardio ? "Intervals" : "Reps";
     var rPlace = isCardio ? "e.g. 10×30s" : "e.g. 10, 10, 8";
 
-    // Last week's data
-    var prevKey = (state.week - 1) + "-" + state.day + "-" + ex.id;
-    var prevLog = state.week > 1 ? (state.logs[prevKey] || null) : null;
+    // Previous-session reference: the most recent time THIS exercise was actually
+    // run before now (any week/day), not strictly last week. Drives the prefill
+    // suggestions, the "Last time" readouts, the copy buttons, and progression.
+    var prevRef = findMostRecentLogForExercise(ex.id, key, state.week, state.day);
+    var prevKey = prevRef ? prevRef.key : null;
+    var prevLog = prevRef ? prevRef.log : null;
+    var prevWhen = prevRef ? ("W" + prevRef.week + "·D" + (prevRef.day + 1)) : "";
 
     h += '<div class="' + exCls + '" data-key="' + key + '" data-muscles="' + escAttr(ex.muscles) + '" onclick="toggleExpand(this)">';
     h += '<div class="ex-check" onclick="event.stopPropagation();toggleEx(\'' + key + '\')" role="checkbox" tabindex="0" aria-label="Mark ' + escAttr(ex.name) + ' ' + (done ? 'incomplete' : 'complete') + '" aria-checked="' + (done ? 'true' : 'false') + '"><div class="ex-check-inner"></div></div>';
@@ -3416,10 +3424,10 @@ function renderWorkout() {
       var summary = summarizeSets(logSets, log, wPlace);
       h += '<div class="ex-logged">&#10003; ' + summary + '</div>';
     }
-    // Show last week's numbers
+    // Show the numbers from the last time this exercise was run
     if (prevLog) {
       var prevSummary = summarizeSets(prevLog.sets || [], prevLog, wPlace);
-      h += '<div class="ex-lastweek"><strong>Last week:</strong> ' + prevSummary + (prevLog.note ? ' — ' + escAttr(prevLog.note) : '') + '</div>';
+      h += '<div class="ex-lastweek"><strong>Last time (' + prevWhen + '):</strong> ' + prevSummary + (prevLog.note ? ' — ' + escAttr(prevLog.note) : '') + '</div>';
     }
     h += '<div class="ex-tags">';
     h += '<span class="ex-tag ex-tag-equip">' + ex.equip + '</span>';
@@ -3466,9 +3474,8 @@ function renderWorkout() {
         }
       }
       var deload = isDeloadPhase(phase);
-      // Most-recent session for THIS exercise (any day/week) — only surfaced when the current log is empty.
-      var mostRecent = !logSets.length ? findMostRecentLogForExercise(ex.id, key) : null;
-      var hasBase = (prevLog && prevLog.sets && prevLog.sets.length) || logSets.length || mostRecent;
+      var hasPrev = prevLog && prevLog.sets && prevLog.sets.length;
+      var hasBase = hasPrev || logSets.length;
       if (hasBase) {
         // Compute autoregulated step for label (reflects last session's avg RPE)
         var stepPct = progressStepPct(ex.type, prevAvgRpe);
@@ -3478,15 +3485,15 @@ function renderWorkout() {
         else pctLbl = "Hold";
         var btnTitle = "Bump all sets by " + pctLbl + (prevAvgRpe != null ? " (autoregulated from last session's RPE " + prevAvgRpe.toFixed(1) + ")" : " (log RPE for smarter progression)");
         h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">';
-        if (prevLog && prevLog.sets && prevLog.sets.length && !logSets.length) {
-          h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastWeek(\'' + key + '\',\'' + prevKey + '\')">Copy last week</button>';
+        // Full copy (weight + reps + RPE) from the last time this exercise was run — only when current is empty.
+        if (hasPrev && !logSets.length) {
+          h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastSession(\'' + key + '\',\'' + prevKey + '\')" title="Copy weight, reps and RPE from the last time you did this (' + prevWhen + ')">Copy last (' + prevWhen + ')</button>';
         }
-        // "Copy last" — only when most-recent session differs from the last-week-same-day source
-        if (mostRecent && mostRecent.key !== prevKey) {
-          var mrLbl = "W" + mostRecent.week + "·D" + mostRecent.day;
-          h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastSession(\'' + key + '\',\'' + mostRecent.key + '\')" title="Copy from your most recent session of this exercise (' + mrLbl + ')">Copy last (' + mrLbl + ')</button>';
+        // Reps + RPE only — pulls the previous rep/effort targets while keeping whatever weights you have.
+        if (hasPrev) {
+          h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyRepsRpe(\'' + key + '\',\'' + prevKey + '\')" title="Fill reps and RPE from the last time you did this (' + prevWhen + ') — keeps your weights">Copy reps + RPE</button>';
         }
-        if (!deload && (prevLog && prevLog.sets && prevLog.sets.length || logSets.length)) {
+        if (!deload && (hasPrev || logSets.length)) {
           h += '<button class="ex-copy-btn ex-progress-btn" onclick="event.stopPropagation();applyProgression(\'' + key + '\',\'' + prevKey + '\',\'' + ex.type + '\',\'' + escAttr(phase.name || '') + '\',' + minInc + ',' + i + ',' + numSets + ')" title="' + escAttr(btnTitle) + '">&#8679; ' + pctLbl + '</button>';
         }
         h += '</div>';
@@ -3527,12 +3534,10 @@ function renderWorkout() {
       var restSec = parseRestSeconds(exScheme.rest);
       h += '<div class="rest-timer-inline" data-key="' + key + '" data-prescribed="' + restSec + '" data-prescribed-lbl="' + escAttr(exScheme.rest) + '" data-exname="' + escAttr(ex.name) + '"></div>';
     } else {
-      // Cardio — offer Copy last (W#·D#) when current duration is empty and a prior cardio log exists
-      var cardioMostRecent = !log.weight ? findMostRecentLogForExercise(ex.id, key) : null;
-      if (cardioMostRecent) {
-        var crLbl = "W" + cardioMostRecent.week + "·D" + cardioMostRecent.day;
+      // Cardio — offer Copy last (W#·D#) when current duration is empty and a prior log exists
+      if (!log.weight && prevRef) {
         h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">';
-        h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastSession(\'' + key + '\',\'' + cardioMostRecent.key + '\')" title="Copy duration from your most recent session of this exercise (' + crLbl + ')">Copy last (' + crLbl + ')</button>';
+        h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyLastSession(\'' + key + '\',\'' + prevKey + '\')" title="Copy duration from the last time you did this (' + prevWhen + ')">Copy last (' + prevWhen + ')</button>';
         h += '</div>';
       }
       h += '<div class="ex-log-row"><span class="ex-log-lbl">Duration</span>';
@@ -3577,10 +3582,10 @@ function renderWorkout() {
         if (hw < state.week) recentWeeks.push({week: hw, log: hl});
       }
     }
-    // Last week section
+    // Last-time section — the most recent prior session of this exercise
     if (prevLog) {
       h += '<div style="margin-bottom:12px;padding:10px 12px;background:var(--bg3);border-radius:8px">';
-      h += '<div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Last Week (W' + (state.week - 1) + ')</div>';
+      h += '<div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Last Time (' + prevWhen + ')</div>';
       var prevSummary = summarizeSets(prevLog.sets || [], prevLog, wPlace);
       h += '<div style="font-size:14px;color:var(--text0);font-weight:500">' + prevSummary + '</div>';
       if (prevAvgRpe != null) {
@@ -4093,6 +4098,7 @@ function toggleEx(key) {
     state.completed[key] = true;
   }
   saveState();
+  checkDayCompletion();
   render();
 }
 
@@ -4107,6 +4113,7 @@ function toggleExpand(el) {
   for (var i = 0; i < panels.length; i++) panels[i].classList.remove("open");
   clearMuscleGlow();
   if (!wasExpanded) {
+    autoStartSession();
     _expandedKey = el.getAttribute("data-key");
     el.classList.add("expanded");
     // Find the corresponding detail panel (next sibling)
@@ -4280,6 +4287,10 @@ function checkDayCompletion() {
     if (!state.completed[ck]) { allDone = false; break; }
   }
   if (allDone && visibleCount > 0) {
+    // Last exercise just got marked complete — finalize the session timer first
+    // (no re-render here; the caller renders) so the completion modal can read
+    // the recorded duration.
+    if (sessionStart && sessionKey === state.week + "-" + state.day) finishSession(false);
     var seenKey = "completion-shown-" + state.week + "-" + state.day;
     if (!sessionStorage.getItem(seenKey)) {
       sessionStorage.setItem(seenKey, "1");
@@ -5690,20 +5701,11 @@ async function importAppleHealth(input) {
 }
 
 // ===== COPY LAST WEEK =====
-function copyLastWeek(key, prevKey) {
-  var prev = state.logs[prevKey];
-  if (!prev || !prev.sets) return;
-  var newSets = prev.sets.map(function(s) { return {weight: s.weight || "", reps: s.reps || "", rpe: s.rpe || ""}; });
-  var existingNote = (state.logs[key] && state.logs[key].note) || "";
-  state.logs[key] = {weight: prev.weight, reps: prev.reps, note: existingNote, sets: newSets};
-  saveState();
-  // DOM-only update — keeps the detail panel open and input focus intact
-  updateSetInputsFromState(key);
-}
-
 // Most recent log for a given exercise id across ALL weeks and days, excluding excludeKey.
 // Useful when the last time the user did this exercise wasn't on the same day of last week.
-function findMostRecentLogForExercise(exId, excludeKey) {
+// When beforeWeek/beforeDay are given, only sessions strictly BEFORE that point count,
+// so it returns the true "previous time this exercise was run" relative to where you are.
+function findMostRecentLogForExercise(exId, excludeKey, beforeWeek, beforeDay) {
   var best = null, bestWeek = 0, bestDay = 0;
   for (var k in state.logs) {
     if (!state.logs.hasOwnProperty(k)) continue;
@@ -5716,6 +5718,10 @@ function findMostRecentLogForExercise(exId, excludeKey) {
     var d = parseInt(k.slice(firstDash + 1, secondDash), 10);
     var thisExId = k.slice(secondDash + 1);
     if (isNaN(w) || isNaN(d) || thisExId !== exId) continue;
+    if (beforeWeek != null) {
+      if (w > beforeWeek) continue;
+      if (w === beforeWeek && (beforeDay == null || d >= beforeDay)) continue;
+    }
     var log = state.logs[k];
     if (!log) continue;
     var sets = log.sets || [];
@@ -5729,6 +5735,23 @@ function findMostRecentLogForExercise(exId, excludeKey) {
     }
   }
   return best;
+}
+
+// Fill reps + RPE from a previous session, but KEEP whatever weights are already
+// entered for the current session (per-set). Useful for pulling forward your rep
+// and effort targets while you dial in today's load separately.
+function copyRepsRpe(key, srcKey) {
+  var prev = state.logs[srcKey];
+  if (!prev || !prev.sets || !prev.sets.length) return;
+  var cur = state.logs[key] || {};
+  var curSets = cur.sets || [];
+  var newSets = prev.sets.map(function(s, i) {
+    var existing = curSets[i] || {};
+    return {weight: existing.weight || "", reps: s.reps || "", rpe: s.rpe || ""};
+  });
+  state.logs[key] = {weight: cur.weight || "", reps: cur.reps || "", note: cur.note || "", sets: newSets};
+  saveState();
+  updateSetInputsFromState(key);
 }
 
 function copyLastSession(key, srcKey) {
@@ -5996,25 +6019,66 @@ function calcWarmups(workWeight) {
 }
 
 // ===== SESSION TIMER =====
-function toggleSession() {
-  if (sessionStart) {
-    // Stop
-    var elapsed = Math.floor((Date.now() - sessionStart) / 1000);
-    var min = Math.floor(elapsed / 60);
-    var dnKey = state.week + "-" + state.day;
-    state.sessionTimes[dnKey] = min + " min";
-    saveState();
-    clearInterval(sessionInterval);
-    sessionInterval = null;
-    sessionStart = null;
-    render();
-  } else {
-    // Start
-    sessionStart = Date.now();
-    sessionInterval = setInterval(updateSessionDisplay, 1000);
-    render();
-  }
+// Auto-times a workout: the clock starts when you open the first exercise card,
+// finishes when the last exercise is marked complete, and auto-finishes after
+// 5 minutes of no interaction (idle minutes are included in the recorded time).
+var SESSION_IDLE_MS = 5 * 60 * 1000;
+var sessionKey = null;        // "week-day" captured at start so day-switching can't misfile the result
+var sessionIdleTimer = null;  // setTimeout handle for the 5-min idle auto-finish
+
+function startSession() {
+  if (sessionStart) return;
+  sessionStart = Date.now();
+  sessionKey = state.week + "-" + state.day;
+  sessionInterval = setInterval(updateSessionDisplay, 1000);
+  resetSessionIdle();
 }
+
+// Auto-start when the first exercise card of a day is opened. Skips if this day
+// was already timed, so re-opening a finished workout never restarts the clock.
+function autoStartSession() {
+  if (sessionStart) return;
+  if (state.sessionTimes[state.week + "-" + state.day]) return;
+  startSession();
+  // Update the timer button in place — a full render() here would detach the
+  // exercise card that toggleExpand is mid-way through expanding.
+  var btn = document.getElementById("sessionTimerBtn");
+  if (btn) btn.classList.add("running");
+  updateSessionDisplay();
+}
+
+// Any interaction restarts the 5-minute idle countdown.
+function resetSessionIdle() {
+  if (sessionIdleTimer) { clearTimeout(sessionIdleTimer); sessionIdleTimer = null; }
+  if (!sessionStart) return;
+  sessionIdleTimer = setTimeout(function() { finishSession(true); }, SESSION_IDLE_MS);
+}
+function markSessionActivity() {
+  if (sessionStart) resetSessionIdle();
+}
+
+function finishSession(doRender) {
+  if (!sessionStart) return;
+  var elapsed = Math.floor((Date.now() - sessionStart) / 1000);
+  var min = Math.floor(elapsed / 60);
+  state.sessionTimes[sessionKey || (state.week + "-" + state.day)] = min + " min";
+  saveState();
+  clearInterval(sessionInterval);
+  sessionInterval = null;
+  if (sessionIdleTimer) { clearTimeout(sessionIdleTimer); sessionIdleTimer = null; }
+  sessionStart = null;
+  sessionKey = null;
+  if (doRender !== false) render();
+}
+
+function toggleSession() {
+  if (sessionStart) finishSession(true);
+  else { startSession(); render(); }
+}
+
+// Reset the idle countdown on any tap or input anywhere while a session runs.
+document.addEventListener("pointerdown", markSessionActivity, true);
+document.addEventListener("input", markSessionActivity, true);
 
 function formatSessionTime() {
   if (!sessionStart) return "0:00";
@@ -6531,6 +6595,21 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.30.0",date:"2026-06-22",sections:[
+    {title:"Prefill From The Last Time You Actually Did The Exercise",type:"feat",items:[
+      "The previous-session numbers that drive each exercise (the suggested weights, the &ldquo;Last time&rdquo; readout, the progression bump, and the copy buttons) now come from <strong>the most recent time you actually ran that exercise</strong> — any week, any day — instead of strictly last week. If you skipped it last week, you still see the session before that.",
+      "Readouts and buttons now show <strong>when</strong> that session was (e.g. <code>W7·D1</code>) so it's clear where the numbers came from.",
+      "New <strong>Copy reps + RPE</strong> button: fills in the reps and RPE from the last time you did the exercise while <strong>keeping whatever weights you've already entered</strong> — handy when your rep/effort targets stay the same but you're dialing in today's load. The existing <strong>Copy last</strong> button still copies everything (weight, reps, RPE)."
+    ]}
+  ]},
+  {ver:"1.29.0",date:"2026-06-22",sections:[
+    {title:"Automatic Workout Timer",type:"feat",items:[
+      "The session timer now <strong>auto-starts when you open the first exercise card</strong> of a day — no need to tap Start. It finishes and records the duration the moment you <strong>mark the last exercise complete</strong>, so it captures the true time from first exercise to last.",
+      "<strong>5-minute idle guard:</strong> if there are no taps or inputs for 5 minutes (e.g. you forget to check off the final exercise, or walk away), the timer auto-finishes on its own. Those idle minutes are <strong>included</strong> in the recorded time.",
+      "Re-opening a workout that's already been timed will not restart the clock. The timer chip shows the recorded duration; tap it to manually re-time the session.",
+      "Manual control still works — tap the timer chip any time to start or finish."
+    ]}
+  ]},
   {ver:"1.28.0",date:"2026-05-21",sections:[
     {title:"RPE Quality-of-Life — Auto-Start Timer + Clear Button",type:"feat",items:[
       "Picking an RPE for a set now <strong>auto-starts the prescribed rest timer</strong> for that exercise (only when no timer is already running for the same exercise — editing an existing RPE never restarts the clock)",
