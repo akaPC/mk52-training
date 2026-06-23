@@ -3213,7 +3213,7 @@ function renderTopbar() {
   var sessRecorded = state.sessionTimes[state.week + "-" + state.day] || "";
   var sessCls = "session-timer" + (sessRunning ? " running" : (sessRecorded ? " logged" : ""));
   var sessLabel = sessRunning ? formatSessionTime() : (sessRecorded || "Start");
-  h += '<div class="' + sessCls + '" id="sessionTimerBtn" onclick="toggleSession()" title="' + (sessRunning ? "Tap to finish & record" : (sessRecorded ? "Recorded duration — tap to re-time" : "Auto-starts when you open an exercise")) + '">';
+  h += '<div class="' + sessCls + '" id="sessionTimerBtn" onclick="toggleSession()" title="' + (sessRunning ? "Tap to finish & record" : (sessRecorded ? "Recorded duration — tap to re-time" : "Auto-starts when you enter your first RPE")) + '">';
   h += '<span class="session-timer-dot"></span>';
   h += '<span id="sessionTimerDisplay">' + sessLabel + '</span>';
   h += '</div>';
@@ -4113,7 +4113,6 @@ function toggleExpand(el) {
   for (var i = 0; i < panels.length; i++) panels[i].classList.remove("open");
   clearMuscleGlow();
   if (!wasExpanded) {
-    autoStartSession();
     _expandedKey = el.getAttribute("data-key");
     el.classList.add("expanded");
     // Find the corresponding detail panel (next sibling)
@@ -5810,6 +5809,9 @@ function rpeHighlight(rpe) {
 function onRpeChange(sel) {
   sel.setAttribute('data-high', rpeHighlight(sel.value));
   if (!sel.value) return;
+  // Entering an RPE marks the start of real work — kick off the session timer
+  // (no-op if it's already running or this day was already timed).
+  autoStartSession();
   var panel = sel.closest && sel.closest('.ex-detail-panel');
   if (!panel) return;
   var key = panel.getAttribute('data-key');
@@ -6595,6 +6597,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.30.1",date:"2026-06-22",sections:[
+    {title:"Workout Timer Starts On Your First RPE",type:"fix",items:[
+      "The session timer now starts the moment you <strong>enter your first RPE</strong> (the start of real work) instead of when you open an exercise card. It still auto-finishes when the last exercise is marked complete, or after 5 minutes idle."
+    ]}
+  ]},
   {ver:"1.30.0",date:"2026-06-22",sections:[
     {title:"Prefill From The Last Time You Actually Did The Exercise",type:"feat",items:[
       "The previous-session numbers that drive each exercise (the suggested weights, the &ldquo;Last time&rdquo; readout, the progression bump, and the copy buttons) now come from <strong>the most recent time you actually ran that exercise</strong> — any week, any day — instead of strictly last week. If you skipped it last week, you still see the session before that.",
