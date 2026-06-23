@@ -3213,7 +3213,7 @@ function renderTopbar() {
   var sessRecorded = state.sessionTimes[state.week + "-" + state.day] || "";
   var sessCls = "session-timer" + (sessRunning ? " running" : (sessRecorded ? " logged" : ""));
   var sessLabel = sessRunning ? formatSessionTime() : (sessRecorded || "Start");
-  h += '<div class="' + sessCls + '" id="sessionTimerBtn" onclick="toggleSession()" title="' + (sessRunning ? "Tap to finish & record" : (sessRecorded ? "Recorded duration — tap to re-time" : "Auto-starts when you enter your first RPE")) + '">';
+  h += '<div class="' + sessCls + '" id="sessionTimerBtn" onclick="toggleSession()" title="' + (sessRunning ? "Tap to finish & record" : (sessRecorded ? "Recorded duration — tap to re-time" : "Auto-starts when you log your first set")) + '">';
   h += '<span class="session-timer-dot"></span>';
   h += '<span id="sessionTimerDisplay">' + sessLabel + '</span>';
   h += '</div>';
@@ -6078,9 +6078,15 @@ function toggleSession() {
   else { startSession(); render(); }
 }
 
-// Reset the idle countdown on any tap or input anywhere while a session runs.
+// Reset the idle countdown on any tap or input while a session runs. Also
+// auto-start the session the first time a weight or reps value is logged
+// (ids: log-w-* / log-r-*, which also covers the cardio duration field).
 document.addEventListener("pointerdown", markSessionActivity, true);
-document.addEventListener("input", markSessionActivity, true);
+document.addEventListener("input", function(e) {
+  var id = (e.target && e.target.id) || "";
+  if (/^log-(w|r)-/.test(id) && e.target.value) autoStartSession();
+  markSessionActivity();
+}, true);
 
 function formatSessionTime() {
   if (!sessionStart) return "0:00";
@@ -6597,6 +6603,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.30.2",date:"2026-06-22",sections:[
+    {title:"Timer Also Starts On Logging Weight Or Reps",type:"fix",items:[
+      "The session timer now auto-starts the first time you log a <strong>weight or reps</strong> value too — not only on your first RPE. Whichever set detail you enter first kicks off the clock."
+    ]}
+  ]},
   {ver:"1.30.1",date:"2026-06-22",sections:[
     {title:"Workout Timer Starts On Your First RPE",type:"fix",items:[
       "The session timer now starts the moment you <strong>enter your first RPE</strong> (the start of real work) instead of when you open an exercise card. It still auto-finishes when the last exercise is marked complete, or after 5 minutes idle."
