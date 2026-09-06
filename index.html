@@ -2813,14 +2813,15 @@ function loadProfileState() {
       localStorage.setItem(sk("renpho_seed_20260518"), "1");
     }
     // One-time seed: recomp restart — current bodyweight 183 lb (stated 2026-09-06).
-    // Written at the current program week so starting-load recommendations use the
-    // fresh number instead of the older scan weight. Empty-field guard only.
-    if (!localStorage.getItem(sk("bw_seed_20260906"))) {
-      var bwWk = state.week || 1;
-      if (!state.bodyStats[bwWk]) state.bodyStats[bwWk] = {};
-      if (!state.bodyStats[bwWk].weight) state.bodyStats[bwWk].weight = "183";
+    // Recorded at Week 1 (the fresh-program start) so starting-load recommendations
+    // scale to the current 183 lb, not the older ~210 lb scan. Set explicitly at
+    // Week 1 so it becomes the most-recent reading getBodyweight() sees; a later
+    // manual Body Stats entry always overrides it.
+    if (!localStorage.getItem(sk("bw_recomp_183"))) {
+      if (!state.bodyStats[1]) state.bodyStats[1] = {};
+      state.bodyStats[1].weight = "183";
       localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
-      localStorage.setItem(sk("bw_seed_20260906"), "1");
+      localStorage.setItem(sk("bw_recomp_183"), "1");
     }
   } catch(e) {}
 }
@@ -3509,9 +3510,10 @@ function renderWorkout() {
         // Recommended starting load — bodyweight-scaled, for a fresh (empty) set.
         if (recStart) {
           var recW = recStart.bw ? 0 : recStart.weight;
+          var recUnit = recStart.perHand ? ' lb/hand' : ' lb';
           var recLbl = recStart.bw
             ? ('Use recommended (BW &times; ' + recReps + ')')
-            : ('Use recommended (' + recStart.weight + ' lb &times; ' + recReps + ')');
+            : ('Use recommended (' + recStart.weight + recUnit + ' &times; ' + recReps + ')');
           h += '<button class="ex-copy-btn ex-rec-btn" onclick="event.stopPropagation();useRecommended(\'' + key + '\',' + recW + ',\'' + recReps + '\',' + numSets + ')" title="Suggested starting load for a returning lifter at your bodyweight (' + getBodyweight() + ' lb) — tap to fill all sets, then adjust to feel.">' + recLbl + '</button>';
         }
         if (!deload && hasBase) {
@@ -5866,11 +5868,14 @@ function recommendStartWeight(ex) {
   var eqStr = (eqArr.join(" ") + " " + eqLabel + " " + (ex.name || ex.n || "")).toLowerCase();
   var load = coeff * getBodyweight();
   // Dumbbell / kettlebell / goblet moves take the per-implement number, not the
-  // combined total — halve the barbell-equivalent load.
+  // combined total — halve the barbell-equivalent load. Two-dumbbell moves show
+  // a per-hand figure; single-implement moves (goblet, KB swing) are just the
+  // one weight.
+  var perHand = /snode|ad80|dumbbell|selecttech/.test(eqStr) && !/goblet|kettlebell|swing/.test(eqStr);
   if (/snode|ad80|dumbbell|selecttech|kettlebell|goblet/.test(eqStr)) load = load * 0.5;
   var inc = minIncrementForEx(ex);
   // Round to a clean 5-lb number, but never below one usable increment.
-  return {bw:false, weight: Math.max(inc, Math.round(load / 5) * 5)};
+  return {bw:false, weight: Math.max(inc, Math.round(load / 5) * 5), perHand: perHand};
 }
 
 // Pick a single rep target from a scheme string ("8-12" -> 12, "10" -> 10).
@@ -6763,6 +6768,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.32.2",date:"2026-09-06",sections:[
+    {title:"Recommendations: Per-Hand Labels + Scaled To 183 lb",type:"fix",items:[
+      "Dumbbell recommendations now say <strong>&ldquo;lb/hand&rdquo;</strong> so it's clear the number is per dumbbell, not the combined total. Single-implement moves (goblet, kettlebell swing) stay as a single weight.",
+      "Starting loads now scale to your <strong>current 183 lb</strong> recomp bodyweight instead of the older ~210 lb scan on record — e.g. Incline dumbbell press now recommends <strong>50 lb/hand &times; 15</strong>. Update your weight in Body Stats anytime to re-scale."
+    ]}
+  ]},
   {ver:"1.32.1",date:"2026-09-06",sections:[
     {title:"Fix: Recommendations Now Actually Appear",type:"fix",items:[
       "The starting-weight recommendations weren't showing because the movement pattern was being dropped when building each day's exercises. Exercises now carry their pattern and equipment through, so the <strong>Use recommended</strong> button and grey weight hint appear correctly on fresh exercises (e.g. Incline dumbbell press &rarr; 50 lb &times; 15)."
