@@ -3050,6 +3050,28 @@ function exLink(name) {
   return "https://www.youtube.com/results?search_query=" + q + "+exercise+form";
 }
 
+// Build a YouTube search URL for a warm-up / finisher description. Strips the
+// duration and any pace/grade detail (after an em/en dash), and prefixes
+// "pilates" for Reformer work so the results are actual routines.
+function activityVideoUrl(text) {
+  var raw = (text || "").replace(/<[^>]*>/g, " ");
+  var t = raw
+    .replace(/\b\d+(\.\d+)?\s*(–|-|to)?\s*\d*(\.\d+)?\s*(min|minutes|sec|secs|s)\b/gi, " ")
+    .replace(/[—–].*$/, " ");            // drop pace/grade detail after a dash
+  var q = t.replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!q) q = "mobility warm up";
+  if (/reformer|pilates/i.test(raw) && !/pilates/i.test(q)) q = "pilates " + q;
+  return "https://www.youtube.com/results?search_query=" + q.replace(/\s+/g, "+") + "+tutorial";
+}
+
+// Append a small "watch" YouTube link to a warm-up / finisher string, unless it
+// already contains a link (legacy program data embeds its own).
+function withActivityVideo(text) {
+  if (!text) return text;
+  if (/<a\b/i.test(text)) return text;
+  return text + ' <a class="ex-link" href="' + activityVideoUrl(text) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">watch &#8599;</a>';
+}
+
 // ===== HELPERS =====
 function escAttr(s) {
   return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -3401,8 +3423,8 @@ function renderWorkout() {
 
   // Warm-up & Finisher
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
-  h += '<div class="info-block" style="margin-bottom:0"><div class="info-block-label">Warm-Up</div>' + day.warmup + '</div>';
-  h += '<div class="info-block" style="margin-bottom:0"><div class="info-block-label">Finisher</div>' + day.finisher + '</div>';
+  h += '<div class="info-block" style="margin-bottom:0"><div class="info-block-label">Warm-Up</div>' + withActivityVideo(day.warmup) + '</div>';
+  h += '<div class="info-block" style="margin-bottom:0"><div class="info-block-label">Finisher</div>' + withActivityVideo(day.finisher) + '</div>';
   h += '</div>';
 
   // Day note
@@ -6877,6 +6899,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.36.0",date:"2026-09-06",sections:[
+    {title:"Watch Links On Warm-Ups & Finishers",type:"feat",items:[
+      "Warm-ups and finishers now show a <strong>watch &#8599;</strong> YouTube link again, including the Reformer routines. The link builds a smart search &mdash; Reformer/Pilates work searches as a Pilates routine, and durations/pace details are stripped so results are relevant.",
+      "This was lost when the day builder moved to the template system (the plain-text warm-ups had no links); it's now generated automatically for every warm-up and finisher."
+    ]}
+  ]},
   {ver:"1.35.0",date:"2026-09-06",sections:[
     {title:"Sex-Adjusted Starting Weights",type:"feat",items:[
       "New <strong>Sex</strong> setting in the sidebar (per profile). Recommended starting weights now account for it: <strong>Female</strong> scales the numbers down &mdash; about <strong>62%</strong> of the male figure on upper-body lifts and <strong>75%</strong> on lower-body/hinge/glute work, matching typical strength standards.",
