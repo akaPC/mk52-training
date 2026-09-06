@@ -1365,10 +1365,10 @@ mike:[
    fin:[{t:"Reformer core integration + spine decompression",eq:["reformer"]},{t:"5 min stretching",eq:[]}],
    slots:[{p:"cardio-hiit"},{p:"core-flex"},{p:"core-anti"},{p:"core-rotation"},{p:"core-flex"},{p:"core-anti"}]},
   {name:"Full Body Metabolic",short:"D5 Circuit",muscles:"Full Body · Metabolic",
-   note:"Highest weekly caloric output. Circuit keeps HR elevated.",
+   note:"Run it as a circuit — minimal rest, move fast. Kettlebell swings and bodyweight moves keep the heart rate up. Distinct from your strength days on purpose.",
    wup:[{t:"Reformer — thoracic rotation, hip flexor lengthening",eq:["reformer"]},{t:"5 min bodyweight warm-up",eq:[]}],
    fin:[{t:"Reformer — spine decompression, full cool-down",eq:["reformer"]},{t:"10 min treadmill walk",eq:["treadmill"]},{t:"5 min stretching",eq:[]}],
-   slots:[{p:"full-body"},{p:"horizontal-row"},{p:"vertical-pull"},{p:"hinge"},{p:"lunge"},{p:"tricep-push"},{p:"lateral-raise"},{p:"core-flex"}]}
+   slots:[{p:"full-body"},{p:"hinge",ex:"kb-swing"},{p:"lunge",ex:"db-rev-lunge"},{p:"horizontal-row",ex:"cs-db-row"},{p:"chest-press",ex:"pushup"},{p:"core-flex"}]}
 ],
 partner:[
   {name:"Upper Push + Core",short:"D1 Push",muscles:"Chest · Shoulders · Triceps · Abs",
@@ -1731,6 +1731,24 @@ function findExercise(pattern, equip, usedIds) {
   return {id:b.id,name:b.n,equip:b.ed,type:b.t,joint:b.j,muscles:b.m,cue:b.c,p:b.p,eq:b.eq};
 }
 
+// Resolve a template slot to an exercise. A slot may name a specific exercise
+// via `ex` (e.g. to make the metabolic day pick kettlebell swings rather than
+// the pattern's default heavy pick); if that exercise is owned and unused it
+// wins, otherwise we fall back to the normal priority pick for the pattern.
+function resolveSlot(slot, equip, usedIds) {
+  if (slot.ex) {
+    for (var i = 0; i < EXERCISE_DB.length; i++) {
+      var e = EXERCISE_DB[i];
+      if (e.id !== slot.ex || usedIds[e.id]) continue;
+      var ok = true;
+      for (var j = 0; j < e.eq.length; j++) { if (!equip[e.eq[j]]) { ok = false; break; } }
+      if (ok) return {id:e.id,name:e.n,equip:e.ed,type:e.t,joint:e.j,muscles:e.m,cue:e.c,p:e.p,eq:e.eq};
+      break; // found the exercise but it's unavailable/used — fall back to pattern
+    }
+  }
+  return findExercise(slot.p, equip, usedIds);
+}
+
 function pickOption(opts, equip) {
   for (var i = 0; i < opts.length; i++) {
     var ok = true;
@@ -1768,7 +1786,7 @@ function generateDays(profile) {
     var exercises = [];
     var usedIds = {};
     for (var s = 0; s < tm.slots.length; s++) {
-      var ex = findExercise(tm.slots[s].p, equip, usedIds);
+      var ex = resolveSlot(tm.slots[s], equip, usedIds);
       if (ex) { exercises.push(ex); usedIds[ex.id] = true; }
     }
     days.push({name:tm.name,short:tm.short,muscles:tm.muscles,warmup:pickOption(tm.wup,equip),finisher:pickOption(tm.fin,equip),note:tm.note,exercises:exercises});
@@ -6899,6 +6917,13 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.38.0",date:"2026-09-06",sections:[
+    {title:"D5 Rebuilt As A True Metabolic Circuit",type:"feat",items:[
+      "Day 5 used to just re-pick the same top exercises as your strength days. It's now a purpose-built full-body circuit: <strong>DB squat-to-press, Kettlebell swing, DB reverse lunge, Chest-supported DB row, Push-ups, and Cable crunch</strong> — lighter, faster, and distinct from Days 1–3.",
+      "This finally puts your <strong>kettlebell</strong> to work (it wasn't used anywhere before) and drops the Bulgarian split squat that now lives on leg day, so nothing double-books.",
+      "Under the hood, a day slot can now request a specific exercise (falling back to the usual priority pick if you don't own it) — that's what lets the metabolic day choose swings and push-ups on purpose."
+    ]}
+  ]},
   {ver:"1.37.0",date:"2026-09-06",sections:[
     {title:"Exercise Selection Tune-Up (Strength-Recomp)",type:"feat",items:[
       "<strong>Leg day glutes now pick the Dumbbell hip thrust</strong> instead of the 45° back extension — a far better direct glute builder that doesn't just duplicate the RDL. (Reprioritized glute-iso movements.)",
