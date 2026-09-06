@@ -753,6 +753,14 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
     <input type="number" min="50" max="600" step="0.1" id="bodyweightInput" class="start-date-input" onchange="setBodyweightInput(this.value)" placeholder="e.g. 183">
     <div class="start-date-info">Used to calculate your recommended starting weights. Saves to this week's Body Stats.</div>
   </div>
+  <div class="start-date-row">
+    <label class="start-date-lbl" for="sexSelect">Sex</label>
+    <select class="start-date-input" id="sexSelect" onchange="setSex(this.value)" style="cursor:pointer">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+    <div class="start-date-info">Adjusts recommended starting weights (women's numbers scale down, more so on upper body).</div>
+  </div>
   <div class="start-date-row" id="regimenWrap">
     <label class="start-date-lbl">Training Regimen</label>
     <select class="start-date-input" id="regimenSelect" onchange="setRegimen(this.value)" style="cursor:pointer"></select>
@@ -1821,6 +1829,7 @@ var state = {
   exAdded: {},
   regimen: null, // null means use default for profile
   glp1Mode: false,
+  sex: "male", // "male" | "female" — scales starting-weight recommendations
   proteinTarget: 150, // grams/day
   achievements: {}, // {achievementId: timestamp}
   profileNames: {}, // {profileId: customName} — overrides PROGRAMS[id].name
@@ -2422,6 +2431,7 @@ function syncBuildBlob(profile) {
     exAdded: readJSON("exadded") || {},
     regimen: read("regimen") || null,
     glp1Mode: read("glp1mode") === "true",
+    sex: read("sex") === "female" ? "female" : "male",
     proteinTarget: parseInt(read("proteintarget"), 10) || 150,
     achievements: readJSON("achievements") || {},
     week: parseInt(read("week"), 10) || 1,
@@ -2449,6 +2459,7 @@ function syncApplyBlob(profile, blob) {
   writeJSON("exadded", blob.exAdded);
   if (blob.regimen) write("regimen", blob.regimen);
   write("glp1mode", blob.glp1Mode ? "true" : "false");
+  if (blob.sex) write("sex", blob.sex === "female" ? "female" : "male");
   write("proteintarget", String(blob.proteinTarget || 150));
   writeJSON("achievements", blob.achievements);
   if (blob.week) write("week", String(blob.week));
@@ -2791,6 +2802,8 @@ function loadProfileState() {
     state.regimen = rg || null;
     var glp = localStorage.getItem(sk("glp1mode"));
     state.glp1Mode = glp === "true";
+    var sx = localStorage.getItem(sk("sex"));
+    state.sex = (sx === "female") ? "female" : "male";
     var pt = localStorage.getItem(sk("proteintarget"));
     state.proteinTarget = pt ? parseInt(pt, 10) || 150 : 150;
     var ach = localStorage.getItem(sk("achievements"));
@@ -2849,6 +2862,7 @@ function saveState() {
     localStorage.setItem(sk("exadded"), JSON.stringify(state.exAdded));
     if (state.regimen) localStorage.setItem(sk("regimen"), state.regimen); else localStorage.removeItem(sk("regimen"));
     localStorage.setItem(sk("glp1mode"), state.glp1Mode ? "true" : "false");
+    localStorage.setItem(sk("sex"), state.sex === "female" ? "female" : "male");
     localStorage.setItem(sk("proteintarget"), String(state.proteinTarget));
     localStorage.setItem(sk("achievements"), JSON.stringify(state.achievements));
     localStorage.setItem(sk("week"), String(state.week));
@@ -2976,6 +2990,13 @@ function setBodyweightInput(val) {
   var v = (val == null ? "" : String(val).trim());
   if (v === "") delete state.bodyStats[w].weight;
   else state.bodyStats[w].weight = v;
+  saveState();
+  render();
+}
+
+// Set the profile's sex, which scales starting-weight recommendations.
+function setSex(val) {
+  state.sex = (val === "female") ? "female" : "male";
   saveState();
   render();
 }
@@ -3198,6 +3219,8 @@ function renderSidebar() {
     bwInput.value = bwStored ? bwStored : "";
     bwInput.placeholder = "e.g. " + getBodyweight();
   }
+  var sexSel = document.getElementById("sexSelect");
+  if (sexSel) sexSel.value = (state.sex === "female") ? "female" : "male";
 
   // Start date
   var sdInput = document.getElementById("startDateInput");
@@ -5358,6 +5381,7 @@ function exportData() {
     regimen: state.regimen,
     glp1Mode: state.glp1Mode,
     glp1BannerDismissed: (function(){ try { return localStorage.getItem("mk52-glp1-dismissed"); } catch(e) { return null; } })(),
+    sex: state.sex,
     proteinTarget: state.proteinTarget,
     achievements: state.achievements,
     profileNames: state.profileNames,
@@ -5451,6 +5475,7 @@ function importData(evt) {
       if (data.exAdded) state.exAdded = data.exAdded;
       if (data.regimen) state.regimen = data.regimen;
       if (typeof data.glp1Mode === "boolean") state.glp1Mode = data.glp1Mode;
+      if (data.sex === "male" || data.sex === "female") state.sex = data.sex;
       if (data.glp1BannerDismissed) { try { localStorage.setItem("mk52-glp1-dismissed", data.glp1BannerDismissed); } catch(e) {} }
       if (data.proteinTarget) state.proteinTarget = data.proteinTarget;
       if (data.achievements) state.achievements = data.achievements;
@@ -5889,6 +5914,23 @@ var START_COEFF = {
   "lateral-raise":0.1, "chest-fly":0.22, "face-pull":0.18, neck:0.05
 };
 
+// Upper-body patterns — women's strength relative to bodyweight is lower here
+// than for the lower body, so the female scaling is more aggressive up top.
+var UPPER_PATTERNS = {
+  "chest-press":1, "horizontal-row":1, "vertical-pull":1, "shoulder-press":1,
+  "bicep-curl":1, "tricep-push":1, "tricep-ext":1, "lateral-raise":1,
+  "chest-fly":1, "face-pull":1, neck:1
+};
+
+// Multiplier applied to the bodyweight-scaled load based on the profile's sex.
+// Male = 1 (the coefficients are calibrated for it). Female uses ~62% up top
+// and ~75% for the lower body, per typical strength standards.
+function sexFactor(pattern) {
+  if ((state.sex || "male") !== "female") return 1;
+  if (pattern === "full-body") return 0.68;
+  return UPPER_PATTERNS[pattern] ? 0.62 : 0.75;
+}
+
 // Returns {bw:true} for a bodyweight movement, {weight:N} for a loaded one, or
 // null when the pattern has no meaningful load recommendation.
 function recommendStartWeight(ex) {
@@ -5901,7 +5943,7 @@ function recommendStartWeight(ex) {
   var eqLabel = (ex.equip || ex.ed || "");
   if (eqArr.length === 0 || /bodyweight/i.test(eqLabel)) return {bw:true, weight:0};
   var eqStr = (eqArr.join(" ") + " " + eqLabel + " " + (ex.name || ex.n || "")).toLowerCase();
-  var load = coeff * getBodyweight();
+  var load = coeff * getBodyweight() * sexFactor(ex.p || ex.pattern);
   // Dumbbell / kettlebell / goblet moves take the per-implement number, not the
   // combined total — halve the barbell-equivalent load. Two-dumbbell moves show
   // a per-hand figure; single-implement moves (goblet, KB swing) are just the
@@ -6835,6 +6877,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.35.0",date:"2026-09-06",sections:[
+    {title:"Sex-Adjusted Starting Weights",type:"feat",items:[
+      "New <strong>Sex</strong> setting in the sidebar (per profile). Recommended starting weights now account for it: <strong>Female</strong> scales the numbers down &mdash; about <strong>62%</strong> of the male figure on upper-body lifts and <strong>75%</strong> on lower-body/hinge/glute work, matching typical strength standards.",
+      "Defaults to <strong>Male</strong>, so existing recommendations are unchanged. The program itself (exercises, phases, rep schemes) is the same regardless of sex &mdash; only the suggested loads adjust."
+    ]}
+  ]},
   {ver:"1.34.0",date:"2026-09-06",sections:[
     {title:"Copy Previous Set + Auto-Start Rest Timer",type:"feat",items:[
       "Every set after the first now has a small <strong>&#8681;</strong> button that <strong>copies the weight, reps, and RPE from the set above</strong> — perfect for straight sets where you're repeating the same load.",
