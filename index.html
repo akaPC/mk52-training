@@ -469,6 +469,8 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .data-btn-import{background:var(--bg2);border:1px solid var(--border);color:var(--text1);position:relative;overflow:hidden}
 .data-btn-import:hover{border-color:var(--border2);background:var(--bg3)}
 .data-btn-import input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.data-btn-fresh{width:100%;margin-top:8px;background:transparent;border:1px solid rgba(232,90,90,.4);color:#e85a5a}
+.data-btn-fresh:hover{background:rgba(232,90,90,.12);border-color:rgba(232,90,90,.7)}
 
 /* REST TIMER — inline panel (inside detail card) */
 @keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
@@ -788,6 +790,7 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
     <button class="data-btn data-btn-export" onclick="exportData()">Export Data</button>
     <label class="data-btn data-btn-import">Import Data<input type="file" accept=".json" onchange="importData(event)"></label>
   </div>
+  <button class="data-btn data-btn-fresh" onclick="startFreshProgram()">↺ Start Fresh Program</button>
   <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">Switch to Light Mode</button>
 </aside>
 
@@ -5336,6 +5339,59 @@ function exportData() {
   URL.revokeObjectURL(url);
 }
 
+// Local (not UTC) today as YYYY-MM-DD, matching the start-date format.
+function localTodayISO() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1);
+  if (m.length < 2) m = "0" + m;
+  var day = String(d.getDate());
+  if (day.length < 2) day = "0" + day;
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+
+// Wipe training history and restart the program at Week 1 (today). Keeps body
+// stats/bodyweight, equipment, and settings. Downloads a backup first, and
+// syncs the reset to the cloud.
+function startFreshProgram() {
+  var pname = (state.profileNames && state.profileNames[state.profile]) ||
+    (typeof PROGRAMS !== "undefined" && PROGRAMS[state.profile] && PROGRAMS[state.profile].name) || state.profile;
+  var logCount = Object.keys(state.logs || {}).length;
+  var msg = "Start Fresh Program for \"" + pname + "\"?\n\n" +
+    "This permanently clears your training history:\n" +
+    "• Workout logs (" + logCount + " exercise" + (logCount === 1 ? "" : "s") + " with saved sets)\n" +
+    "• Completion checkmarks\n" +
+    "• Session times & RPE\n" +
+    "• Day notes\n\n" +
+    "It resets the program to Week 1 starting today.\n\n" +
+    "KEPT: body stats & bodyweight, your equipment, and settings.\n\n" +
+    "A backup file downloads first. This syncs to the cloud and can't be undone from the app. Continue?";
+  if (!confirm(msg)) return;
+  // Safety backup — download the full current data set before wiping.
+  try { exportData(); } catch(e) {}
+  // Clear training history.
+  state.logs = {};
+  state.completed = {};
+  state.sessionTimes = {};
+  state.sessionRPE = {};
+  state.dayNotes = {};
+  // Reset the timeline to a fresh Week 1 starting today.
+  state.week = 1;
+  state.day = 0;
+  state.startDate = localTodayISO();
+  // Abandon any running session timer without recording it.
+  if (typeof sessionStart !== "undefined" && sessionStart) {
+    sessionStart = null;
+    if (typeof sessionKey !== "undefined") sessionKey = null;
+    if (typeof sessionInterval !== "undefined" && sessionInterval) { clearInterval(sessionInterval); sessionInterval = null; }
+    if (typeof sessionIdleTimer !== "undefined" && sessionIdleTimer) { clearTimeout(sessionIdleTimer); sessionIdleTimer = null; }
+  }
+  state.view = "workout";
+  saveState();
+  closeSidebar();
+  render();
+  alert("Fresh program started — you're on Week 1. Every exercise now shows recommended starting weights. Your backup was downloaded.");
+}
+
 function importData(evt) {
   var file = evt.target.files[0];
   if (!file) return;
@@ -6703,6 +6759,13 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.32.0",date:"2026-09-06",sections:[
+    {title:"Start Fresh Program Button",type:"feat",items:[
+      "New <strong>&#8635; Start Fresh Program</strong> button in the sidebar (under Export/Import). Wipes your training history &mdash; <strong>workout logs, completion checkmarks, session times &amp; RPE, and day notes</strong> &mdash; and resets the program to <strong>Week 1 starting today</strong>, so every exercise comes back clean with its recommended starting weight.",
+      "Your <strong>body stats &amp; bodyweight, equipment, and settings are kept.</strong>",
+      "It <strong>downloads a full backup file first</strong> and asks you to confirm, since the reset syncs to the cloud and can't be undone from the app."
+    ]}
+  ]},
   {ver:"1.31.1",date:"2026-09-06",sections:[
     {title:"Recommended Button Now Shows Even With Old History",type:"fix",items:[
       "The <strong>Use recommended</strong> button now appears on <strong>any empty set</strong>, not just exercises you've never logged. If you're restarting a program with old data still in the app, it shows alongside <strong>Copy last</strong> so you can start from fresh bodyweight-based numbers instead of copying stale loads."
