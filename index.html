@@ -5841,17 +5841,18 @@ function getBodyweight() {
   return 183;
 }
 
-// Starting working-load as a fraction of bodyweight, tuned for a RETURNING
-// lifter (trained before, back from a layoff). Values represent the TOTAL load
-// for a barbell/machine movement; dumbbell and bodyweight moves are converted
-// in recommendStartWeight(). Patterns absent here (core/cardio/mobility/
-// pilates/yoga/plyo) get no load recommendation — they're rep/time based.
+// Starting working-load as a fraction of bodyweight, tuned CONSERVATIVELY for a
+// returning lifter restarting a program — a submaximal high-rep (~12-15) start
+// at RPE 6-7 where you leave plenty in the tank and progress up. Values are the
+// TOTAL load for a barbell/machine movement; dumbbell and bodyweight moves are
+// converted in recommendStartWeight(). Patterns absent here (core/cardio/
+// mobility/pilates/yoga/plyo) get no load recommendation — they're rep/time based.
 var START_COEFF = {
-  hinge:0.75, squat:0.65, "chest-press":0.55, "horizontal-row":0.5,
-  "vertical-pull":0.55, "shoulder-press":0.4, lunge:0.4, "full-body":0.4,
-  "glute-iso":0.9, "leg-ext":0.35, "leg-curl":0.3, calf:0.6, "hip-abd":0.35,
-  "hip-add":0.35, "bicep-curl":0.2, "tricep-push":0.3, "tricep-ext":0.22,
-  "lateral-raise":0.12, "chest-fly":0.28, "face-pull":0.22, neck:0.06
+  hinge:0.6, squat:0.5, "chest-press":0.4, "horizontal-row":0.42,
+  "vertical-pull":0.5, "shoulder-press":0.3, lunge:0.32, "full-body":0.32,
+  "glute-iso":0.7, "leg-ext":0.3, "leg-curl":0.28, calf:0.5, "hip-abd":0.3,
+  "hip-add":0.3, "bicep-curl":0.16, "tricep-push":0.24, "tricep-ext":0.18,
+  "lateral-raise":0.1, "chest-fly":0.22, "face-pull":0.18, neck:0.05
 };
 
 // Returns {bw:true} for a bodyweight movement, {weight:N} for a loaded one, or
@@ -6768,6 +6769,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.32.3",date:"2026-09-06",sections:[
+    {title:"Lighter, More Realistic Starting Weights",type:"fix",items:[
+      "Recalibrated every starting-weight recommendation <strong>down</strong> — the old numbers were more like established-lifter working sets than a sensible restart. They're now tuned for a conservative, submaximal <strong>12&ndash;15 rep, RPE 6&ndash;7</strong> start where you leave plenty in the tank and build up.",
+      "At 183 lb, examples: Incline dumbbell press <strong>35 lb/hand</strong> (was 60), barbell bench <strong>75</strong>, back squat <strong>90</strong>, deadlift <strong>110</strong>, hip thrust <strong>130</strong>, DB curl <strong>15 lb/hand</strong>, lateral raise <strong>10 lb/hand</strong>. Start here and add weight as the reps feel easy."
+    ]}
+  ]},
   {ver:"1.32.2",date:"2026-09-06",sections:[
     {title:"Recommendations: Per-Hand Labels + Scaled To 183 lb",type:"fix",items:[
       "Dumbbell recommendations now say <strong>&ldquo;lb/hand&rdquo;</strong> so it's clear the number is per dumbbell, not the combined total. Single-implement moves (goblet, kettlebell swing) stay as a single weight.",
