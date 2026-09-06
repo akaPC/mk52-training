@@ -1207,10 +1207,10 @@ var EXERCISE_DB = [
   {id:"nordic-machine",n:"Nordic curl (machine)",eq:["nordic-back-machine"],ed:"Nordic Back Ext Machine",t:"isolation",j:false,m:"Hamstrings",c:"Set decline to 45° to start (gravity assists the return). Hands on uprights or crossed at chest. Lower torso forward slowly with hams (4–5s eccentric), pull back up. Reduce angle every 2–3 weeks (45→30→15→flat) as you nail full ROM unassisted. Flat is the long-term target.",p:"leg-curl",pr:1},
   {id:"nordic-curl",n:"Nordic hamstring curl (bodyweight)",eq:[],ed:"Bodyweight",t:"isolation",j:false,m:"Hamstrings",c:"Kneel, slowly lower torso forward. Use hands to catch if needed. Build up slowly.",p:"leg-curl",pr:6},
   // GLUTE ISOLATION / POSTERIOR CHAIN
-  {id:"back-ext-machine",n:"45° back extension",eq:["nordic-back-machine"],ed:"Nordic Back Ext Machine",t:"compound",j:true,m:"Erectors · Glutes · Hamstrings",c:"Hips on pad, body straight, hands across chest or behind head. Hinge at hips — lower torso to ~90°, drive up squeezing glutes. Stop at neutral; don't hyperextend the lumbar. Add weight (plate or DB at chest) when 12 reps feel easy.",p:"glute-iso",pr:1},
+  {id:"back-ext-machine",n:"45° back extension",eq:["nordic-back-machine"],ed:"Nordic Back Ext Machine",t:"compound",j:true,m:"Erectors · Glutes · Hamstrings",c:"Hips on pad, body straight, hands across chest or behind head. Hinge at hips — lower torso to ~90°, drive up squeezing glutes. Stop at neutral; don't hyperextend the lumbar. Add weight (plate or DB at chest) when 12 reps feel easy.",p:"glute-iso",pr:4},
   {id:"machine-hip-thrust",n:"Machine hip thrust",eq:["hip-thrust-m"],ed:"Hip Thrust Machine",t:"compound",j:true,m:"Glutes",c:"Shoulders on pad, drive hips up. Squeeze glutes hard at top. Full lockout.",p:"glute-iso",pr:1},
   {id:"cable-kickback",n:"Cable glute kickback",eq:["arcadia-max","ankle-cuff"],ed:"Arcadia Max + Ankle Cuff",t:"isolation",j:true,m:"Glutes",c:"Anchor low, face machine. Kick leg straight back, squeeze glute at top.",p:"glute-iso",pr:2},
-  {id:"db-hip-thrust",n:"Dumbbell hip thrust",eq:["snode-ad80","abx-bench"],ed:"Snode AD80 + ABX",t:"compound",j:true,m:"Glutes",c:"Shoulders on bench, dumbbell on hips. Drive up, squeeze glutes at top.",p:"glute-iso",pr:3},
+  {id:"db-hip-thrust",n:"Dumbbell hip thrust",eq:["snode-ad80","abx-bench"],ed:"Snode AD80 + ABX",t:"compound",j:true,m:"Glutes",c:"Shoulders on bench, dumbbell on hips. Drive up, squeeze glutes at top.",p:"glute-iso",pr:1},
   {id:"ghd-raise",n:"GHD hip extension",eq:["ghd"],ed:"GHD",t:"compound",j:false,m:"Glutes · Hamstrings",c:"Hips on pad, lower torso, drive up with glutes. Squeeze at top.",p:"glute-iso",pr:2},
   {id:"glute-bridge",n:"Glute bridge",eq:[],ed:"Bodyweight",t:"isolation",j:true,m:"Glutes",c:"Lie on back, feet flat, drive hips up. Squeeze glutes at top, 2s hold.",p:"glute-iso",pr:5},
   // HIP ABDUCTION
@@ -1348,17 +1348,17 @@ mike:[
    note:"Cable-dominant pressing reduces rotator cuff stress. Prioritize full ROM over load.",
    wup:[{t:"Reformer shoulder mobility",eq:["reformer"]},{t:"Peloton easy 5 min spin",eq:["peloton"]},{t:"5 min arm circles + band pull-aparts",eq:[]}],
    fin:[{t:"10 min treadmill incline walk — 3.5 mph, 8–10% grade",eq:["treadmill"]},{t:"10 min Peloton Zone 2",eq:["peloton"]},{t:"10 min brisk walk",eq:[]}],
-   slots:[{p:"chest-press"},{p:"shoulder-press"},{p:"chest-fly"},{p:"face-pull"},{p:"lateral-raise"},{p:"tricep-push"},{p:"tricep-ext"},{p:"core-hang"},{p:"neck"}]},
+   slots:[{p:"chest-press"},{p:"shoulder-press"},{p:"chest-fly"},{p:"face-pull"},{p:"lateral-raise"},{p:"tricep-push"},{p:"tricep-ext"}]},
   {name:"Lower Body",short:"D2 Legs",muscles:"Quads · Hamstrings · Glutes · Calves",
    note:"Biggest metabolic driver. Push progressive overload on squat and hinge patterns.",
    wup:[{t:"Reformer footwork + glute activation",eq:["reformer"]},{t:"5 min bodyweight squats + hip circles",eq:[]}],
    fin:[{t:"15 min treadmill incline walk — 3.5–4 mph, 10–12% grade",eq:["treadmill"]},{t:"15 min Peloton Zone 2",eq:["peloton"]},{t:"10 min walk",eq:[]}],
-   slots:[{p:"squat"},{p:"hinge"},{p:"glute-iso"},{p:"leg-ext"},{p:"leg-curl"},{p:"leg-curl"},{p:"hip-abd"},{p:"calf"}]},
+   slots:[{p:"squat"},{p:"lunge"},{p:"hinge"},{p:"glute-iso"},{p:"leg-ext"},{p:"leg-curl"},{p:"hip-abd"},{p:"calf"}]},
   {name:"Upper Pull",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts",
    note:"Face pulls every pull day — non-negotiable for shoulder health. Form over load on curls.",
    wup:[{t:"Reformer upper back — thoracic extension, scapular retraction",eq:["reformer"]},{t:"5 min band pull-aparts + arm swings",eq:[]}],
    fin:[{t:"10 min Peloton Zone 2",eq:["peloton"]},{t:"10 min treadmill walk",eq:["treadmill"]},{t:"10 min easy walk",eq:[]}],
-   slots:[{p:"vertical-pull"},{p:"horizontal-row"},{p:"face-pull"},{p:"horizontal-row"},{p:"bicep-curl"},{p:"bicep-curl"},{p:"bicep-curl"},{p:"core-rotation"}]},
+   slots:[{p:"vertical-pull"},{p:"horizontal-row"},{p:"face-pull"},{p:"bicep-curl"},{p:"bicep-curl"},{p:"face-pull"},{p:"neck"},{p:"core-rotation"}]},
   {name:"Cardio + Core",short:"D4 Core",muscles:"Cardio · Abs · Core",
    note:"Best day to train fasted. Keep protein high post-session.",
    wup:[{t:"Reformer warm-up — spine mobilization",eq:["reformer"]},{t:"5 min easy movement",eq:[]}],
@@ -6899,6 +6899,14 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.37.0",date:"2026-09-06",sections:[
+    {title:"Exercise Selection Tune-Up (Strength-Recomp)",type:"feat",items:[
+      "<strong>Leg day glutes now pick the Dumbbell hip thrust</strong> instead of the 45° back extension — a far better direct glute builder that doesn't just duplicate the RDL. (Reprioritized glute-iso movements.)",
+      "<strong>Pull day rear delts fixed:</strong> dropped from three biceps curls to two and added a <strong>Reverse cable fly</strong>, so the day's rear-delt focus is actually trained. Removed a redundant second row and moved <strong>neck work</strong> here (it fits the posterior day).",
+      "<strong>Push day trimmed</strong> from 9 movements to 7 (removed the neck slot and the hanging knee-raise, whose core work is covered on Day 4) for better recovery.",
+      "<strong>Added the Bulgarian split squat</strong> to leg day as a primary unilateral quad/glute movement, since the goblet squat is load-limited without a barbell."
+    ]}
+  ]},
   {ver:"1.36.0",date:"2026-09-06",sections:[
     {title:"Watch Links On Warm-Ups & Finishers",type:"feat",items:[
       "Warm-ups and finishers now show a <strong>watch &#8599;</strong> YouTube link again, including the Reformer routines. The link builds a smart search &mdash; Reformer/Pilates work searches as a Pilates routine, and durations/pace details are stripped so results are relevant.",
