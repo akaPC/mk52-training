@@ -550,6 +550,8 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .ex-copy-btn:hover{background:rgba(74,158,255,.2)}
 .ex-progress-btn{background:rgba(80,200,120,.12);color:var(--green);border-color:rgba(80,200,120,.3)}
 .ex-progress-btn:hover{background:rgba(80,200,120,.22)}
+.ex-rec-btn{background:rgba(255,183,77,.14);color:var(--amber,#ffb74d);border-color:rgba(255,183,77,.35);font-weight:600}
+.ex-rec-btn:hover{background:rgba(255,183,77,.24)}
 .ex-copy-btn:hover{background:rgba(74,158,255,.2)}
 
 /* SESSION TIMER */
@@ -2807,6 +2809,16 @@ function loadProfileState() {
       localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
       localStorage.setItem(sk("renpho_seed_20260518"), "1");
     }
+    // One-time seed: recomp restart — current bodyweight 183 lb (stated 2026-09-06).
+    // Written at the current program week so starting-load recommendations use the
+    // fresh number instead of the older scan weight. Empty-field guard only.
+    if (!localStorage.getItem(sk("bw_seed_20260906"))) {
+      var bwWk = state.week || 1;
+      if (!state.bodyStats[bwWk]) state.bodyStats[bwWk] = {};
+      if (!state.bodyStats[bwWk].weight) state.bodyStats[bwWk].weight = "183";
+      localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
+      localStorage.setItem(sk("bw_seed_20260906"), "1");
+    }
   } catch(e) {}
 }
 
@@ -3476,6 +3488,10 @@ function renderWorkout() {
       var deload = isDeloadPhase(phase);
       var hasPrev = prevLog && prevLog.sets && prevLog.sets.length;
       var hasBase = hasPrev || logSets.length;
+      // Fresh start (no history, nothing logged) — offer a bodyweight-based
+      // starting recommendation to fill the gap the "Copy last" buttons can't.
+      var recStart = (!hasBase) ? recommendStartWeight(ex) : null;
+      var recReps = recStart ? repsTarget(exScheme.reps) : "";
       if (hasBase) {
         // Compute autoregulated step for label (reflects last session's avg RPE)
         var stepPct = progressStepPct(ex.type, prevAvgRpe);
@@ -3497,13 +3513,22 @@ function renderWorkout() {
           h += '<button class="ex-copy-btn ex-progress-btn" onclick="event.stopPropagation();applyProgression(\'' + key + '\',\'' + prevKey + '\',\'' + ex.type + '\',\'' + escAttr(phase.name || '') + '\',' + minInc + ',' + i + ',' + numSets + ')" title="' + escAttr(btnTitle) + '">&#8679; ' + pctLbl + '</button>';
         }
         h += '</div>';
+      } else if (recStart) {
+        var recW = recStart.bw ? 0 : recStart.weight;
+        var recLbl = recStart.bw
+          ? ('Use recommended (BW &times; ' + recReps + ')')
+          : ('Use recommended (' + recStart.weight + ' lb &times; ' + recReps + ')');
+        h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">';
+        h += '<button class="ex-copy-btn ex-rec-btn" onclick="event.stopPropagation();useRecommended(\'' + key + '\',' + recW + ',\'' + recReps + '\',' + numSets + ')" title="Suggested starting load for a returning lifter at your bodyweight (' + getBodyweight() + ' lb) — tap to fill all sets, then adjust to feel.">' + recLbl + '</button>';
+        h += '</div>';
       }
       h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span><span class="set-header-rpe" title="Rate of Perceived Exertion — 6 easy to 10 max effort">RPE <button type="button" class="rpe-clear-btn" onclick="event.stopPropagation();clearRpeFields(' + i + ')" title="Clear all RPE values in this exercise" aria-label="Clear RPE">&times;</button></span></div>';
       h += '<div class="set-rows">';
       for (var s = 0; s < numSets; s++) {
         var sv = logSets[s] || {};
         var suggest = suggestions[s] != null ? suggestions[s] : (suggestions.length ? suggestions[suggestions.length - 1] : null);
-        var wPlaceholder = suggest != null ? String(suggest) : wPlace;
+        var wPlaceholder = suggest != null ? String(suggest)
+          : (recStart ? (recStart.bw ? "BW" : String(recStart.weight)) : wPlace);
         var curRpe = sv.rpe ? String(sv.rpe) : "";
         var hi = rpeHighlight(curRpe);
         h += '<div class="set-row"><span class="set-num">' + (s+1) + '</span>';
@@ -5739,6 +5764,80 @@ function findMostRecentLogForExercise(exId, excludeKey, beforeWeek, beforeDay) {
 // Fill reps + RPE from a previous session, but KEEP whatever weights are already
 // entered for the current session (per-set). Useful for pulling forward your rep
 // and effort targets while you dial in today's load separately.
+// ===== STARTING-LOAD RECOMMENDATIONS (no history yet) =====
+// Current bodyweight, in lbs. Prefers the most recent body-stats reading at or
+// before the current week; falls back to the latest reading, then to 183.
+function getBodyweight() {
+  var wk = state.week || 1;
+  var best = null, bestW = -1, latest = null, latestW = -1;
+  for (var k in state.bodyStats) {
+    var w = parseInt(k, 10);
+    var val = parseFloat(state.bodyStats[k] && state.bodyStats[k].weight);
+    if (!val) continue;
+    if (w > latestW) { latestW = w; latest = val; }
+    if (w <= wk && w > bestW) { bestW = w; best = val; }
+  }
+  if (best != null) return best;
+  if (latest != null) return latest;
+  return 183;
+}
+
+// Starting working-load as a fraction of bodyweight, tuned for a RETURNING
+// lifter (trained before, back from a layoff). Values represent the TOTAL load
+// for a barbell/machine movement; dumbbell and bodyweight moves are converted
+// in recommendStartWeight(). Patterns absent here (core/cardio/mobility/
+// pilates/yoga/plyo) get no load recommendation — they're rep/time based.
+var START_COEFF = {
+  hinge:0.75, squat:0.65, "chest-press":0.55, "horizontal-row":0.5,
+  "vertical-pull":0.55, "shoulder-press":0.4, lunge:0.4, "full-body":0.4,
+  "glute-iso":0.9, "leg-ext":0.35, "leg-curl":0.3, calf:0.6, "hip-abd":0.35,
+  "hip-add":0.35, "bicep-curl":0.2, "tricep-push":0.3, "tricep-ext":0.22,
+  "lateral-raise":0.12, "chest-fly":0.28, "face-pull":0.22, neck:0.06
+};
+
+// Returns {bw:true} for a bodyweight movement, {weight:N} for a loaded one, or
+// null when the pattern has no meaningful load recommendation.
+function recommendStartWeight(ex) {
+  if (!ex || ex.type === "cardio") return null;
+  var coeff = START_COEFF[ex.p];
+  if (coeff == null) return null;
+  if (!ex.eq || ex.eq.length === 0) return {bw:true, weight:0};
+  var eqStr = ((ex.eq ? ex.eq.join(" ") : "") + " " + (ex.ed || "") + " " + (ex.n || "")).toLowerCase();
+  var load = coeff * getBodyweight();
+  // Dumbbell / kettlebell / goblet moves take the per-implement number, not the
+  // combined total — halve the barbell-equivalent load.
+  if (/snode|ad80|dumbbell|selecttech|kettlebell|goblet/.test(eqStr)) load = load * 0.5;
+  var inc = minIncrementForEx(ex);
+  // Round to a clean 5-lb number, but never below one usable increment.
+  return {bw:false, weight: Math.max(inc, Math.round(load / 5) * 5)};
+}
+
+// Pick a single rep target from a scheme string ("8-12" -> 12, "10" -> 10).
+// Uses the TOP of a range so a returning lifter starts lighter with more reps.
+function repsTarget(repsStr) {
+  var m = String(repsStr == null ? "" : repsStr).match(/\d+/g);
+  return m ? m[m.length - 1] : "";
+}
+
+// Fill every set of a fresh exercise with the recommended weight + reps, leaving
+// RPE blank and preserving anything already typed.
+function useRecommended(key, weight, reps, numSets) {
+  var cur = state.logs[key] || {};
+  var curSets = cur.sets || [];
+  var newSets = [];
+  for (var i = 0; i < numSets; i++) {
+    var ex0 = curSets[i] || {};
+    newSets.push({
+      weight: weight ? String(weight) : (ex0.weight || ""),
+      reps: reps ? String(reps) : (ex0.reps || ""),
+      rpe: ex0.rpe || ""
+    });
+  }
+  state.logs[key] = {weight: cur.weight || "", reps: cur.reps || "", note: cur.note || "", sets: newSets};
+  saveState();
+  updateSetInputsFromState(key);
+}
+
 function copyRepsRpe(key, srcKey) {
   var prev = state.logs[srcKey];
   if (!prev || !prev.sets || !prev.sets.length) return;
@@ -6603,6 +6702,14 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.31.0",date:"2026-09-06",sections:[
+    {title:"Recommended Starting Weights & Reps",type:"feat",items:[
+      "Starting a program over? Every exercise with no history now shows a <strong>Use recommended</strong> button that fills all sets with a suggested <strong>starting weight and reps</strong> in one tap. The weight box also shows the recommended number as a grey hint.",
+      "Recommendations scale to your <strong>current bodyweight</strong> and the movement — e.g. a hinge starts heavier than a lateral raise — and are tuned for a <strong>returning lifter</strong> coming back from a layoff. Dumbbell moves show a per-hand number; bodyweight moves show <code>BW</code> and just fill the reps.",
+      "Reps come from the current phase's scheme (top of the range, so you start a touch lighter with more reps). Once you've logged a session, the usual <strong>Copy last</strong> and progression buttons take over.",
+      "Set your current bodyweight to <strong>183 lb</strong> for the recomp restart so the numbers are dialed to you."
+    ]}
+  ]},
   {ver:"1.30.2",date:"2026-06-22",sections:[
     {title:"Timer Also Starts On Logging Weight Or Reps",type:"fix",items:[
       "The session timer now auto-starts the first time you log a <strong>weight or reps</strong> value too — not only on your first RPE. Whichever set detail you enter first kicks off the clock."
