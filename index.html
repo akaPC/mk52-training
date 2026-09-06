@@ -745,6 +745,11 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
     <input type="date" id="startDateInput" class="start-date-input" onchange="setStartDate(this.value)">
     <div class="start-date-info" id="startDateInfo"></div>
   </div>
+  <div class="start-date-row">
+    <label class="start-date-lbl" for="bodyweightInput">Bodyweight (lbs)</label>
+    <input type="number" min="50" max="600" step="0.1" id="bodyweightInput" class="start-date-input" onchange="setBodyweightInput(this.value)" placeholder="e.g. 183">
+    <div class="start-date-info">Used to calculate your recommended starting weights. Saves to this week's Body Stats.</div>
+  </div>
   <div class="start-date-row" id="regimenWrap">
     <label class="start-date-lbl">Training Regimen</label>
     <select class="start-date-input" id="regimenSelect" onchange="setRegimen(this.value)" style="cursor:pointer"></select>
@@ -2959,6 +2964,19 @@ function renderRegimenSelector() {
   if (ptInput) ptInput.value = state.proteinTarget || 150;
 }
 
+// Set the bodyweight used for starting-weight recommendations. Writes to the
+// current week's Body Stats (same store the Body Stats page uses) and persists
+// through saveState so it survives reloads and syncs to the cloud.
+function setBodyweightInput(val) {
+  var w = state.week || 1;
+  if (!state.bodyStats[w]) state.bodyStats[w] = {};
+  var v = (val == null ? "" : String(val).trim());
+  if (v === "") delete state.bodyStats[w].weight;
+  else state.bodyStats[w].weight = v;
+  saveState();
+  render();
+}
+
 function setStartDate(val) {
   if (val) {
     state.startDate = val;
@@ -3168,6 +3186,14 @@ function renderSidebar() {
       '<div class="progress-ring-pct">' + pct + '%</div>' +
       '<div class="progress-ring-lbl">to your 52-week goal</div>' +
       '</div>';
+  }
+
+  // Bodyweight (drives starting-weight recommendations)
+  var bwInput = document.getElementById("bodyweightInput");
+  if (bwInput) {
+    var bwStored = state.bodyStats[state.week] && state.bodyStats[state.week].weight;
+    bwInput.value = bwStored ? bwStored : "";
+    bwInput.placeholder = "e.g. " + getBodyweight();
   }
 
   // Start date
@@ -6769,6 +6795,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.33.0",date:"2026-09-06",sections:[
+    {title:"Enter Your Bodyweight For Recommendations",type:"feat",items:[
+      "New <strong>Bodyweight (lbs)</strong> field in the sidebar (under Start Date). Enter your current weight and every starting-weight recommendation recalculates to you instantly.",
+      "It saves to this week's Body Stats and syncs like everything else, so it sticks across reloads and devices — no more recommendations stuck on an old scan weight. Enter <strong>183</strong> and incline dumbbell press drops to 35 lb/hand."
+    ]}
+  ]},
   {ver:"1.32.3",date:"2026-09-06",sections:[
     {title:"Lighter, More Realistic Starting Weights",type:"fix",items:[
       "Recalibrated every starting-weight recommendation <strong>down</strong> — the old numbers were more like established-lifter working sets than a sensible restart. They're now tuned for a conservative, submaximal <strong>12&ndash;15 rep, RPE 6&ndash;7</strong> start where you leave plenty in the tank and build up.",
