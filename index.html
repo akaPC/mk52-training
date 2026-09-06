@@ -507,6 +507,9 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .set-input{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text0);font-family:'Barlow',sans-serif;font-size:13px;width:100%;flex:1;min-width:0}
 .set-input:focus{outline:none;border-color:var(--accent)}
 .set-input::placeholder{color:var(--text2)}
+.set-copy-btn{flex:0 0 auto;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text2);cursor:pointer;font-size:15px;line-height:1;padding:0;touch-action:manipulation;transition:all .12s}
+.set-copy-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--bg2)}
+.set-copy-spacer,.set-header .set-copy-spacer{flex:0 0 auto;width:30px}
 .set-header{display:flex;gap:6px;margin-bottom:4px;padding-left:26px}
 .set-header span{flex:1;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
 .set-header span.set-header-rpe{flex:0 0 58px;text-align:center}
@@ -3554,7 +3557,7 @@ function renderWorkout() {
         }
         h += '</div>';
       }
-      h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span><span class="set-header-rpe" title="Rate of Perceived Exertion — 6 easy to 10 max effort">RPE <button type="button" class="rpe-clear-btn" onclick="event.stopPropagation();clearRpeFields(' + i + ')" title="Clear all RPE values in this exercise" aria-label="Clear RPE">&times;</button></span></div>';
+      h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span><span class="set-header-rpe" title="Rate of Perceived Exertion — 6 easy to 10 max effort">RPE <button type="button" class="rpe-clear-btn" onclick="event.stopPropagation();clearRpeFields(' + i + ')" title="Clear all RPE values in this exercise" aria-label="Clear RPE">&times;</button></span><span class="set-copy-spacer" aria-hidden="true"></span></div>';
       h += '<div class="set-rows">';
       for (var s = 0; s < numSets; s++) {
         var sv = logSets[s] || {};
@@ -3572,6 +3575,11 @@ function renderWorkout() {
           h += '<option value="' + rp + '"' + (curRpe === String(rp) ? ' selected' : '') + '>' + rp + '</option>';
         }
         h += '</select>';
+        // Sets after the first get a button to copy the previous set's entry
+        // (weight/reps/RPE) and kick off the rest timer. Set 1 gets a matching
+        // spacer so the columns stay aligned.
+        if (s > 0) h += '<button type="button" class="set-copy-btn" onclick="event.stopPropagation();copyPrevSet(' + i + ',' + s + ')" title="Copy weight, reps &amp; RPE from set ' + s + ', then start the rest timer" aria-label="Copy previous set">&#8681;</button>';
+        else h += '<span class="set-copy-spacer" aria-hidden="true"></span>';
         h += '</div>';
       }
       h += '</div>';
@@ -6016,6 +6024,38 @@ function onRpeChange(sel) {
   startTimer(secs, exName, key);
 }
 
+// Copy the entry (weight / reps / RPE) from the set directly above into set s,
+// then start the rest timer for this exercise (and the session timer). UI-only
+// until the user hits Save — mirrors how manual entry behaves.
+function copyPrevSet(idx, s) {
+  if (s < 1) return;
+  var wPrev = document.getElementById("log-w-" + idx + "-" + (s - 1));
+  var rPrev = document.getElementById("log-r-" + idx + "-" + (s - 1));
+  var rpPrev = document.getElementById("log-rpe-" + idx + "-" + (s - 1));
+  var wCur = document.getElementById("log-w-" + idx + "-" + s);
+  var rCur = document.getElementById("log-r-" + idx + "-" + s);
+  var rpCur = document.getElementById("log-rpe-" + idx + "-" + s);
+  if (wCur && wPrev) wCur.value = wPrev.value;
+  if (rCur && rPrev) rCur.value = rPrev.value;
+  if (rpCur && rpPrev) {
+    rpCur.value = rpPrev.value;
+    rpCur.setAttribute('data-high', String(rpeHighlight(rpPrev.value)));
+  }
+  // Setting .value in JS doesn't fire input/change events, so nudge the timers
+  // ourselves the same way manual entry would.
+  if (typeof autoStartSession === "function") autoStartSession();
+  var panel = (wCur || rCur || rpCur);
+  panel = panel && panel.closest ? panel.closest('.ex-detail-panel') : null;
+  if (!panel) return;
+  var key = panel.getAttribute('data-key');
+  if (timerInterval && timerExKey === key) return; // rest timer already running here
+  var timerEl = panel.querySelector('.rest-timer-inline');
+  if (!timerEl) return;
+  var secs = parseInt(timerEl.getAttribute('data-prescribed') || '0', 10);
+  if (!secs) return;
+  startTimer(secs, timerEl.getAttribute('data-exname') || '', key);
+}
+
 // Clear every RPE select in this exercise's detail panel. UI-only —
 // nothing is persisted until the user hits Save.
 function clearRpeFields(idx) {
@@ -6795,6 +6835,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.34.0",date:"2026-09-06",sections:[
+    {title:"Copy Previous Set + Auto-Start Rest Timer",type:"feat",items:[
+      "Every set after the first now has a small <strong>&#8681;</strong> button that <strong>copies the weight, reps, and RPE from the set above</strong> — perfect for straight sets where you're repeating the same load.",
+      "Copying also <strong>auto-starts the rest timer</strong> for that exercise (and the session timer if it isn't already running), so finishing a set and starting your rest is one tap."
+    ]}
+  ]},
   {ver:"1.33.0",date:"2026-09-06",sections:[
     {title:"Enter Your Bodyweight For Recommendations",type:"feat",items:[
       "New <strong>Bodyweight (lbs)</strong> field in the sidebar (under Start Date). Enter your current weight and every starting-weight recommendation recalculates to you instantly.",
