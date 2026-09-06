@@ -235,6 +235,15 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .deload-banner-desc{font-size:12px;color:var(--text1);line-height:1.4}
 .deload-banner-close{background:transparent;border:none;color:var(--text2);font-size:18px;line-height:1;cursor:pointer;padding:0 4px;align-self:flex-start}
 .deload-banner-close:hover{color:var(--text0)}
+.goal-banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin:0 0 14px;background:linear-gradient(135deg,rgba(46,204,122,.12),rgba(74,158,255,.06));border:1px solid rgba(46,204,122,.35);border-radius:10px;position:relative}
+.goal-banner-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.goal-banner-body{flex:1;min-width:0}
+.goal-banner-title{font-size:13px;font-weight:600;color:var(--text0);margin-bottom:2px}
+.goal-banner-desc{font-size:12px;color:var(--text1);line-height:1.4}
+.goal-banner-btn{margin-top:8px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(46,204,122,.15);color:var(--green);border:1px solid rgba(46,204,122,.4);cursor:pointer;touch-action:manipulation}
+.goal-banner-btn:hover{background:rgba(46,204,122,.25)}
+.goal-banner-close{background:transparent;border:none;color:var(--text2);font-size:18px;line-height:1;cursor:pointer;padding:0 4px;align-self:flex-start}
+.goal-banner-close:hover{color:var(--text0)}
 
 /* SRPE TREND STAT CARD */
 .stat-card-load{cursor:default}
@@ -3376,6 +3385,7 @@ function renderWorkout() {
 
   // Fatigue / strain banner — shows up when sRPE signals suggest a deload
   h += renderDeloadBanner();
+  h += renderGoalBanner();
 
   // Week strip
   h += '<div class="scroll-hint" id="weekStripWrap"><div class="week-strip" id="weekStrip">';
@@ -4603,6 +4613,33 @@ function renderDeloadBanner() {
 }
 function dismissDeloadBanner() {
   try { sessionStorage.setItem("mk52-deload-dismissed-" + state.week, "1"); } catch(e) {}
+  render();
+}
+
+// TRT / Powerbuilding transition reminder — fires once bodyweight reaches the
+// 165 lb target while still on the deficit-focused recomp regimen.
+function renderGoalBanner() {
+  if (getActiveRegimen(state.profile) !== "strength-recomp") return "";
+  var bw = getBodyweight();
+  if (!bw || bw > 165) return "";
+  try { if (localStorage.getItem(sk("trt165-dismissed"))) return ""; } catch(e) {}
+  return '<div class="goal-banner" role="status">' +
+    '<div class="goal-banner-icon">&#127919;</div>' +
+    '<div class="goal-banner-body">' +
+      '<div class="goal-banner-title">You hit 165 lb — time to shift gears</div>' +
+      '<div class="goal-banner-desc">This was your target for starting TRT. With TRT on board, recovery and muscle-building capacity climb — so it\'s the moment to move off the deficit-focused recomp plan and into <strong>Powerbuilding</strong> (compound focus, hypertrophy reps, less cardio, more rest), ideally alongside a shift from a deficit toward maintenance or a slight surplus.' +
+        '<div><button class="goal-banner-btn" onclick="switchToPowerbuilding()">Switch to Powerbuilding</button></div>' +
+      '</div>' +
+    '</div>' +
+    '<button class="goal-banner-close" onclick="dismissGoalBanner()" aria-label="Dismiss reminder">&times;</button>' +
+  '</div>';
+}
+function switchToPowerbuilding() {
+  try { localStorage.setItem(sk("trt165-dismissed"), "1"); } catch(e) {}
+  setRegimen("powerbuilding");
+}
+function dismissGoalBanner() {
+  try { localStorage.setItem(sk("trt165-dismissed"), "1"); } catch(e) {}
   render();
 }
 
@@ -6917,6 +6954,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.40.0",date:"2026-09-06",sections:[
+    {title:"TRT / Powerbuilding Transition Reminder",type:"feat",items:[
+      "When your bodyweight reaches <strong>165 lb</strong> (your TRT start target) and you're still on the Strength-Focused Recomp plan, a banner appears on the workout screen reminding you to switch to <strong>Powerbuilding</strong> — with a one-tap button to do it.",
+      "Rationale: stay on the deficit-focused recomp plan (resistance anchor, minimal cardio, high protein) all the way down to 165 to preserve muscle while you lose fat; then shift to Powerbuilding to capitalize on TRT-boosted recovery. Dismissible, and it won't nag once you've switched."
+    ]}
+  ]},
   {ver:"1.39.0",date:"2026-09-06",sections:[
     {title:"Volume Balancing Pass",type:"feat",items:[
       "After a full weekly-volume audit: <strong>restored a second hamstring curl on leg day</strong> so hamstrings (~10.5 sets) now match your quads and glutes instead of trailing them.",
