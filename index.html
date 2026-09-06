@@ -1712,7 +1712,7 @@ function findExercise(pattern, equip, usedIds) {
   if (!matches.length) return null;
   matches.sort(function(a,b){return a.pr - b.pr});
   var b = matches[0];
-  return {id:b.id,name:b.n,equip:b.ed,type:b.t,joint:b.j,muscles:b.m,cue:b.c};
+  return {id:b.id,name:b.n,equip:b.ed,type:b.t,joint:b.j,muscles:b.m,cue:b.c,p:b.p,eq:b.eq};
 }
 
 function pickOption(opts, equip) {
@@ -1773,7 +1773,7 @@ function generateDays(profile) {
             }
             if (ok) {
               var b = EXERCISE_DB[si];
-              days[di].exercises[ei] = {id:b.id,name:b.n,equip:b.ed,type:b.t,joint:b.j,muscles:b.m,cue:b.c};
+              days[di].exercises[ei] = {id:b.id,name:b.n,equip:b.ed,type:b.t,joint:b.j,muscles:b.m,cue:b.c,p:b.p,eq:b.eq};
             } else {
               delete swaps[swapKey]; // equipment no longer available, clear swap
             }
@@ -3398,7 +3398,7 @@ function renderWorkout() {
     for (var di = 0; di < EXERCISE_DB.length; di++) {
       if (EXERCISE_DB[di].id === addedIds[ai]) {
         var ae = EXERCISE_DB[di];
-        exs.push({id:ae.id,name:ae.n,equip:ae.ed,muscles:ae.m,cue:ae.c,type:ae.t,joint:ae.j,added:true});
+        exs.push({id:ae.id,name:ae.n,equip:ae.ed,muscles:ae.m,cue:ae.c,type:ae.t,joint:ae.j,p:ae.p,eq:ae.eq,added:true});
         break;
       }
     }
@@ -5856,10 +5856,14 @@ var START_COEFF = {
 // null when the pattern has no meaningful load recommendation.
 function recommendStartWeight(ex) {
   if (!ex || ex.type === "cardio") return null;
-  var coeff = START_COEFF[ex.p];
+  var coeff = START_COEFF[ex.p || ex.pattern];
   if (coeff == null) return null;
-  if (!ex.eq || ex.eq.length === 0) return {bw:true, weight:0};
-  var eqStr = ((ex.eq ? ex.eq.join(" ") : "") + " " + (ex.ed || "") + " " + (ex.n || "")).toLowerCase();
+  // eq is the raw equipment-id array; equip/ed is the human label. Empty eq
+  // (and no equipment label) means a pure bodyweight movement.
+  var eqArr = ex.eq || [];
+  var eqLabel = (ex.equip || ex.ed || "");
+  if (eqArr.length === 0 || /bodyweight/i.test(eqLabel)) return {bw:true, weight:0};
+  var eqStr = (eqArr.join(" ") + " " + eqLabel + " " + (ex.name || ex.n || "")).toLowerCase();
   var load = coeff * getBodyweight();
   // Dumbbell / kettlebell / goblet moves take the per-implement number, not the
   // combined total — halve the barbell-equivalent load.
@@ -6759,6 +6763,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.32.1",date:"2026-09-06",sections:[
+    {title:"Fix: Recommendations Now Actually Appear",type:"fix",items:[
+      "The starting-weight recommendations weren't showing because the movement pattern was being dropped when building each day's exercises. Exercises now carry their pattern and equipment through, so the <strong>Use recommended</strong> button and grey weight hint appear correctly on fresh exercises (e.g. Incline dumbbell press &rarr; 50 lb &times; 15)."
+    ]}
+  ]},
   {ver:"1.32.0",date:"2026-09-06",sections:[
     {title:"Start Fresh Program Button",type:"feat",items:[
       "New <strong>&#8635; Start Fresh Program</strong> button in the sidebar (under Export/Import). Wipes your training history &mdash; <strong>workout logs, completion checkmarks, session times &amp; RPE, and day notes</strong> &mdash; and resets the program to <strong>Week 1 starting today</strong>, so every exercise comes back clean with its recommended starting weight.",
