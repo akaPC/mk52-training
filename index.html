@@ -1353,7 +1353,7 @@ mike:[
    note:"Biggest metabolic driver. Push progressive overload on squat and hinge patterns.",
    wup:[{t:"Reformer footwork + glute activation",eq:["reformer"]},{t:"5 min bodyweight squats + hip circles",eq:[]}],
    fin:[{t:"15 min treadmill incline walk — 3.5–4 mph, 10–12% grade",eq:["treadmill"]},{t:"15 min Peloton Zone 2",eq:["peloton"]},{t:"10 min walk",eq:[]}],
-   slots:[{p:"squat"},{p:"lunge"},{p:"hinge"},{p:"glute-iso"},{p:"leg-ext"},{p:"leg-curl"},{p:"hip-abd"},{p:"calf"}]},
+   slots:[{p:"squat"},{p:"lunge"},{p:"hinge"},{p:"glute-iso"},{p:"leg-ext"},{p:"leg-curl"},{p:"leg-curl"},{p:"hip-abd"},{p:"calf"}]},
   {name:"Upper Pull",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts",
    note:"Face pulls every pull day — non-negotiable for shoulder health. Form over load on curls.",
    wup:[{t:"Reformer upper back — thoracic extension, scapular retraction",eq:["reformer"]},{t:"5 min band pull-aparts + arm swings",eq:[]}],
@@ -1368,7 +1368,7 @@ mike:[
    note:"Run it as a circuit — minimal rest, move fast. Kettlebell swings and bodyweight moves keep the heart rate up. Distinct from your strength days on purpose.",
    wup:[{t:"Reformer — thoracic rotation, hip flexor lengthening",eq:["reformer"]},{t:"5 min bodyweight warm-up",eq:[]}],
    fin:[{t:"Reformer — spine decompression, full cool-down",eq:["reformer"]},{t:"10 min treadmill walk",eq:["treadmill"]},{t:"5 min stretching",eq:[]}],
-   slots:[{p:"full-body"},{p:"hinge",ex:"kb-swing"},{p:"lunge",ex:"db-rev-lunge"},{p:"horizontal-row",ex:"cs-db-row"},{p:"chest-press",ex:"pushup"},{p:"core-flex"}]}
+   slots:[{p:"full-body"},{p:"hinge",ex:"kb-swing"},{p:"lunge",ex:"db-rev-lunge"},{p:"horizontal-row",ex:"cs-db-row"},{p:"chest-press",ex:"db-flat"},{p:"core-flex"},{p:"calf",ex:"bw-calf"}]}
 ],
 partner:[
   {name:"Upper Push + Core",short:"D1 Push",muscles:"Chest · Shoulders · Triceps · Abs",
@@ -6917,6 +6917,14 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.39.0",date:"2026-09-06",sections:[
+    {title:"Volume Balancing Pass",type:"feat",items:[
+      "After a full weekly-volume audit: <strong>restored a second hamstring curl on leg day</strong> so hamstrings (~10.5 sets) now match your quads and glutes instead of trailing them.",
+      "<strong>Added a bodyweight calf raise to Day 5</strong> — calves go from one exposure a week to two.",
+      "<strong>Upgraded Day 5's push-up to a loaded flat dumbbell press</strong>, so chest is now trained at two angles across two days (incline on D1, flat on D5) with real load instead of a token bodyweight move.",
+      "Net result: primary movers (glutes, quads, back, hamstrings) all land in the optimal 10&ndash;15 weekly-set range, delts and arms are well-rounded, and nothing is overtrained."
+    ]}
+  ]},
   {ver:"1.38.0",date:"2026-09-06",sections:[
     {title:"D5 Rebuilt As A True Metabolic Circuit",type:"feat",items:[
       "Day 5 used to just re-pick the same top exercises as your strength days. It's now a purpose-built full-body circuit: <strong>DB squat-to-press, Kettlebell swing, DB reverse lunge, Chest-supported DB row, Push-ups, and Cable crunch</strong> — lighter, faster, and distinct from Days 1–3.",
