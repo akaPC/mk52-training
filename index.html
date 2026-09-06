@@ -3488,18 +3488,12 @@ function renderWorkout() {
       var deload = isDeloadPhase(phase);
       var hasPrev = prevLog && prevLog.sets && prevLog.sets.length;
       var hasBase = hasPrev || logSets.length;
-      // Fresh start (no history, nothing logged) — offer a bodyweight-based
-      // starting recommendation to fill the gap the "Copy last" buttons can't.
-      var recStart = (!hasBase) ? recommendStartWeight(ex) : null;
+      // Offer a bodyweight-based starting recommendation whenever the current
+      // set is still empty — even if older history exists (e.g. restarting a
+      // program), so a fresh start isn't forced to copy stale numbers.
+      var recStart = (!logSets.length) ? recommendStartWeight(ex) : null;
       var recReps = recStart ? repsTarget(exScheme.reps) : "";
-      if (hasBase) {
-        // Compute autoregulated step for label (reflects last session's avg RPE)
-        var stepPct = progressStepPct(ex.type, prevAvgRpe);
-        var pctLbl;
-        if (stepPct > 0) pctLbl = "+" + (stepPct * 100).toFixed(stepPct < 0.02 ? 2 : (stepPct < 0.03 ? 2 : 1)).replace(/\.0$/, "") + "%";
-        else if (stepPct < 0) pctLbl = (stepPct * 100).toFixed(1).replace(/\.0$/, "") + "%";
-        else pctLbl = "Hold";
-        var btnTitle = "Bump all sets by " + pctLbl + (prevAvgRpe != null ? " (autoregulated from last session's RPE " + prevAvgRpe.toFixed(1) + ")" : " (log RPE for smarter progression)");
+      if (hasBase || recStart) {
         h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">';
         // Full copy (weight + reps + RPE) from the last time this exercise was run — only when current is empty.
         if (hasPrev && !logSets.length) {
@@ -3509,17 +3503,24 @@ function renderWorkout() {
         if (hasPrev) {
           h += '<button class="ex-copy-btn" onclick="event.stopPropagation();copyRepsRpe(\'' + key + '\',\'' + prevKey + '\')" title="Fill reps and RPE from the last time you did this (' + prevWhen + ') — keeps your weights">Copy reps + RPE</button>';
         }
-        if (!deload && (hasPrev || logSets.length)) {
+        // Recommended starting load — bodyweight-scaled, for a fresh (empty) set.
+        if (recStart) {
+          var recW = recStart.bw ? 0 : recStart.weight;
+          var recLbl = recStart.bw
+            ? ('Use recommended (BW &times; ' + recReps + ')')
+            : ('Use recommended (' + recStart.weight + ' lb &times; ' + recReps + ')');
+          h += '<button class="ex-copy-btn ex-rec-btn" onclick="event.stopPropagation();useRecommended(\'' + key + '\',' + recW + ',\'' + recReps + '\',' + numSets + ')" title="Suggested starting load for a returning lifter at your bodyweight (' + getBodyweight() + ' lb) — tap to fill all sets, then adjust to feel.">' + recLbl + '</button>';
+        }
+        if (!deload && hasBase) {
+          // Compute autoregulated step for label (reflects last session's avg RPE)
+          var stepPct = progressStepPct(ex.type, prevAvgRpe);
+          var pctLbl;
+          if (stepPct > 0) pctLbl = "+" + (stepPct * 100).toFixed(stepPct < 0.02 ? 2 : (stepPct < 0.03 ? 2 : 1)).replace(/\.0$/, "") + "%";
+          else if (stepPct < 0) pctLbl = (stepPct * 100).toFixed(1).replace(/\.0$/, "") + "%";
+          else pctLbl = "Hold";
+          var btnTitle = "Bump all sets by " + pctLbl + (prevAvgRpe != null ? " (autoregulated from last session's RPE " + prevAvgRpe.toFixed(1) + ")" : " (log RPE for smarter progression)");
           h += '<button class="ex-copy-btn ex-progress-btn" onclick="event.stopPropagation();applyProgression(\'' + key + '\',\'' + prevKey + '\',\'' + ex.type + '\',\'' + escAttr(phase.name || '') + '\',' + minInc + ',' + i + ',' + numSets + ')" title="' + escAttr(btnTitle) + '">&#8679; ' + pctLbl + '</button>';
         }
-        h += '</div>';
-      } else if (recStart) {
-        var recW = recStart.bw ? 0 : recStart.weight;
-        var recLbl = recStart.bw
-          ? ('Use recommended (BW &times; ' + recReps + ')')
-          : ('Use recommended (' + recStart.weight + ' lb &times; ' + recReps + ')');
-        h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">';
-        h += '<button class="ex-copy-btn ex-rec-btn" onclick="event.stopPropagation();useRecommended(\'' + key + '\',' + recW + ',\'' + recReps + '\',' + numSets + ')" title="Suggested starting load for a returning lifter at your bodyweight (' + getBodyweight() + ' lb) — tap to fill all sets, then adjust to feel.">' + recLbl + '</button>';
         h += '</div>';
       }
       h += '<div class="set-header"><span>' + wLabel + '</span><span>' + rLabel + '</span><span class="set-header-rpe" title="Rate of Perceived Exertion — 6 easy to 10 max effort">RPE <button type="button" class="rpe-clear-btn" onclick="event.stopPropagation();clearRpeFields(' + i + ')" title="Clear all RPE values in this exercise" aria-label="Clear RPE">&times;</button></span></div>';
@@ -6702,6 +6703,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.31.1",date:"2026-09-06",sections:[
+    {title:"Recommended Button Now Shows Even With Old History",type:"fix",items:[
+      "The <strong>Use recommended</strong> button now appears on <strong>any empty set</strong>, not just exercises you've never logged. If you're restarting a program with old data still in the app, it shows alongside <strong>Copy last</strong> so you can start from fresh bodyweight-based numbers instead of copying stale loads."
+    ]}
+  ]},
   {ver:"1.31.0",date:"2026-09-06",sections:[
     {title:"Recommended Starting Weights & Reps",type:"feat",items:[
       "Starting a program over? Every exercise with no history now shows a <strong>Use recommended</strong> button that fills all sets with a suggested <strong>starting weight and reps</strong> in one tap. The weight box also shows the recommended number as a grey hint.",
