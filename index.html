@@ -2318,6 +2318,35 @@ function syncInit() {
 
 // Anon mode — no sign in/out; kept as no-ops so any stray callers don't break
 
+// ---- Local-change tracking (prevents pull-over-unsynced-local data loss) ----
+// saveState() stores a fingerprint of the profile's data; a successful push or an
+// applied pull stores the same fingerprint as the "base". If they differ at pull
+// time, local has changes the cloud never received.
+function hashStr(str) {
+  var h = 5381;
+  for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + ":" + str.length;
+}
+function blobFingerprint(b) {
+  return hashStr(JSON.stringify([b.completed, b.logs, b.bodyStats, b.dayNotes, b.sessionTimes,
+    b.sessionRPE, b.equipment, b.exSwaps, b.exHidden, b.exAdded, b.regimen, b.glp1Mode, b.sex,
+    b.proteinTarget, b.achievements, b.startDate]));
+}
+function noteLocalChange(profile) {
+  try { localStorage.setItem("mk52-" + profile + "-localfp", blobFingerprint(syncBuildBlob(profile))); } catch(e) {}
+}
+function setBaseFingerprint(profile, fp) {
+  try {
+    localStorage.setItem("mk52-" + profile + "-basefp", fp);
+    localStorage.setItem("mk52-" + profile + "-localfp", fp);
+  } catch(e) {}
+}
+function isLocalDirty(profile) {
+  var local = lsGet("mk52-" + profile + "-localfp");
+  if (!local) return false; // never saved anything locally
+  return local !== lsGet("mk52-" + profile + "-basefp");
+}
+
 function syncBuildBlob(profile) {
   // Build a per-profile state blob from localStorage (so we can sync any profile, not just active)
   var prefix = "mk52-" + profile + "-";
@@ -2389,7 +2418,7 @@ function syncPush(opts) {
   opts = opts || {};
   sync.status = "syncing";
   renderSyncUI();
-  var profile = state.profile;
+  var profile = opts.profile || state.profile;
   var blob = syncBuildBlob(profile);
   // Local snapshot BEFORE push — recovery point if anything goes wrong.
   // Explicit user pushes always snapshot; auto-saves throttle to one per 5 min.
@@ -2451,6 +2480,7 @@ function syncPush(opts) {
           } else {
             sync.lastPull[profile] = nowIso;
             persistLastPull();
+            setBaseFingerprint(profile, blobFingerprint(blob));
             sync.lastSync = Date.now();
             sync.status = "connected";
             renderSyncUI();
@@ -2503,13 +2533,29 @@ function _doPull() {
       var anyEncrypted = rows.some(function(r) { return r.state_blob && r.state_blob._encrypted; });
       var pinPromise = anyEncrypted ? Promise.resolve(pinActive()) : Promise.resolve(null);
       return pinPromise.then(function(pin) {
+        var keptLocal = [], conflicts = [];
         // Decrypt each row in sequence
         function decryptRow(idx) {
           if (idx >= rows.length) return Promise.resolve();
           var r = rows[idx];
           if (!r.state_blob || !r.profile || !PROGRAMS[r.profile]) return decryptRow(idx + 1);
           return decryptBlob(r.state_blob, pin).then(function(blob) {
+            // Local changes the cloud never received (logged offline, push failed, tab
+            // closed before the debounce fired)?
+            var dirty = isLocalDirty(r.profile);
+            var cloudUnchanged = !!(r.updated_at && sync.lastPull[r.profile] && r.updated_at === sync.lastPull[r.profile]);
+            if (dirty && cloudUnchanged) {
+              // Cloud hasn't moved since we last pulled — local is strictly newer. Keep it and push.
+              keptLocal.push(r.profile);
+              return decryptRow(idx + 1);
+            }
+            if (dirty) {
+              // Both sides changed. Cloud wins (last-write-wins), but local is snapshotted first.
+              saveSnapshot(r.profile, syncBuildBlob(r.profile), {force: true});
+              conflicts.push(r.profile);
+            }
             syncApplyBlob(r.profile, blob);
+            setBaseFingerprint(r.profile, blobFingerprint(syncBuildBlob(r.profile)));
             // Record the cloud timestamp for this profile so the push-guard knows our baseline
             if (r.updated_at) sync.lastPull[r.profile] = r.updated_at;
             return decryptRow(idx + 1);
@@ -2527,7 +2573,13 @@ function _doPull() {
           sync.hydrated = true;
           renderSyncUI();
           render();
-          showSyncToast("Loaded " + rows.length + " profile" + (rows.length === 1 ? "" : "s") + " from cloud", "success");
+          if (conflicts.length) {
+            showSyncToast("Cloud had newer data. Your unsynced local changes (" + conflicts.map(getProfileName).join(", ") + ") were saved as a snapshot — see Restore snapshot in the sidebar.", "error", {persist: true});
+          } else {
+            showSyncToast("Loaded " + rows.length + " profile" + (rows.length === 1 ? "" : "s") + " from cloud", "success");
+          }
+          // Profiles whose local copy was newer than the cloud: push them now.
+          for (var kp = 0; kp < keptLocal.length; kp++) syncPush({silent: true, profile: keptLocal[kp]});
         });
       });
     })
@@ -2739,6 +2791,7 @@ function saveState() {
     localStorage.setItem("mk52-view", state.view);
     if (state.startDate) localStorage.setItem(sk("startdate"), state.startDate);
     else localStorage.removeItem(sk("startdate"));
+    noteLocalChange(state.profile);
     // Trigger debounced cloud sync
     if (typeof syncScheduleSave === "function") syncScheduleSave();
   } catch(e) {
@@ -6819,6 +6872,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.41.0",date:"2026-10-03",sections:[
+    {title:"Fix: Offline Workouts Can No Longer Be Wiped By The Next Cloud Pull",type:"fix",items:[
+      "Previously, anything logged while offline (or any change whose auto-push didn't get out before you closed the tab) was silently overwritten by the next launch's cloud pull. The app now keeps a fingerprint of your local data and compares it against what the cloud last confirmed.",
+      "If the cloud hasn't changed since your last pull, your local changes are kept and pushed. If another device also pushed in the meantime, the cloud still wins, but your local copy is saved as a snapshot first and a banner tells you how to restore it."
+    ]}
+  ]},
   {ver:"1.40.4",date:"2026-10-03",sections:[
     {title:"Cleanup: Dead Code Removed",type:"fix",items:[
       "Removed the legacy hand-written day lists for both profiles (about 120 lines) that the template-based day builder has fully replaced since v1.7, plus five leftover functions that nothing called. No behaviour change.",
