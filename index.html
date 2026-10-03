@@ -2840,36 +2840,6 @@ function loadProfileState() {
     var d = parseInt(lsGet(sk("day")), 10);
     state.day = (d >= 0) ? d : 0;
     state.startDate = lsGet(sk("startdate")) || null;
-    // One-time seed: RENPHO body composition scan, May 18 2026 (test date 2026-05-18).
-    // Maps to the program week containing the test date; falls back to current week if no start date.
-    // Only fills empty fields so a manual re-entry is never clobbered. Writes localStorage directly
-    // (no saveState) so it doesn't trigger a cloud push before the session has pulled.
-    if (!localStorage.getItem(sk("renpho_seed_20260518"))) {
-      var seedWk = state.week || 1;
-      if (state.startDate) {
-        var ss = new Date(state.startDate + "T00:00:00");
-        var tt = new Date("2026-05-18T00:00:00");
-        var dd = Math.floor((tt - ss) / 86400000);
-        if (dd >= 0) seedWk = Math.floor(dd / 7) + 1;
-      }
-      if (!state.bodyStats[seedWk]) state.bodyStats[seedWk] = {};
-      var rsv = {weight:"210.8",bodyfat:"29.7",fatmass:"62.6",muscle:"138.4",skmuscle:"84.8",water:"108.6",visceral:"11",bmi:"32.0",bmr:"1822",metage:"52"};
-      var rst = state.bodyStats[seedWk];
-      for (var rk in rsv) { if (rst[rk] === undefined || rst[rk] === null || rst[rk] === "") rst[rk] = rsv[rk]; }
-      localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
-      localStorage.setItem(sk("renpho_seed_20260518"), "1");
-    }
-    // One-time seed: recomp restart — current bodyweight 183 lb (stated 2026-09-06).
-    // Recorded at Week 1 (the fresh-program start) so starting-load recommendations
-    // scale to the current 183 lb, not the older ~210 lb scan. Set explicitly at
-    // Week 1 so it becomes the most-recent reading getBodyweight() sees; a later
-    // manual Body Stats entry always overrides it.
-    if (!localStorage.getItem(sk("bw_recomp_183"))) {
-      if (!state.bodyStats[1]) state.bodyStats[1] = {};
-      state.bodyStats[1].weight = "183";
-      localStorage.setItem(sk("bodystats"), JSON.stringify(state.bodyStats));
-      localStorage.setItem(sk("bw_recomp_183"), "1");
-    }
   } catch(e) {}
 }
 
@@ -6954,6 +6924,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.40.2",date:"2026-10-03",sections:[
+    {title:"Fix: Hard-Coded Body Stats No Longer Seeded Into Every Profile",type:"fix",items:[
+      "Two one-time data seeds (a May 2026 RENPHO scan and a 183 lb Week 1 bodyweight) were baked into the app and ran for <strong>every profile on every new browser</strong> &mdash; including the partner profile, which received Mike's scan numbers. They also produced a contradictory Week 1 row (183 lb next to the 210 lb scan's body-fat and fat-mass figures).",
+      "Both seeds are removed. Existing data is untouched; anything already recorded stays in Body Stats and in cloud sync."
+    ]}
+  ]},
   {ver:"1.40.1",date:"2026-10-03",sections:[
     {title:"Fix: Blank Screen When Storage Is Unavailable",type:"fix",items:[
       "If the browser blocked or failed localStorage (private browsing, a corrupt saved value), the program was never activated and the app rendered a blank black page. The program now always loads first, and each saved value is read on its own so one bad entry can no longer wipe out the rest of your settings.",
