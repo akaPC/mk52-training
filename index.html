@@ -2573,7 +2573,7 @@ function _doPull() {
       var anyEncrypted = rows.some(function(r) { return r.state_blob && r.state_blob._encrypted; });
       var pinPromise = anyEncrypted ? Promise.resolve(pinActive()) : Promise.resolve(null);
       return pinPromise.then(function(pin) {
-        var keptLocal = [], conflicts = [];
+        var keptLocal = [], conflicts = [], emptyCloud = [];
         // Decrypt each row in sequence
         function decryptRow(idx) {
           if (idx >= rows.length) return Promise.resolve();
@@ -2584,15 +2584,28 @@ function _doPull() {
             // closed before the debounce fired)?
             var dirty = isLocalDirty(r.profile);
             var cloudUnchanged = !!(r.updated_at && sync.lastPull[r.profile] && r.updated_at === sync.lastPull[r.profile]);
+            var localLogs = Object.keys(lsJSON("mk52-" + r.profile + "-logs", {})).length;
+            var cloudLogs = (blob && blob.logs) ? Object.keys(blob.logs).length : 0;
             if (dirty && cloudUnchanged) {
               // Cloud hasn't moved since we last pulled — local is strictly newer. Keep it and push.
               keptLocal.push(r.profile);
+              return decryptRow(idx + 1);
+            }
+            if (localLogs > 0 && cloudLogs === 0) {
+              // The cloud row is an empty profile (a fresh install synced first) while this
+              // device has real history. Never let an empty blob erase it: keep local, push it.
+              saveSnapshot(r.profile, syncBuildBlob(r.profile), {force: true});
+              keptLocal.push(r.profile);
+              emptyCloud.push(r.profile);
               return decryptRow(idx + 1);
             }
             if (dirty) {
               // Both sides changed. Cloud wins (last-write-wins), but local is snapshotted first.
               saveSnapshot(r.profile, syncBuildBlob(r.profile), {force: true});
               conflicts.push(r.profile);
+            } else if (localLogs > 0) {
+              // Routine overwrite of a profile that has history — keep a (throttled) recovery point.
+              saveSnapshot(r.profile, syncBuildBlob(r.profile), {force: false});
             }
             syncApplyBlob(r.profile, blob);
             setBaseFingerprint(r.profile, blobFingerprint(syncBuildBlob(r.profile)));
@@ -2613,7 +2626,9 @@ function _doPull() {
           sync.hydrated = true;
           renderSyncUI();
           render();
-          if (conflicts.length) {
+          if (emptyCloud.length) {
+            showSyncToast("The cloud copy of " + emptyCloud.map(function(cp){ return escAttr(getProfileName(cp)); }).join(", ") + " was empty — kept this device's history and pushed it instead.", "info", {persist: true});
+          } else if (conflicts.length) {
             showSyncToast("Cloud had newer data. Your unsynced local changes (" + conflicts.map(function(cp){ return escAttr(getProfileName(cp)); }).join(", ") + ") were saved as a snapshot — see Restore snapshot in the sidebar.", "error", {persist: true});
           } else {
             showSyncToast("Loaded " + rows.length + " profile" + (rows.length === 1 ? "" : "s") + " from cloud", "success");
@@ -7068,6 +7083,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.47.3",date:"2026-10-03",sections:[
+    {title:"Fix: An Empty Cloud Profile Can No Longer Erase Local History",type:"fix",items:[
+      "If a fresh install syncs first, the cloud holds an empty profile. A device with real history that pulled next would have had its logs replaced by that empty blob. The app now detects a cloud profile with zero logs while this device has history, keeps the local data, snapshots it, and pushes it up instead.",
+      "Every routine pull that overwrites a profile with history now also leaves a local snapshot (throttled to one per five minutes), so Restore snapshot always has a recent recovery point."
+    ]}
+  ]},
   {ver:"1.47.2",date:"2026-10-03",sections:[
     {title:"mikewo.com Now Runs The New Build",type:"feat",items:[
       "<strong>https://mikewo.com</strong> is served by the sync Worker, so the app and its sync API live on one origin. The app calls the API on whatever https host it was loaded from, falling back to mikewo.com when opened some other way.",
