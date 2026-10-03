@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0a0b">
@@ -40,7 +40,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 /* SIDEBAR */
-.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--bg1);border-right:1px solid var(--border);z-index:100;overflow-y:auto;display:flex;flex-direction:column;padding:24px 18px 18px}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;height:100dvh;background:var(--bg1);border-right:1px solid var(--border);z-index:100;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px))}
 .sidebar-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text0);line-height:1.2}
 .sidebar-sub{font-size:12px;color:var(--text2);margin-top:2px;font-weight:300;letter-spacing:.5px}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
@@ -71,7 +71,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .backdrop{display:none;position:fixed;inset:0;background:var(--shadow);z-index:99}
 
 /* TOPBAR */
-.topbar{position:sticky;top:0;z-index:50;background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;height:56px;gap:12px}
+.topbar{position:sticky;top:0;z-index:50;background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:env(safe-area-inset-top,0px) 20px 0;height:calc(56px + env(safe-area-inset-top,0px));gap:12px}
 .hamburger{display:none;background:none;border:none;color:var(--text0);font-size:22px;padding:6px;cursor:pointer;touch-action:manipulation}
 .topbar-week{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;white-space:nowrap}
 .topbar-phase{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
@@ -184,7 +184,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .sync-btn:hover{background:var(--bg4)}
 .sync-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .sync-btn.primary:hover{background:var(--accent2)}
-.sync-setup-link{font-size:10px;color:var(--blue);text-decoration:underline;cursor:pointer;display:block;margin-top:4px}
+.sync-setup-link{font-size:10px;color:var(--blue);text-decoration:underline;cursor:pointer;display:inline;white-space:nowrap}
 .sync-input{width:100%;padding:6px 8px;font-size:12px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);color:var(--text0);font-family:inherit;margin-top:6px}
 .sync-input:focus{outline:none;border-color:var(--accent)}
 
@@ -259,7 +259,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .completion-btn-secondary{background:var(--bg3);color:var(--text1);border:1px solid var(--border)}
 
 /* ACHIEVEMENTS */
-.achievement-toast{position:fixed;top:80px;right:20px;z-index:350;background:var(--bg1);border:2px solid var(--accent);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(228,100,42,.4);animation:achSlide .4s cubic-bezier(.34,1.56,.64,1);max-width:320px}
+.achievement-toast{position:fixed;top:calc(80px + env(safe-area-inset-top,0px));right:20px;z-index:350;background:var(--bg1);border:2px solid var(--accent);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(228,100,42,.4);animation:achSlide .4s cubic-bezier(.34,1.56,.64,1);max-width:320px}
 .sync-toast{border-color:var(--blue);box-shadow:0 8px 32px rgba(90,160,255,.25)}
 .sync-toast-success{border-color:var(--green);box-shadow:0 8px 32px rgba(80,200,120,.25)}
 .sync-toast-error{border-color:#e74c3c;box-shadow:0 8px 32px rgba(231,76,60,.25)}
@@ -328,7 +328,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .overview-count{position:absolute;top:18px;right:20px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;color:var(--text2)}
 
 /* BOTTOM NAV (mobile) */
-.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--bg1);border-top:1px solid var(--border);z-index:90;justify-content:space-around;align-items:center}
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg1);border-top:1px solid var(--border);z-index:90;justify-content:space-around;align-items:center}
 .bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--text2);font-weight:500;padding:8px 16px;border-radius:8px;touch-action:manipulation}
 .bottom-nav button.active{color:var(--accent)}
 .bottom-nav button svg{width:22px;height:22px}
@@ -342,8 +342,16 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
   .hamburger{display:block}
   .topbar-phase{display:none}
   .topbar-view{display:none}
+  .topbar{padding-left:10px;padding-right:10px;gap:8px}
+  .topbar-week{font-size:20px}
+  .topbar-week span{display:none}
+  .topbar-nav{gap:3px;margin-left:auto}
+  .topbar-nav button{padding:6px 9px;font-size:12px;white-space:nowrap}
+  .topbar-spacer{display:none}
+  .session-timer{padding:4px 9px;font-size:14px}
+  .sync-pill{margin-left:0;flex-shrink:0}
   .bottom-nav{display:flex}
-  .content{padding:16px 14px 84px}
+  .content{padding:16px 14px calc(84px + env(safe-area-inset-bottom,0px))}
   .scheme-row{flex-wrap:wrap}
   .ex-grid{grid-template-columns:1fr}
   .content [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
@@ -589,7 +597,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 }
 .note-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:300;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;animation:fadeIn .15s ease}
 .note-overlay.open{display:flex}
-.note-overlay-panel{width:100%;max-width:500px;background:var(--bg1);border-radius:16px 16px 0 0;padding:16px 16px 24px;box-shadow:0 -8px 32px var(--shadow);animation:noteSlideUp .2s ease}
+.note-overlay-panel{width:100%;max-width:500px;background:var(--bg1);border-radius:16px 16px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 32px var(--shadow);animation:noteSlideUp .2s ease}
 @keyframes noteSlideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
 .note-overlay-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .note-overlay-title{font-weight:600;font-size:14px;color:var(--text0)}
@@ -635,7 +643,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .volume-bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--bg1);border:1px solid var(--border2);border-radius:4px;padding:2px 6px;font-size:10px;color:var(--text0);white-space:nowrap;z-index:10}
 
 /* UNDO TOAST */
-.undo-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--bg1);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px var(--shadow);z-index:300;animation:fadeIn .2s ease both;font-size:13px;color:var(--text1)}
+.undo-toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--bg1);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px var(--shadow);z-index:300;animation:fadeIn .2s ease both;font-size:13px;color:var(--text1)}
 .undo-toast-btn{padding:5px 12px;border-radius:6px;background:var(--accent);color:#fff;font-weight:500;font-size:12px;cursor:pointer}
 
 /* CHART CONTAINERS */
@@ -7083,6 +7091,13 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.47.4",date:"2026-10-03",sections:[
+    {title:"iPhone Layout: Safe Areas And A Top Bar That Fits",type:"fix",items:[
+      "The app now respects the iPhone's <strong>status bar and home indicator</strong>. In the home-screen app the top bar no longer sits under the clock, the bottom tabs clear the home indicator, and the sidebar's last buttons (Export, Start Fresh, Light Mode) are no longer hidden behind the bottom of the screen.",
+      "The top bar fits on a 375 px screen: the sync pill was being clipped off the right edge and Prev / Next wrapped onto two lines. The week's date range is shown in the sidebar instead of the cramped top bar on phones.",
+      "The sidebar's Cloud Sync <strong>server</strong> and <strong>help</strong> links sit on one line again."
+    ]}
+  ]},
   {ver:"1.47.3",date:"2026-10-03",sections:[
     {title:"Fix: An Empty Cloud Profile Can No Longer Erase Local History",type:"fix",items:[
       "If a fresh install syncs first, the cloud holds an empty profile. A device with real history that pulled next would have had its logs replaced by that empty blob. The app now detects a cloud profile with zero logs while this device has history, keeps the local data, snapshots it, and pushes it up instead.",
