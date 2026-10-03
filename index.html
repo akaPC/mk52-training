@@ -741,6 +741,7 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
 .swap-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:var(--text1)}
 .swap-close:hover{background:var(--bg4)}
 @media(max-width:800px){.swap-panel{max-width:100%;margin:0 10px;padding:16px}}
+.autosave-hint{font-size:11px;color:var(--green);font-weight:500;opacity:0;transition:opacity .4s;align-self:center;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3126,6 +3127,8 @@ function toggleSidebar() {
 
 // ===== RENDER =====
 function render() {
+  if (state.view === "workout") flushOpenPanels();
+  _lastRenderLogs = state.logs;
   renderSidebar();
   renderTopbar();
   renderBottomNav();
@@ -3550,8 +3553,8 @@ function renderWorkout() {
         var curRpe = sv.rpe ? String(sv.rpe) : "";
         var hi = rpeHighlight(curRpe);
         h += '<div class="set-row"><span class="set-num">' + (s+1) + '</span>';
-        h += '<input class="set-input" type="number" min="0" step="' + minInc + '" id="log-w-' + i + '-' + s + '" placeholder="' + wPlaceholder + '" value="' + escAttr(sv.weight || '') + '" oninput="updatePlateCalc(' + i + ',' + s + ')">';
-        h += '<input class="set-input" type="number" min="0" step="1" id="log-r-' + i + '-' + s + '" placeholder="reps" value="' + escAttr(sv.reps || '') + '">';
+        h += '<input class="set-input" type="number" min="0" step="' + minInc + '" id="log-w-' + i + '-' + s + '" placeholder="' + wPlaceholder + '" value="' + escAttr(sv.weight || '') + '" inputmode="decimal" enterkeyhint="next" oninput="updatePlateCalc(' + i + ',' + s + ')" onchange="autosaveFromPanel(this)">';
+        h += '<input class="set-input" type="number" min="0" step="1" id="log-r-' + i + '-' + s + '" placeholder="reps" value="' + escAttr(sv.reps || '') + '" inputmode="numeric" enterkeyhint="' + (s === numSets - 1 ? 'done' : 'next') + '" onchange="autosaveFromPanel(this)">';
         h += '<select class="set-rpe" id="log-rpe-' + i + '-' + s + '" data-high="' + hi + '" onchange="onRpeChange(this)" title="Rate of Perceived Exertion (6=easy, 10=max)">';
         h += '<option value=""' + (curRpe ? '' : ' selected') + '>&mdash;</option>';
         for (var rp = 6; rp <= 10; rp++) {
@@ -3589,12 +3592,12 @@ function renderWorkout() {
         h += '</div>';
       }
       h += '<div class="ex-log-row"><span class="ex-log-lbl">Duration</span>';
-      h += '<input class="ex-log-input" type="text" id="log-w-' + i + '-0" placeholder="minutes" value="' + escAttr(log.weight || '') + '"></div>';
+      h += '<input class="ex-log-input" type="text" id="log-w-' + i + '-0" placeholder="minutes" value="' + escAttr(log.weight || '') + '" inputmode="decimal" enterkeyhint="done" onchange="autosaveFromPanel(this)"></div>';
     }
     h += '<div class="ex-log-row"><span class="ex-log-lbl">Note</span>';
     h += '<input class="ex-log-input" type="text" id="log-n-' + i + '" placeholder="optional" value="' + escAttr(log.note || '') + '" onfocus="openExNoteOverlay(' + i + ')" readonly></div>';
     h += '<div class="ex-log-actions">';
-    h += '<button class="ex-log-save" onclick="event.stopPropagation();saveLog(\'' + key + '\',' + i + ',' + numSets + ',' + (isCardio?1:0) + ')">Save</button>';
+    h += '<button class="ex-log-save" onclick="event.stopPropagation();saveLog(\'' + key + '\',' + i + ',' + numSets + ',' + (isCardio?1:0) + ')" title="Autosaved as you type — Save also marks the exercise complete">Save</button>';
     h += '<button class="ex-log-clear" onclick="event.stopPropagation();clearLog(\'' + key + '\')">Clear</button>';
     h += '<button class="ex-log-clear" style="margin-left:auto;color:var(--text2)" onclick="event.stopPropagation();removeExercise(' + state.day + ',\'' + escAttr(ex.id) + '\',' + (ex.added ? 'true' : 'false') + ')">Remove</button>';
     h += '</div></div>'; // ex-detail-sets
@@ -4258,45 +4261,22 @@ function sanitizeNum(val, allowDecimal) {
 }
 
 function saveLog(key, idx, numSets, isCardio) {
-  var note = (document.getElementById("log-n-" + idx) || {}).value || "";
-  note = note.trim();
+  var panel = document.querySelector('.ex-detail-panel[data-key="' + key + '"]');
+  if (!panel) return;
   // Capture pre-save state for PR detection
   var keyParts = key.split("-");
   var exId = keyParts.slice(2).join("-");
   var prevBest = getExerciseBest(exId, parseInt(keyParts[0]));
+  var r = readPanelLog(panel);
   var newSets = [];
-  if (isCardio) {
-    var dur = (document.getElementById("log-w-" + idx + "-0") || {}).value || "";
-    if (dur.trim() || note) {
-      state.logs[key] = {weight: dur.trim(), reps: "", note: note, sets: []};
-      state.completed[key] = true;
-    }
-  } else {
-    var sets = [];
-    var hasData = false;
-    for (var s = 0; s < numSets; s++) {
-      var sw = sanitizeNum((document.getElementById("log-w-" + idx + "-" + s) || {}).value || "", true);
-      var sr = sanitizeNum((document.getElementById("log-r-" + idx + "-" + s) || {}).value || "", false);
-      var sp = (document.getElementById("log-rpe-" + idx + "-" + s) || {}).value || "";
-      sets.push({weight: sw, reps: sr, rpe: sp});
-      if (sw || sr || sp) hasData = true;
-    }
-    if (hasData || note) {
-      var maxW = 0;
-      var repsArr = [];
-      for (var s = 0; s < sets.length; s++) {
-        var v = parseFloat(sets[s].weight) || 0;
-        if (v > maxW) maxW = v;
-        if (sets[s].reps) repsArr.push(sets[s].reps);
-      }
-      state.logs[key] = {weight: String(maxW || ""), reps: repsArr.join(", "), note: note, sets: sets};
-      state.completed[key] = true;
-      newSets = sets;
-    }
+  if (r.hasData || r.note) {
+    state.logs[key] = r.log;
+    state.completed[key] = true;
+    if (!r.isCardio) newSets = r.log.sets;
   }
   saveState();
   // PR detection — fire confetti if this beats previous best
-  if (!isCardio && newSets.length && prevBest > 0) {
+  if (!r.isCardio && newSets.length && prevBest > 0) {
     var newMax = 0;
     for (var ns = 0; ns < newSets.length; ns++) {
       var nw = parseFloat(newSets[ns].weight) || 0;
@@ -4308,7 +4288,94 @@ function saveLog(key, idx, numSets, isCardio) {
   checkAchievements();
   // Day completion check
   checkDayCompletion();
+  _suppressFlushOnce = true; // inputs already persisted above
   render();
+}
+
+// ===== AUTOSAVE =====
+// Set rows persist as you go: on every change/blur of a weight, reps or RPE
+// field, on copy-previous-set, on clearing RPEs, on saving a note — and any
+// panel the user has touched is flushed before a re-render so a tap on the
+// checkbox or a day tab can never discard typed values. Prefill buttons
+// (Copy last / Use recommended / progression) already persist themselves and
+// do NOT count as "touched", so a suggestion never becomes history on its own.
+// Save still exists: it additionally marks the exercise complete.
+var _suppressFlushOnce = false;
+var _lastRenderLogs = null;
+
+function readPanelLog(panel) {
+  var idx = panel.getAttribute("data-idx");
+  var note = (((document.getElementById("log-n-" + idx) || {}).value) || "").trim();
+  var isCardio = !panel.querySelector(".set-rows");
+  if (isCardio) {
+    var dur = (((document.getElementById("log-w-" + idx + "-0") || {}).value) || "").trim();
+    return {isCardio: true, hasData: !!dur, note: note, log: {weight: dur, reps: "", note: note, sets: []}};
+  }
+  var rows = panel.querySelectorAll(".set-row");
+  var sets = [], hasData = false, maxW = 0, repsArr = [];
+  for (var s = 0; s < rows.length; s++) {
+    var sw = sanitizeNum((document.getElementById("log-w-" + idx + "-" + s) || {}).value || "", true);
+    var sr = sanitizeNum((document.getElementById("log-r-" + idx + "-" + s) || {}).value || "", false);
+    var sp = (document.getElementById("log-rpe-" + idx + "-" + s) || {}).value || "";
+    sets.push({weight: sw, reps: sr, rpe: sp});
+    if (sw || sr || sp) hasData = true;
+    var v = parseFloat(sw) || 0;
+    if (v > maxW) maxW = v;
+    if (sr) repsArr.push(sr);
+  }
+  return {isCardio: false, hasData: hasData, note: note, log: {weight: String(maxW || ""), reps: repsArr.join(", "), note: note, sets: sets}};
+}
+
+function markPanelTouched(el) {
+  var panel = el && el.closest ? el.closest(".ex-detail-panel") : null;
+  if (panel) panel.setAttribute("data-touched", "1");
+  return panel;
+}
+
+// Persist one open panel's inputs if they differ from state. Never wipes a log
+// when the inputs are empty — that's what Clear is for.
+function autosavePanel(panel) {
+  if (!panel) return false;
+  var key = panel.getAttribute("data-key");
+  if (!key) return false;
+  var r = readPanelLog(panel);
+  if (!r.hasData && !r.note) return false;
+  var prev = state.logs[key];
+  if (prev && JSON.stringify(prev) === JSON.stringify(r.log)) return false;
+  state.logs[key] = r.log;
+  saveState();
+  showSavedHint(panel);
+  return true;
+}
+
+function autosaveFromPanel(el) {
+  return autosavePanel(markPanelTouched(el));
+}
+
+// Called at the top of render(): flush touched open panels so a re-render
+// can't discard typed values. Skipped when state.logs was just replaced
+// wholesale (profile switch, cloud pull, import, restore, fresh program) —
+// the DOM then reflects the OLD data and must not be written back.
+function flushOpenPanels() {
+  if (_suppressFlushOnce) { _suppressFlushOnce = false; return; }
+  if (state.logs !== _lastRenderLogs) return;
+  var panels = document.querySelectorAll(".ex-detail-panel.open[data-touched]");
+  for (var i = 0; i < panels.length; i++) autosavePanel(panels[i]);
+}
+
+function showSavedHint(panel) {
+  var host = panel.querySelector(".ex-log-actions");
+  if (!host) return;
+  var badge = host.querySelector(".autosave-hint");
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.className = "autosave-hint";
+    badge.textContent = "&#10003; Saved".replace("&#10003;", "\u2713");
+    host.insertBefore(badge, host.firstChild);
+  }
+  badge.style.opacity = "1";
+  clearTimeout(badge._t);
+  badge._t = setTimeout(function() { badge.style.opacity = "0"; }, 900);
 }
 
 function getExerciseBest(exId, beforeWeek) {
@@ -4809,6 +4876,7 @@ function clearLog(key) {
   }
   delete state.logs[key];
   saveState();
+  _suppressFlushOnce = true;
   render();
   showUndoToast("Log cleared.");
 }
@@ -6080,6 +6148,7 @@ function rpeHighlight(rpe) {
 // exercise — unless a timer is already running for this same exercise.
 function onRpeChange(sel) {
   sel.setAttribute('data-high', rpeHighlight(sel.value));
+  autosaveFromPanel(sel);
   if (!sel.value) return;
   // Entering an RPE marks the start of real work — kick off the session timer
   // (no-op if it's already running or this day was already timed).
@@ -6126,6 +6195,7 @@ function copyPrevSet(idx, s) {
   var secs = parseInt(timerEl.getAttribute('data-prescribed') || '0', 10);
   if (!secs) return;
   startTimer(secs, timerEl.getAttribute('data-exname') || '', key);
+  if (wCur) autosaveFromPanel(wCur);
 }
 
 // Clear every RPE select in this exercise's detail panel. UI-only —
@@ -6136,6 +6206,7 @@ function clearRpeFields(idx) {
     selects[k].value = '';
     selects[k].setAttribute('data-high', '0');
   }
+  if (selects.length) autosaveFromPanel(selects[0]);
 }
 
 function progressStepPct(exType, avgRpe) {
@@ -6476,7 +6547,7 @@ function saveNoteOverlay() {
     }
   } else {
     var el = document.getElementById("log-n-" + noteOverlayExIdx);
-    if (el) el.value = val;
+    if (el) { el.value = val; autosaveFromPanel(el); }
   }
   closeNoteOverlay();
 }
@@ -6907,6 +6978,13 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.42.0",date:"2026-10-03",sections:[
+    {title:"Sets Save Themselves As You Log",type:"feat",items:[
+      "Weight, reps and RPE now <strong>persist the moment you leave the field</strong> (or pick an RPE, copy the previous set, clear RPEs, or save a note). A small <strong>&#10003; Saved</strong> flashes next to the buttons. You no longer lose typed numbers by tapping the completion circle, switching days, or closing the panel mid-entry.",
+      "<strong>Save</strong> is still there: it also marks the exercise complete, checks for PRs and achievements, and closes out the day when it's the last one.",
+      "Suggestion buttons (Copy last, Use recommended, progression) behave as before. Clear still wipes the log, and autosave never deletes a log on its own &mdash; emptying every field leaves the last saved values in place until you tap Clear."
+    ]}
+  ]},
   {ver:"1.41.6",date:"2026-10-03",sections:[
     {title:"Fix: Auto-Sync Could Stall After Changing Your PIN",type:"fix",items:[
       "Changing the sync PIN re-writes every cloud row with a new timestamp, but the app didn't record that timestamp as its own. The next auto-push then tripped the &ldquo;cloud has newer data&rdquo; guard until you pulled again. The timestamps are now recorded during the PIN change."
