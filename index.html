@@ -3938,7 +3938,7 @@ function renderProgress() {
   h += '</div>';
 
   // Search
-  h += '<input class="progress-search" type="text" id="progressSearchInput" placeholder="Search exercises..." value="' + escAttr(progressSearch) + '" oninput="progressSearch=this.value;render()">';
+  h += '<input class="progress-search" type="text" id="progressSearchInput" placeholder="Search exercises..." value="' + escAttr(progressSearch) + '" oninput="progressSearch=this.value;filterProgressEx()">';
 
   // Weekly volume chart
   var weekVolumes = [];
@@ -3981,7 +3981,6 @@ function renderProgress() {
 
   var daysToShow = state.progressDay === -1 ? Array.from({length:NUM_DAYS},function(_,i){return i}) : [state.progressDay];
   var hasAny = false;
-  var searchLower = progressSearch.toLowerCase();
 
   h += '<div class="progress-grid-desktop">';
   for (var di = 0; di < daysToShow.length; di++) {
@@ -3990,8 +3989,7 @@ function renderProgress() {
 
     for (var ei = 0; ei < day.exercises.length; ei++) {
       var ex = day.exercises[ei];
-      // Search filter
-      if (searchLower && ex.name.toLowerCase().indexOf(searchLower) === -1 && ex.muscles.toLowerCase().indexOf(searchLower) === -1) continue;
+      // (Search filtering happens in place via filterProgressEx(), not here.)
       var entries = [];
       var maxVal = 0;
       for (var w = 1; w <= 52; w++) {
@@ -4031,7 +4029,7 @@ function renderProgress() {
       var isCardio = ex.type === "cardio";
       var unit = isCardio ? "min" : "lbs";
 
-      h += '<div class="progress-ex">';
+      h += '<div class="progress-ex" data-name="' + escAttr((ex.name + ' ' + day.short + ' ' + ex.muscles).toLowerCase()) + '">';
       h += '<div class="progress-ex-header">';
       h += '<div class="progress-ex-name">' + ex.name + '</div>';
       h += '<div class="progress-ex-meta">' + day.short + ' &middot; ' + ex.muscles + '</div>';
@@ -4087,6 +4085,7 @@ function renderProgress() {
   }
 
   h += '</div>';
+  h += '<div id="progressNoMatch" class="progress-empty" style="display:none">No exercises match &ldquo;<span id="progressNoMatchQ"></span>&rdquo;</div>';
   if (!hasAny) {
     h += '<div class="progress-empty">';
     h += '<div style="font-size:36px;margin-bottom:12px;opacity:.4">&#128170;</div>';
@@ -4097,7 +4096,28 @@ function renderProgress() {
   }
 
   document.getElementById("content").innerHTML = h;
+  filterProgressEx();
   setTimeout(function() { initProgressCharts(); initTableScrollHints(); }, 50);
+}
+
+// Show/hide Progress exercise cards to match the search box without re-rendering
+// (a full render per keystroke redrew every chart and dropped keyboard focus).
+function filterProgressEx() {
+  var q = (progressSearch || "").trim().toLowerCase();
+  var cards = document.querySelectorAll(".progress-ex");
+  var shown = 0;
+  for (var i = 0; i < cards.length; i++) {
+    var name = cards[i].getAttribute("data-name") || "";
+    var show = !q || name.indexOf(q) !== -1;
+    cards[i].style.display = show ? "" : "none";
+    if (show) shown++;
+  }
+  var nm = document.getElementById("progressNoMatch");
+  if (nm) {
+    nm.style.display = (q && cards.length && !shown) ? "" : "none";
+    var qs = document.getElementById("progressNoMatchQ");
+    if (qs) qs.textContent = progressSearch;
+  }
 }
 
 // ===== ACTIONS =====
@@ -6882,6 +6902,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.41.3",date:"2026-10-03",sections:[
+    {title:"Fix: Progress Search No Longer Loses Focus",type:"fix",items:[
+      "Typing in the Progress search box rebuilt the whole page (and redrew all four charts) on every keystroke, which also kicked you out of the box after one character. It now filters the exercise cards in place, and shows a &ldquo;no exercises match&rdquo; note instead of an empty page."
+    ]}
+  ]},
   {ver:"1.41.2",date:"2026-10-03",sections:[
     {title:"Fix: Rest Timer Now Shows Its Finished State",type:"fix",items:[
       "When a rest timer ran out, the panel snapped straight back to the preset buttons instead of showing <strong>Go &mdash; next set</strong>. The finished state (with <strong>+30s &amp; restart</strong> and <strong>Done</strong>) now actually appears until you dismiss it or start the next timer."
