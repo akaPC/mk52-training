@@ -3862,21 +3862,19 @@ function weeklyVolumes() {
 function renderProgress() {
   var h = '';
 
-  // Summary stats
+  // Summary stats — from the same log-derived history the cards use
+  var sumHist = buildLogHistory();
   var totalLogs = 0, prCount = 0;
-  var exerciseMax = {};
-  for (var key in state.logs) {
-    totalLogs++;
-    var parts = key.split("-");
-    var exId = parts.slice(2).join("-"); // exercise ids contain dashes
-    var dayIdx = parseInt(parts[1], 10);
-    var uid = dayIdx + "-" + exId;
-    var wt = parseFloat(state.logs[key].weight) || 0;
-    if (!exerciseMax[uid] || wt > exerciseMax[uid]) {
-      if (exerciseMax[uid] && wt > exerciseMax[uid]) prCount++;
-      exerciseMax[uid] = wt;
+  for (var shi = 0; shi < sumHist.length; shi++) {
+    var runMax = 0;
+    for (var sei = 0; sei < sumHist[shi].entries.length; sei++) {
+      totalLogs++;
+      var sw = sumHist[shi].entries[sei].weight;
+      if (sw > runMax) { if (runMax > 0) prCount++; runMax = sw; }
     }
   }
+  var exerciseMax = {};
+  for (var shj = 0; shj < sumHist.length; shj++) exerciseMax[sumHist[shj].id] = 1;
   h += '<div class="progress-summary">';
   h += '<div class="stat-card"><div class="stat-val bc">' + totalLogs + '</div><div class="stat-lbl">Logged Sessions</div></div>';
   h += '<div class="stat-card"><div class="stat-val bc">' + Object.keys(exerciseMax).length + '</div><div class="stat-lbl">Exercises Tracked</div></div>';
@@ -6927,19 +6925,21 @@ function initProgressCharts() {
   for (var i = 0; i < keyLifts.length; i++) {
     var lift = keyLifts[i];
     var data = [], e1data = [];
+    // Any day the lift was run on; if it ran twice in a week keep the heavier session.
+    var lh = getExerciseHistory(lift.id);
+    var byWeek = {};
+    for (var li = 0; li < lh.length; li++) {
+      var llog = lh[li].log;
+      var wt = parseFloat(llog.weight) || 0;
+      if (wt <= 0) continue;
+      var bestR = logBestReps(llog);
+      var cur = byWeek[lh[li].week];
+      if (!cur || wt > cur.wt) byWeek[lh[li].week] = {wt: wt, e1: calcE1RM(wt, bestR || 10)};
+    }
     for (var w = 1; w <= 52; w++) {
-      var key = w + '-' + lift.day + '-' + lift.id;
-      var log = state.logs[key];
-      if (log) {
-        var wt = parseFloat(log.weight) || 0;
-        if (wt > 0) {
-          data.push({x: w, y: wt});
-          var bestR = 0;
-          if (log.sets) { for (var s = 0; s < log.sets.length; s++) { var r = parseInt(log.sets[s].reps,10)||0; if (r>bestR) bestR=r; } }
-          var e1 = calcE1RM(wt, bestR || 10);
-          if (e1 > 0) e1data.push({x: w, y: e1});
-        }
-      }
+      if (!byWeek[w]) continue;
+      data.push({x: w, y: byWeek[w].wt});
+      if (byWeek[w].e1 > 0) e1data.push({x: w, y: byWeek[w].e1});
     }
     if (data.length > 0) liftSeries.push({label:lift.name, color:lift.color, data:data});
     if (e1data.length > 0) e1rmSeries.push({label:lift.name, color:lift.color, data:e1data});
@@ -7047,6 +7047,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.46.1",date:"2026-10-03",sections:[
+    {title:"Fix: Summary Tiles And Key-Lift Charts Use The Same History",type:"fix",items:[
+      "Logged Sessions, Exercises Tracked and PRs Set now come from the same per-exercise history as the cards (an exercise run on two days counts once; note-only entries don't count as sessions). The Key Lifts and Est. 1RM charts likewise follow each lift across every day it was run on."
+    ]}
+  ]},
   {ver:"1.46.0",date:"2026-10-03",sections:[
     {title:"Progress View Reordered Around Lifting",type:"feat",items:[
       "Progress now opens on what you came for: the <strong>summary tiles, the four charts, and your exercise history</strong>. The training streak, weekly muscle coverage, body stats and achievements follow below.",
