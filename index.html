@@ -11,7 +11,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -172,7 +171,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .sync-pill-label{font-weight:500;letter-spacing:.2px}
 @media(max-width:800px){.sync-pill{padding:4px 8px;font-size:10px}.sync-pill-label{display:none}}
 
-/* CLOUD SYNC (Supabase) */
+/* CLOUD SYNC */
 .sync-row{margin-top:12px;padding:10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px}
 .sync-status{display:flex;align-items:center;gap:8px;font-size:11px;margin-top:6px}
 .sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
@@ -791,8 +790,8 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
   </div>
   <div class="sync-row" id="syncWrap">
     <div class="start-date-lbl" style="display:flex;align-items:center;justify-content:space-between">
-      <span>&#9729; Cloud Sync (Supabase)</span>
-      <span class="sync-setup-link" onclick="showSyncSetup()">setup help</span>
+      <span>&#9729; Cloud Sync</span>
+      <span><span class="sync-setup-link" onclick="setSyncServerConfig()">server</span> &middot; <span class="sync-setup-link" onclick="showSyncSetup()">help</span></span>
     </div>
     <div class="sync-status" id="syncStatus">
       <div class="sync-dot disconnected"></div>
@@ -1818,20 +1817,58 @@ function loadState() {
   state.profileNames = lsJSON("mk52-profile-names", {});
 }
 
-// ===== SUPABASE CLOUD SYNC =====
-// Default credentials — can be overridden by user via localStorage
-var SUPABASE_URL_DEFAULT = "https://gqvvmtgljxgvjsfxogkk.supabase.co";
-var SUPABASE_ANON_KEY_DEFAULT = "sb_publishable_FpED_HJjlFWfaFkONKWIvw_Xue1nwvy";
+// ===== CLOUD SYNC (Cloudflare Worker + D1) =====
+// The server is the tiny Worker in cloudflare/worker.js. Blobs are encrypted
+// client-side with the PIN; the server stores ciphertext and enforces that
+// writes carry the row's pin_hash. Set the defaults below after deploying
+// (the repo is private, so baking them in is equivalent to the old anon key),
+// or enter them per device via the sidebar "server" link.
+var SYNC_URL_DEFAULT = "";   // e.g. "https://mk52-sync.<your-subdomain>.workers.dev"
+var SYNC_KEY_DEFAULT = "";   // the APP_KEY secret you set with `wrangler secret put APP_KEY`
 
-function getSupabaseUrl() {
-  try { return localStorage.getItem("mk52-sb-url") || SUPABASE_URL_DEFAULT; } catch(e) { return SUPABASE_URL_DEFAULT; }
+function getSyncUrl() {
+  var u = lsGet("mk52-sync-url") || SYNC_URL_DEFAULT;
+  return String(u || "").replace(/\/+$/, "");
 }
-function getSupabaseKey() {
-  try { return localStorage.getItem("mk52-sb-key") || SUPABASE_ANON_KEY_DEFAULT; } catch(e) { return SUPABASE_ANON_KEY_DEFAULT; }
+function getSyncKey() {
+  return lsGet("mk52-sync-key") || SYNC_KEY_DEFAULT;
 }
-function setSupabaseConfig() {
-  var currentUrl = getSupabaseUrl();
-  var currentKey = getSupabaseKey();
+
+// Thin HTTP adapter — the only place that knows the Worker's routes.
+var cloud = {
+  ready: function() { return !!getSyncUrl() && !!getSyncKey(); },
+  _req: function(method, path, body) {
+    var opts = {method: method, headers: {"X-App-Key": getSyncKey()}};
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(getSyncUrl() + path, opts).then(function(res) {
+      return res.text().then(function(txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch(e) {}
+        if (!res.ok) {
+          var err = new Error((data && data.error) || ("HTTP " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  },
+  listRows: function() { return this._req("GET", "/api/data"); },
+  rowMeta: function(profile) { return this._req("GET", "/api/data/" + encodeURIComponent(profile) + "/meta"); },
+  upsert: function(profile, blob, pinHash, updatedAt) {
+    return this._req("PUT", "/api/data/" + encodeURIComponent(profile), {state_blob: blob, pin_hash: pinHash, updated_at: updatedAt});
+  },
+  changePin: function(profile, blob, oldHash, newHash, updatedAt) {
+    return this._req("POST", "/api/data/" + encodeURIComponent(profile) + "/pin", {state_blob: blob, old_pin_hash: oldHash, new_pin_hash: newHash, updated_at: updatedAt});
+  }
+};
+
+function setSyncServerConfig() {
+  var currentUrl = getSyncUrl();
+  var currentKey = getSyncKey();
   var existing = document.getElementById("sbConfigModal");
   if (existing) existing.remove();
   var modal = document.createElement("div");
@@ -1841,57 +1878,46 @@ function setSupabaseConfig() {
   modal.innerHTML =
     '<div class="auth-panel" onclick="event.stopPropagation()">' +
       '<div class="auth-header">' +
-        '<div class="auth-title">Supabase Config</div>' +
+        '<div class="auth-title">Sync Server</div>' +
         '<button class="auth-close" onclick="document.getElementById(\'sbConfigModal\').remove()">&times;</button>' +
       '</div>' +
-      '<form class="auth-form" onsubmit="event.preventDefault();submitSbConfig()">' +
+      '<form class="auth-form" onsubmit="event.preventDefault();submitSyncServerConfig()">' +
         '<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px">' +
-          "Enter your Supabase project URL and anon (publishable) key. Leave blank to restore defaults." +
+          "Enter the Cloudflare Worker URL and the app key you set when deploying (see cloudflare/README.md). Leave blank to restore the built-in defaults." +
         '</div>' +
-        '<label class="auth-label">Project URL</label>' +
-        '<input class="auth-input" type="url" id="sbUrlInput" placeholder="https://xxx.supabase.co" value="' + escAttr(currentUrl) + '">' +
-        '<label class="auth-label" style="margin-top:10px">Anon / Publishable Key</label>' +
-        '<input class="auth-input" type="text" id="sbKeyInput" placeholder="sb_publishable_... or eyJ..." value="' + escAttr(currentKey) + '">' +
+        '<label class="auth-label">Worker URL</label>' +
+        '<input class="auth-input" type="url" id="sbUrlInput" placeholder="https://mk52-sync.example.workers.dev" value="' + escAttr(currentUrl) + '">' +
+        '<label class="auth-label" style="margin-top:10px">App key</label>' +
+        '<input class="auth-input" type="password" id="sbKeyInput" placeholder="APP_KEY secret" value="' + escAttr(currentKey) + '" autocomplete="off">' +
         '<div id="sbConfigError" class="auth-error"></div>' +
         '<button type="submit" class="auth-submit">Save &amp; Reconnect</button>' +
-        '<button type="button" class="auth-alt" onclick="resetSbConfig()">Reset to defaults</button>' +
+        '<button type="button" class="auth-alt" onclick="resetSyncServerConfig()">Reset to defaults</button>' +
       '</form>' +
     '</div>';
   document.body.appendChild(modal);
   setTimeout(function(){ var e = document.getElementById("sbUrlInput"); if (e) e.focus(); }, 50);
 }
-function submitSbConfig() {
-  var url = (document.getElementById("sbUrlInput") || {}).value || "";
-  var key = (document.getElementById("sbKeyInput") || {}).value || "";
+function submitSyncServerConfig() {
+  var url = ((document.getElementById("sbUrlInput") || {}).value || "").trim();
+  var key = ((document.getElementById("sbKeyInput") || {}).value || "").trim();
   var err = document.getElementById("sbConfigError");
-  url = url.trim();
-  key = key.trim();
   if (!url || !key) { if (err) err.textContent = "Both URL and key are required (or clear both + reset)."; return; }
-  if (!/^https?:\/\//.test(url)) { if (err) err.textContent = "URL must start with https:// "; return; }
+  if (!/^https?:\/\//.test(url)) { if (err) err.textContent = "URL must start with https://"; return; }
   try {
-    localStorage.setItem("mk52-sb-url", url);
-    localStorage.setItem("mk52-sb-key", key);
+    localStorage.setItem("mk52-sync-url", url.replace(/\/+$/, ""));
+    localStorage.setItem("mk52-sync-key", key);
   } catch(e) {}
   document.getElementById("sbConfigModal").remove();
-  // Sign out first (since different project = different auth)
-  if (sync.client && sync.user) {
-    sync.client.auth.signOut().then(reinitSync);
-  } else {
-    reinitSync();
-  }
+  reinitSync();
 }
-function resetSbConfig() {
+function resetSyncServerConfig() {
   try {
-    localStorage.removeItem("mk52-sb-url");
-    localStorage.removeItem("mk52-sb-key");
+    localStorage.removeItem("mk52-sync-url");
+    localStorage.removeItem("mk52-sync-key");
   } catch(e) {}
   var m = document.getElementById("sbConfigModal");
   if (m) m.remove();
-  if (sync.client && sync.user) {
-    sync.client.auth.signOut().then(reinitSync);
-  } else {
-    reinitSync();
-  }
+  reinitSync();
 }
 function reinitSync() {
   // Reset state and re-init with new credentials — clear hydrated so next push waits for a pull
@@ -2157,9 +2183,8 @@ function changeSyncPin() {
   // mid-flight OperationError that leaves half the rows re-encrypted.
   sync.status = "syncing"; renderSyncUI();
   showSyncToast("Verifying current PIN against all cloud profiles…", "info", {persist: true});
-  sync.client.from("app_data").select("profile, state_blob").then(function(r) {
-    if (r.error) throw r.error;
-    var rows = (r.data || []).filter(function(row){ return row && row.state_blob && row.profile; });
+  sync.client.listRows().then(function(data) {
+    var rows = (data || []).filter(function(row){ return row && row.state_blob && row.profile; });
     if (!rows.length) {
       dismissSyncToast();
       sync.status = "connected"; renderSyncUI();
@@ -2180,7 +2205,7 @@ function changeSyncPin() {
           "Cannot change PIN — your current session PIN didn't decrypt these profile(s):\n\n  " +
           failed.map(function(f){ return f.profile; }).join("\n  ") +
           "\n\nThose rows are encrypted with a different PIN. Either lock and unlock with the PIN that matches them, " +
-          "or fix the mismatched row(s) directly in the Supabase dashboard (table: app_data) before retrying.\n\n" +
+          "or delete the mismatched row(s) from the sync database (table app_data) before retrying.\n\n" +
           "Nothing was changed."
         );
         return;
@@ -2228,14 +2253,7 @@ function changeSyncPin() {
             if (idx >= encRows.length) return Promise.resolve();
             var row = encRows[idx];
             var rowTs = new Date().toISOString();
-            return sync.client.rpc("change_pin_app_data", {
-              p_profile: row.profile,
-              p_state_blob: row.enc,
-              p_old_pin_hash: row.oldHash,
-              p_new_pin_hash: row.newHash,
-              p_updated_at: rowTs
-            }).then(function(u) {
-              if (u.error) throw u.error;
+            return sync.client.changePin(row.profile, row.enc, row.oldHash, row.newHash, rowTs).then(function() {
               pushed.push(row.profile);
               // The cloud row now carries rowTs; record it so the next auto-push's
               // timestamp guard doesn't treat our own re-encryption as "newer data".
@@ -2304,32 +2322,36 @@ function openSnapshotPicker() {
 }
 
 function syncInit() {
-  if (typeof supabase === "undefined") {
-    setTimeout(syncInit, 800);
+  if (!cloud.ready()) {
+    sync.client = null;
+    sync.status = "disconnected";
+    renderSyncUI();
     return;
   }
   try {
-    sync.client = supabase.createClient(getSupabaseUrl(), getSupabaseKey(), {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-    });
-    sync.user = { id: "anon" };
+    sync.client = cloud;
+    sync.user = { id: "app" };
     sync.status = pinActive() && pinIsCorrect(pinActive()) ? "connected" : "locked";
-    window.addEventListener("online", function() {
-      sync.online = true;
-      if (pinActive() && pinIsCorrect(pinActive())) sync.status = "connected";
-      renderSyncUI();
-      // Back online — if we haven't hydrated yet, pull first. Otherwise flush any pending local changes.
-      if (!sync.hydrated && pinActive() && pinIsCorrect(pinActive())) syncPullAllProfiles();
-      else syncScheduleSave();
-    });
-    window.addEventListener("offline", function() { sync.online = false; sync.status = "offline"; renderSyncUI(); });
+    if (!sync._listeners) {
+      sync._listeners = true;
+      window.addEventListener("online", function() {
+        sync.online = true;
+        if (!sync.client) return;
+        if (pinActive() && pinIsCorrect(pinActive())) sync.status = "connected";
+        renderSyncUI();
+        // Back online — if we haven't hydrated yet, pull first. Otherwise flush any pending local changes.
+        if (!sync.hydrated && pinActive() && pinIsCorrect(pinActive())) syncPullAllProfiles();
+        else syncScheduleSave();
+      });
+      window.addEventListener("offline", function() { sync.online = false; sync.status = "offline"; renderSyncUI(); });
+    }
     renderSyncUI();
     // Auto-pull only if PIN is already in session (e.g., back from a hot reload during same tab)
     if (pinActive() && pinIsCorrect(pinActive())) {
       syncPullAllProfiles();
     }
   } catch(e) {
-    console.error("Supabase init error", e);
+    console.error("Sync init error", e);
     sync.status = "error";
     renderSyncUI();
   }
@@ -2448,17 +2470,16 @@ function syncPush(opts) {
   if (opts.force) {
     guardPromise = Promise.resolve({proceed: true});
   } else {
-    guardPromise = sync.client.from("app_data").select("updated_at").eq("profile", profile).maybeSingle().then(function(res) {
-      if (res.error) return {proceed: true}; // non-blocking — don't fail push on a check error
-      var remoteTs = res.data && res.data.updated_at;
+    guardPromise = sync.client.rowMeta(profile).then(function(meta) {
+      var remoteTs = meta && meta.updated_at;
       var lastKnown = sync.lastPull && sync.lastPull[profile];
       if (remoteTs && lastKnown && remoteTs > lastKnown) {
         return {proceed: false, remoteTs: remoteTs, lastKnown: lastKnown};
       }
       return {proceed: true};
-    });
+    }).catch(function() { return {proceed: true}; }); // non-blocking — don't fail push on a check error
   }
-  guardPromise.then(function(guard) {
+  return guardPromise.then(function(guard) {
     if (!guard.proceed) {
       sync.status = "connected";
       renderSyncUI();
@@ -2472,40 +2493,31 @@ function syncPush(opts) {
     }).then(function(arr) {
       var encBlob = arr[0], pinHash = arr[1];
       var nowIso = new Date().toISOString();
-      // Write goes through upsert_app_data RPC (SECURITY DEFINER) so the server can
-      // enforce: only writes carrying the matching pin_hash succeed. Direct table writes
-      // are blocked by RLS — see migration SQL in v1.22.0 changelog.
-      return sync.client
-        .rpc("upsert_app_data", {
-          p_profile: profile,
-          p_state_blob: encBlob,
-          p_pin_hash: pinHash,
-          p_updated_at: nowIso
-        })
-        .then(function(res) {
-          if (res.error) {
-            console.error("Push error", res.error);
-            sync.status = "error";
-            renderSyncUI();
-            if (!opts.silent) {
-              var msg = res.error.message || "unknown";
-              if (/PIN mismatch/i.test(msg)) {
-                msg = "PIN mismatch — this cloud row was created with a different PIN. Use Change PIN, or fix the row in Supabase directly.";
-              } else if (/function .* does not exist|could not find the function/i.test(msg)) {
-                msg = "Run the v1.22.0 migration SQL in Supabase first — RPC not found.";
-              }
-              showSyncToast("Push failed: " + msg, "error");
-            }
-          } else {
-            sync.lastPull[profile] = nowIso;
-            persistLastPull();
-            setBaseFingerprint(profile, blobFingerprint(blob));
-            sync.lastSync = Date.now();
-            sync.status = "connected";
-            renderSyncUI();
-            if (!opts.silent) showSyncToast("Pushed to cloud", "success");
+      // The Worker enforces that the row's pin_hash matches (409 on mismatch).
+      return sync.client.upsert(profile, encBlob, pinHash, nowIso).then(function() {
+        sync.lastPull[profile] = nowIso;
+        persistLastPull();
+        setBaseFingerprint(profile, blobFingerprint(blob));
+        sync.lastSync = Date.now();
+        sync.status = "connected";
+        renderSyncUI();
+        if (!opts.silent) showSyncToast("Pushed to cloud", "success");
+      }, function(err) {
+        console.error("Push error", err);
+        sync.status = "error";
+        renderSyncUI();
+        if (!opts.silent) {
+          var msg = (err && err.message) || "unknown";
+          if (err && err.status === 409) {
+            msg = "PIN mismatch — this cloud row was created with a different PIN. Use Change PIN, or delete the row from the sync database.";
+          } else if (err && err.status === 401) {
+            msg = "The sync server rejected the app key — check the Sync Server settings (sidebar → server).";
+          } else if (err && err.status === 404) {
+            msg = "Sync server URL looks wrong (404) — check the Sync Server settings (sidebar → server).";
           }
-        });
+          showSyncToast("Push failed: " + msg, "error");
+        }
+      });
     });
   }).catch(function(err) {
     console.error("Push catch", err);
@@ -2533,20 +2545,23 @@ function _doPull() {
   sync.status = "syncing";
   renderSyncUI();
   showSyncToast("Loading from cloud…", "info", {persist: true});
-  return sync.client
-    .from("app_data")
-    .select("profile, state_blob, updated_at")
-    .then(function(res) {
-      if (res.error) throw res.error;
-      var rows = res.data || [];
+  return sync.client.listRows()
+    .then(function(data) {
+      var rows = data || [];
       if (!rows.length) {
-        // Nothing remote yet — cloud is empty so mark hydrated so first push is allowed
+        // Nothing remote yet — cloud is empty so mark hydrated so first push is allowed.
+        // Push the active profile first, then any other profile with local data
+        // (sequentially, so the PIN prompt only ever appears once).
         sync.hydrated = true;
         sync.status = "connected";
         renderSyncUI();
         showSyncToast("No cloud data yet — pushing local", "info");
-        syncPush();
-        return;
+        var chain = syncPush() || Promise.resolve();
+        for (var pk in PROGRAMS) {
+          if (pk === state.profile || !lsGet("mk52-" + pk + "-logs")) continue;
+          (function(prof) { chain = chain.then(function() { return syncPush({silent: true, profile: prof}); }); })(pk);
+        }
+        return chain;
       }
       // Check if any row is encrypted → try default PIN first, prompt on failure
       var anyEncrypted = rows.some(function(r) { return r.state_blob && r.state_blob._encrypted; });
@@ -2611,7 +2626,7 @@ function _doPull() {
         showSyncToast("Wrong PIN — enter the PIN you used to encrypt", "error");
         showPinModal({
           title: "Enter Sync PIN",
-          desc: "Couldn't decrypt cloud data with the current PIN. Enter the PIN you used to encrypt it. If you've truly lost the PIN, your local data is safe — fix or delete the row directly in the Supabase dashboard (table: app_data) and a fresh row will be created on the next sync.",
+          desc: "Couldn't decrypt cloud data with the current PIN. Enter the PIN you used to encrypt it. If you've truly lost the PIN, your local data is safe — fix or delete the row directly in the the sync database dashboard (table: app_data) and a fresh row will be created on the next sync.",
           submitLabel: "Unlock"
         }).then(function(r) {
           sync.pin = r.pin;
@@ -2724,7 +2739,7 @@ function showSyncSetup() {
     "  • Cloud sync requires a PIN (once per session)\n" +
     "  • Without the PIN, visitors can use the app locally but can't push or pull from your cloud\n" +
     "  • PIN expires when you close the tab (stored only in sessionStorage)\n\n" +
-    "The PIN encrypts your cloud data with AES-GCM — even Supabase can't read it.\n\n" +
+    "The PIN encrypts your cloud data with AES-GCM — the server only ever stores ciphertext.\n\n" +
     "Click the sync pill or the 'Unlock Device' button to enter your PIN.";
   alert(msg);
 }
@@ -7047,6 +7062,14 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.47.0",date:"2026-10-03",sections:[
+    {title:"Cloud Sync Moved To Cloudflare",type:"breaking",items:[
+      "Sync now talks to a tiny <strong>Cloudflare Worker + D1</strong> instead of Supabase. Everything you rely on is unchanged: PIN-encrypted blobs, the server-side PIN gate on writes, pull-before-push, the timestamp guard, local snapshots, and the unsynced-changes protection.",
+      "The Supabase SDK script is gone, so the app no longer loads anything from a CDN besides fonts &mdash; offline starts are cleaner and faster.",
+      "<strong>One-time setup:</strong> deploy the Worker (see <code>cloudflare/README.md</code>), then open the sidebar &rarr; Cloud Sync &rarr; <strong>server</strong> and enter the Worker URL and app key (or bake them into the defaults in <code>index.html</code>). On first unlock the cloud is empty, so this device pushes every profile it has locally &mdash; do that from the device with your latest data.",
+      "Deploying from a terminal: <code>npx wrangler login</code>, <code>npx wrangler d1 create mk52-sync</code>, paste the id into <code>cloudflare/wrangler.toml</code>, run the schema, set the <code>APP_KEY</code> secret, <code>npx wrangler deploy</code>. A local stand-in (<code>node cloudflare/dev-server.mjs</code>) runs the same Worker on your Mac for testing."
+    ]}
+  ]},
   {ver:"1.46.1",date:"2026-10-03",sections:[
     {title:"Fix: Summary Tiles And Key-Lift Charts Use The Same History",type:"fix",items:[
       "Logged Sessions, Exercises Tracked and PRs Set now come from the same per-exercise history as the cards (an exercise run on two days counts once; note-only entries don't count as sessions). The Key Lifts and Est. 1RM charts likewise follow each lift across every day it was run on."
@@ -8244,8 +8267,8 @@ document.addEventListener("keydown", function(e) {
   if (next) { next.focus(); if (next.select) next.select(); }
   else t.blur();
 });
-// Supabase cloud sync init — wait briefly for SDK to load
-setTimeout(syncInit, 600);
+// Cloud sync init (no SDK to wait for — plain fetch against the Worker)
+syncInit();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }

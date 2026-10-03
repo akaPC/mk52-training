@@ -1,0 +1,12 @@
+name = "mk52-sync"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Created with:  npx wrangler d1 create mk52-sync
+# then paste the database_id it prints below.
+[[d1_databases]]
+binding = "DB"
+database_name = "mk52-sync"
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# Secret (not in this file):  npx wrangler secret put APP_KEY
