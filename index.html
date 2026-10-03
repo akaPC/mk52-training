@@ -2574,7 +2574,7 @@ function _doPull() {
           renderSyncUI();
           render();
           if (conflicts.length) {
-            showSyncToast("Cloud had newer data. Your unsynced local changes (" + conflicts.map(getProfileName).join(", ") + ") were saved as a snapshot — see Restore snapshot in the sidebar.", "error", {persist: true});
+            showSyncToast("Cloud had newer data. Your unsynced local changes (" + conflicts.map(function(cp){ return escAttr(getProfileName(cp)); }).join(", ") + ") were saved as a snapshot — see Restore snapshot in the sidebar.", "error", {persist: true});
           } else {
             showSyncToast("Loaded " + rows.length + " profile" + (rows.length === 1 ? "" : "s") + " from cloud", "success");
           }
@@ -2996,7 +2996,7 @@ function withActivityVideo(text) {
 
 // ===== HELPERS =====
 function escAttr(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 function getPhase(week) {
@@ -3138,12 +3138,12 @@ function renderSidebar() {
   var tw = totalWorkoutsDone();
 
   // Profile switcher
-  document.getElementById("sidebarTitle").innerHTML = '<span style="cursor:pointer" onclick="promptRenameProfile(\'' + state.profile + '\')" title="Tap to rename">' + getProfileName(state.profile).toUpperCase() + "'S PROGRAM <span style=\"font-size:11px;color:var(--text2);font-weight:400\">&#9998;</span></span>";
+  document.getElementById("sidebarTitle").innerHTML = '<span style="cursor:pointer" onclick="promptRenameProfile(\'' + state.profile + '\')" title="Tap to rename">' + escAttr(getProfileName(state.profile).toUpperCase()) + "'S PROGRAM <span style=\"font-size:11px;color:var(--text2);font-weight:400\">&#9998;</span></span>";
   document.getElementById("sidebarSub").textContent = prog.subtitle;
   var pnav = '';
   for (var pk in PROGRAMS) {
     var cls = pk === state.profile ? " active" : "";
-    pnav += '<button class="nav-btn' + cls + '" onclick="switchProfile(\'' + pk + '\')" oncontextmenu="event.preventDefault();promptRenameProfile(\'' + pk + '\')">' + getProfileName(pk) + '</button>';
+    pnav += '<button class="nav-btn' + cls + '" onclick="switchProfile(\'' + pk + '\')" oncontextmenu="event.preventDefault();promptRenameProfile(\'' + pk + '\')">' + escAttr(getProfileName(pk)) + '</button>';
   }
   document.getElementById("profileNav").innerHTML = pnav;
 
@@ -3869,21 +3869,21 @@ function renderProgress() {
       var bw = bsWeeks[i];
       var bd = state.bodyStats[bw];
       h += '<tr><td>W' + bw + '</td>';
-      h += '<td>' + (bd.date || '—') + '</td>';
-      h += '<td>' + (bd.weight || '—') + '</td>';
-      h += '<td>' + (bd.bodyfat || '—') + '</td>';
-      h += '<td>' + (bd.fatmass || '—') + '</td>';
-      h += '<td>' + (bd.muscle || '—') + '</td>';
-      h += '<td>' + (bd.skmuscle || '—') + '</td>';
-      h += '<td>' + (bd.water || '—') + '</td>';
-      h += '<td>' + (bd.visceral || '—') + '</td>';
-      h += '<td>' + (bd.bmi || '—') + '</td>';
-      h += '<td>' + (bd.bmr || '—') + '</td>';
-      h += '<td>' + (bd.metage || '—') + '</td>';
-      h += '<td>' + (bd.waist || '—') + '</td>';
-      h += '<td>' + (bd.chest || '—') + '</td>';
-      h += '<td>' + (bd.arms || '—') + '</td>';
-      h += '<td>' + (bd.thighs || '—') + '</td>';
+      h += '<td>' + escAttr(bd.date || '—') + '</td>';
+      h += '<td>' + escAttr(bd.weight || '—') + '</td>';
+      h += '<td>' + escAttr(bd.bodyfat || '—') + '</td>';
+      h += '<td>' + escAttr(bd.fatmass || '—') + '</td>';
+      h += '<td>' + escAttr(bd.muscle || '—') + '</td>';
+      h += '<td>' + escAttr(bd.skmuscle || '—') + '</td>';
+      h += '<td>' + escAttr(bd.water || '—') + '</td>';
+      h += '<td>' + escAttr(bd.visceral || '—') + '</td>';
+      h += '<td>' + escAttr(bd.bmi || '—') + '</td>';
+      h += '<td>' + escAttr(bd.bmr || '—') + '</td>';
+      h += '<td>' + escAttr(bd.metage || '—') + '</td>';
+      h += '<td>' + escAttr(bd.waist || '—') + '</td>';
+      h += '<td>' + escAttr(bd.chest || '—') + '</td>';
+      h += '<td>' + escAttr(bd.arms || '—') + '</td>';
+      h += '<td>' + escAttr(bd.thighs || '—') + '</td>';
       h += '</tr>';
     }
     h += '</tbody></table></div>';
@@ -4077,7 +4077,7 @@ function renderProgress() {
         h += '<td><span class="phase-dot-sm" style="background:' + phase.color + '"></span>' + phase.name + '</td>';
         h += '<td>' + (e.weight ? e.weight + ' ' + unit : '—') + (isPR ? ' ★' : '') + '</td>';
         h += '<td>' + (e.reps || '—') + '</td>';
-        h += '<td>' + (e.note || '—') + '</td>';
+        h += '<td>' + escAttr(e.note || '—') + '</td>';
         h += '</tr>';
       }
       h += '</tbody></table></div></div>';
@@ -6902,6 +6902,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.41.5",date:"2026-10-03",sections:[
+    {title:"Hardening: Escape Imported Text In The Sidebar And Progress Tables",type:"fix",items:[
+      "Profile names, exercise notes in the history table, and body-stat values are now HTML-escaped before display. These can arrive from a JSON import, a cloud blob, or AI scan extraction, so a stray <code>&lt;</code> could previously break the layout or run as markup."
+    ]}
+  ]},
   {ver:"1.41.4",date:"2026-10-03",sections:[
     {title:"Fix: Exercises Tracked / PRs Set Counted Wrong",type:"fix",items:[
       "The Progress summary tiles split log keys on every dash, so exercises whose ids contain dashes (nearly all of them, e.g. <code>bb-squat</code> and <code>bb-front-squat</code>) were merged into one. The counts are now per exercise."
