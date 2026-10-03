@@ -4404,7 +4404,7 @@ function showSavedHint(panel) {
   if (!badge) {
     badge = document.createElement("span");
     badge.className = "autosave-hint";
-    badge.textContent = "&#10003; Saved".replace("&#10003;", "\u2713");
+    badge.textContent = "\u2713 Saved";
     host.insertBefore(badge, host.firstChild);
   }
   badge.style.opacity = "1";
@@ -6494,6 +6494,7 @@ document.addEventListener("pointerdown", markSessionActivity, true);
 document.addEventListener("input", function(e) {
   var id = (e.target && e.target.id) || "";
   if (/^log-(w|r)-/.test(id) && e.target.value) autoStartSession();
+  if (/^log-/.test(id)) markPanelTouched(e.target); // first keystroke = flush-on-render eligible
   markSessionActivity();
 }, true);
 
