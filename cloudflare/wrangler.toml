@@ -2,6 +2,14 @@ name = "mk52-sync"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
+# Serve the app itself (index.html, sw.js, manifest.json) from the repo root as
+# static assets. Anything that isn't a static file (i.e. /api/*) reaches worker.js.
+# ../.assetsignore keeps .git, cloudflare/ and notes out of the upload.
+[assets]
+directory = "../"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+
 # Created with:  npx wrangler d1 create mk52-sync
 # then paste the database_id it prints below.
 [[d1_databases]]

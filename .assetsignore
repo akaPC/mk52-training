@@ -1,0 +1,13 @@
+# Files the Cloudflare Worker must NOT upload as static assets
+# (the assets directory is the repo root — see cloudflare/wrangler.toml)
+.git
+.git/**
+.gitignore
+.claude
+.claude/**
+.DS_Store
+cloudflare
+cloudflare/**
+CLAUDE.md
+package-lock.json
+.assetsignore

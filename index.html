@@ -7062,6 +7062,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.47.1",date:"2026-10-03",sections:[
+    {title:"The App Is Now Served From The Sync Worker",type:"feat",items:[
+      "The same Cloudflare Worker that stores your sync data now serves the app itself at <strong>https://mk52-sync.optivmike.workers.dev/</strong>. Open that URL on each device and add it to your home screen; every push to the repo followed by <code>npx wrangler deploy</code> updates it.",
+      "App and sync API share one origin, so there are no cross-origin requests at all. The service worker keeps working offline exactly as before."
+    ]}
+  ]},
   {ver:"1.47.0",date:"2026-10-03",sections:[
     {title:"Cloud Sync Moved To Cloudflare",type:"breaking",items:[
       "Sync now talks to a tiny <strong>Cloudflare Worker + D1</strong> instead of Supabase. Everything you rely on is unchanged: PIN-encrypted blobs, the server-side PIN gate on writes, pull-before-push, the timestamp guard, local snapshots, and the unsynced-changes protection.",

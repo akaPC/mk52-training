@@ -46,6 +46,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
     const key = request.headers.get("X-App-Key") || "";
     if (!env.APP_KEY) return json({ error: "server has no APP_KEY secret configured" }, 500);
     if (key !== env.APP_KEY) return json({ error: "unauthorized" }, 401);
