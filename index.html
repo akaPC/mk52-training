@@ -3772,6 +3772,86 @@ function renderOverview() {
   document.getElementById("content").innerHTML = h;
 }
 
+// ---- Log-derived history helpers (Progress view) ----
+function parseLogKey(k) {
+  var a = k.indexOf("-"); if (a < 0) return null;
+  var b = k.indexOf("-", a + 1); if (b < 0) return null;
+  var w = parseInt(k.slice(0, a), 10), d = parseInt(k.slice(a + 1, b), 10);
+  if (isNaN(w) || isNaN(d)) return null;
+  return {week: w, day: d, exId: k.slice(b + 1)};
+}
+// Name/meta for an exercise id: the live day lists first (swaps applied), then the DB.
+function lookupExerciseMeta(exId) {
+  for (var d = 0; d < NUM_DAYS; d++) {
+    for (var e = 0; e < DAYS[d].exercises.length; e++) {
+      var ex = DAYS[d].exercises[e];
+      if (ex.id === exId) return {name: ex.name, muscles: ex.muscles || "", type: ex.type || "", order: d * 100 + e};
+    }
+  }
+  for (var i = 0; i < EXERCISE_DB.length; i++) {
+    if (EXERCISE_DB[i].id === exId) return {name: EXERCISE_DB[i].n, muscles: EXERCISE_DB[i].m || "", type: EXERCISE_DB[i].t || "", order: 100000};
+  }
+  return {name: exId, muscles: "", type: "", order: 100000};
+}
+function logBestReps(log) {
+  var best = 0;
+  if (log.sets && log.sets.length) {
+    for (var i = 0; i < log.sets.length; i++) { var r = parseInt(log.sets[i].reps, 10) || 0; if (r > best) best = r; }
+  } else if (log.reps) {
+    var arr = String(log.reps).split(/[,\s]+/);
+    for (var j = 0; j < arr.length; j++) { var v = parseInt(arr[j], 10) || 0; if (v > best) best = v; }
+  }
+  return best;
+}
+// One entry per exercise id with every logged session (any week, any day),
+// ordered like the current day templates, then anything no longer in them.
+function buildLogHistory() {
+  var map = {};
+  for (var k in state.logs) {
+    if (!state.logs.hasOwnProperty(k)) continue;
+    var pk = parseLogKey(k); if (!pk) continue;
+    var log = state.logs[k]; if (!log) continue;
+    var val = parseFloat(log.weight) || 0;
+    var hasSets = false;
+    if (log.sets) for (var si = 0; si < log.sets.length; si++) { if (log.sets[si].weight || log.sets[si].reps) { hasSets = true; break; } }
+    if (!val && !hasSets && !log.reps) continue; // note-only entry
+    var m = map[pk.exId];
+    if (!m) {
+      var meta = lookupExerciseMeta(pk.exId);
+      m = map[pk.exId] = {id: pk.exId, name: meta.name, muscles: meta.muscles, type: meta.type, order: meta.order, days: {}, entries: []};
+    }
+    m.days[pk.day] = 1;
+    m.entries.push({week: pk.week, day: pk.day, weight: val, reps: log.reps || "", note: log.note || "", bestReps: logBestReps(log)});
+  }
+  var out = [];
+  for (var id in map) {
+    map[id].entries.sort(function(a, b) { return (a.week - b.week) || (a.day - b.day); });
+    out.push(map[id]);
+  }
+  out.sort(function(a, b) { return (a.order - b.order) || a.name.localeCompare(b.name); });
+  return out;
+}
+// Total lifted volume per program week (index 0 = week 1) from every log.
+function weeklyVolumes() {
+  var vols = [];
+  for (var i = 0; i < 52; i++) vols.push(0);
+  for (var k in state.logs) {
+    if (!state.logs.hasOwnProperty(k)) continue;
+    var pk = parseLogKey(k);
+    if (!pk || pk.week < 1 || pk.week > 52) continue;
+    var vl = state.logs[k]; if (!vl) continue;
+    var vol = 0;
+    if (vl.sets && vl.sets.length) {
+      for (var s = 0; s < vl.sets.length; s++) vol += (parseFloat(vl.sets[s].weight) || 0) * (parseInt(vl.sets[s].reps, 10) || 0);
+    } else if (vl.weight && vl.reps) {
+      var rArr = String(vl.reps).split(/[,\s]+/);
+      for (var r = 0; r < rArr.length; r++) vol += (parseFloat(vl.weight) || 0) * (parseInt(rArr[r], 10) || 0);
+    }
+    vols[pk.week - 1] += vol;
+  }
+  return vols;
+}
+
 function renderProgress() {
   var h = '';
 
@@ -3964,32 +4044,10 @@ function renderProgress() {
   // Search
   h += '<input class="progress-search" type="text" id="progressSearchInput" placeholder="Search exercises..." value="' + escAttr(progressSearch) + '" oninput="progressSearch=this.value;filterProgressEx()">';
 
-  // Weekly volume chart
-  var weekVolumes = [];
+  // Weekly volume — every logged set, whichever day/template it came from
+  var weekVolumes = weeklyVolumes();
   var maxVol = 0;
-  for (var vw = 1; vw <= 52; vw++) {
-    var vol = 0;
-    for (var vd = 0; vd < NUM_DAYS; vd++) {
-      for (var ve = 0; ve < DAYS[vd].exercises.length; ve++) {
-        var vk = vw + "-" + vd + "-" + DAYS[vd].exercises[ve].id;
-        var vl = state.logs[vk];
-        if (vl && vl.sets) {
-          for (var vs = 0; vs < vl.sets.length; vs++) {
-            var vwt = parseFloat(vl.sets[vs].weight) || 0;
-            var vr = parseInt(vl.sets[vs].reps, 10) || 0;
-            vol += vwt * vr;
-          }
-        } else if (vl && vl.weight && vl.reps) {
-          var rArr = vl.reps.split(/[,\s]+/);
-          for (var ri = 0; ri < rArr.length; ri++) {
-            vol += (parseFloat(vl.weight) || 0) * (parseInt(rArr[ri], 10) || 0);
-          }
-        }
-      }
-    }
-    weekVolumes.push(vol);
-    if (vol > maxVol) maxVol = vol;
-  }
+  for (var vw = 0; vw < 52; vw++) if (weekVolumes[vw] > maxVol) maxVol = weekVolumes[vw];
   if (maxVol > 0) {
     h += '<div class="volume-card"><div class="volume-title">Weekly Volume (lbs)</div>';
     h += '<div class="volume-bars">';
@@ -4003,109 +4061,86 @@ function renderProgress() {
     h += '</div></div>';
   }
 
-  var daysToShow = state.progressDay === -1 ? Array.from({length:NUM_DAYS},function(_,i){return i}) : [state.progressDay];
-  var hasAny = false;
+  // Per-exercise history — built from the logs themselves, so swapped, added,
+  // removed and moved-between-days exercises all keep one continuous history.
+  var hist = buildLogHistory();
+  var hasAny = hist.length > 0;
 
   h += '<div class="progress-grid-desktop">';
-  for (var di = 0; di < daysToShow.length; di++) {
-    var dayIdx = daysToShow[di];
-    var day = DAYS[dayIdx];
+  for (var hi = 0; hi < hist.length; hi++) {
+    var hx = hist[hi];
+    if (state.progressDay !== -1 && !hx.days[state.progressDay]) continue;
+    var entries = hx.entries;
+    var maxVal = 0;
+    for (var j = 0; j < entries.length; j++) if (entries[j].weight > maxVal) maxVal = entries[j].weight;
 
-    for (var ei = 0; ei < day.exercises.length; ei++) {
-      var ex = day.exercises[ei];
-      // (Search filtering happens in place via filterProgressEx(), not here.)
-      var entries = [];
-      var maxVal = 0;
-      for (var w = 1; w <= 52; w++) {
-        var key = w + "-" + dayIdx + "-" + ex.id;
-        if (state.logs[key]) {
-          var val = parseFloat(state.logs[key].weight) || 0;
-          var logData = state.logs[key];
-          // Get best reps for e1rm (use first set reps or summary reps)
-          var bestReps = 0;
-          if (logData.sets && logData.sets.length) {
-            for (var si = 0; si < logData.sets.length; si++) {
-              var sr = parseInt(logData.sets[si].reps, 10) || 0;
-              if (sr > bestReps) bestReps = sr;
-            }
-          } else if (logData.reps) {
-            var rpArr = logData.reps.split(/[,\s]+/);
-            for (var ri = 0; ri < rpArr.length; ri++) {
-              var rv = parseInt(rpArr[ri], 10) || 0;
-              if (rv > bestReps) bestReps = rv;
-            }
-          }
-          entries.push({week: w, weight: val, reps: logData.reps || "", note: logData.note || "", bestReps: bestReps});
-          if (val > maxVal) maxVal = val;
-        }
-      }
-      if (entries.length === 0) continue;
-      hasAny = true;
+    // Find PR
+    var prWeek = 0, prDay = -1, prVal = 0, bestE1RM = 0;
+    for (var j = 0; j < entries.length; j++) {
+      if (entries[j].weight > prVal) { prVal = entries[j].weight; prWeek = entries[j].week; prDay = entries[j].day; }
+      var e1 = calcE1RM(entries[j].weight, entries[j].bestReps);
+      if (e1 > bestE1RM) bestE1RM = e1;
+    }
 
-      // Find PR
-      var prWeek = 0, prVal = 0, bestE1RM = 0;
+    var isCardio = hx.type === "cardio";
+    var unit = isCardio ? "min" : "lbs";
+    var dayLabels = [];
+    for (var dk in hx.days) dayLabels.push(DAYS[dk] ? DAYS[dk].short : "D" + (parseInt(dk, 10) + 1));
+    var dayStr = dayLabels.join(" &middot; ");
+
+    h += '<div class="progress-ex" data-name="' + escAttr((hx.name + ' ' + dayLabels.join(' ') + ' ' + hx.muscles).toLowerCase()) + '">';
+    h += '<div class="progress-ex-header">';
+    h += '<div class="progress-ex-name">' + escAttr(hx.name) + '</div>';
+    h += '<div class="progress-ex-meta">' + dayStr + (hx.muscles ? ' &middot; ' + escAttr(hx.muscles) : '') + ' &middot; ' + entries.length + ' session' + (entries.length !== 1 ? 's' : '') + '</div>';
+    h += '</div>';
+    if (prVal > 0) {
+      h += '<div class="progress-pr">PR: ' + prVal + ' ' + unit + ' &middot; Week ' + prWeek + ' (' + getPhase(prWeek).name + ')</div>';
+    }
+    if (!isCardio && bestE1RM > 0) {
+      h += '<div class="progress-e1rm">Est. 1RM: ' + bestE1RM + ' lbs</div>';
+    }
+
+    // Mini chart
+    if (entries.length > 1 && maxVal > 0) {
+      h += '<div class="progress-chart">';
       for (var j = 0; j < entries.length; j++) {
-        if (entries[j].weight > prVal) { prVal = entries[j].weight; prWeek = entries[j].week; }
-        var e1 = calcE1RM(entries[j].weight, entries[j].bestReps);
-        if (e1 > bestE1RM) bestE1RM = e1;
+        var e = entries[j];
+        var pct = Math.max(Math.round((e.weight / maxVal) * 100), 4);
+        var phase = getPhase(e.week);
+        h += '<div class="progress-chart-bar" style="height:' + pct + '%;background:' + phase.color + '" data-tip="W' + e.week + '\u00b7D' + (e.day + 1) + ': ' + e.weight + unit + '"></div>';
       }
-
-      var isCardio = ex.type === "cardio";
-      var unit = isCardio ? "min" : "lbs";
-
-      h += '<div class="progress-ex" data-name="' + escAttr((ex.name + ' ' + day.short + ' ' + ex.muscles).toLowerCase()) + '">';
-      h += '<div class="progress-ex-header">';
-      h += '<div class="progress-ex-name">' + ex.name + '</div>';
-      h += '<div class="progress-ex-meta">' + day.short + ' &middot; ' + ex.muscles + '</div>';
       h += '</div>';
-      if (prVal > 0) {
-        h += '<div class="progress-pr">PR: ' + prVal + ' ' + unit + ' &middot; Week ' + prWeek + ' (' + getPhase(prWeek).name + ')</div>';
-      }
-      if (!isCardio && bestE1RM > 0) {
-        h += '<div class="progress-e1rm">Est. 1RM: ' + bestE1RM + ' lbs</div>';
-      }
+    }
 
-      // Mini chart
-      if (entries.length > 1 && maxVal > 0) {
-        h += '<div class="progress-chart">';
-        for (var j = 0; j < entries.length; j++) {
-          var e = entries[j];
-          var pct = maxVal > 0 ? Math.max(Math.round((e.weight / maxVal) * 100), 4) : 4;
-          var phase = getPhase(e.week);
-          h += '<div class="progress-chart-bar" style="height:' + pct + '%;background:' + phase.color + '" data-tip="W' + e.week + ': ' + e.weight + unit + '"></div>';
-        }
+    // First-to-latest comparison
+    if (!isCardio && entries.length > 1) {
+      var first = entries[0], last = entries[entries.length - 1];
+      if (first.weight > 0 && last.weight > 0 && first.weight !== last.weight) {
+        var change = last.weight - first.weight;
+        var changePct = Math.round((change / first.weight) * 100);
+        var changeColor = change > 0 ? "var(--green)" : "var(--accent)";
+        h += '<div style="font-size:12px;color:' + changeColor + ';margin:4px 8px">';
+        h += (change > 0 ? "&#9650; +" : "&#9660; ") + change + ' ' + unit + ' (' + (change > 0 ? "+" : "") + changePct + '%) from W' + first.week + ' to W' + last.week;
         h += '</div>';
       }
-
-      // Phase comparison
-      if (!isCardio && entries.length > 1) {
-        var first = entries[0], last = entries[entries.length - 1];
-        if (first.weight > 0 && last.weight > 0 && first.weight !== last.weight) {
-          var change = last.weight - first.weight;
-          var changePct = Math.round((change / first.weight) * 100);
-          var changeColor = change > 0 ? "var(--green)" : "var(--accent)";
-          h += '<div style="font-size:12px;color:' + changeColor + ';margin:4px 8px">';
-          h += (change > 0 ? "&#9650; +" : "&#9660; ") + change + ' ' + unit + ' (' + (change > 0 ? "+" : "") + changePct + '%) from W' + first.week + ' to W' + last.week;
-          h += '</div>';
-        }
-      }
-
-      // History table
-      h += '<div class="table-scroll"><table class="progress-table"><thead><tr><th>Week</th><th>Phase</th><th>' + (isCardio ? 'Duration' : 'Weight') + '</th><th>' + (isCardio ? 'Intervals' : 'Reps') + '</th><th>Note</th></tr></thead><tbody>';
-      for (var j = entries.length - 1; j >= 0; j--) {
-        var e = entries[j];
-        var phase = getPhase(e.week);
-        var isPR = (e.week === prWeek && prVal > 0);
-        h += '<tr class="' + (isPR ? 'pr-row' : '') + '">';
-        h += '<td>W' + e.week + '</td>';
-        h += '<td><span class="phase-dot-sm" style="background:' + phase.color + '"></span>' + phase.name + '</td>';
-        h += '<td>' + (e.weight ? e.weight + ' ' + unit : '—') + (isPR ? ' ★' : '') + '</td>';
-        h += '<td>' + (e.reps || '—') + '</td>';
-        h += '<td>' + escAttr(e.note || '—') + '</td>';
-        h += '</tr>';
-      }
-      h += '</tbody></table></div></div>';
     }
+
+    // History table (newest first)
+    h += '<div class="table-scroll"><table class="progress-table"><thead><tr><th>Week</th><th>Day</th><th>Phase</th><th>' + (isCardio ? 'Duration' : 'Weight') + '</th><th>' + (isCardio ? 'Intervals' : 'Reps') + '</th><th>Note</th></tr></thead><tbody>';
+    for (var j = entries.length - 1; j >= 0; j--) {
+      var e = entries[j];
+      var phase = getPhase(e.week);
+      var isPR = (e.week === prWeek && e.day === prDay && prVal > 0);
+      h += '<tr class="' + (isPR ? 'pr-row' : '') + '">';
+      h += '<td>W' + e.week + '</td>';
+      h += '<td>' + (DAYS[e.day] ? DAYS[e.day].short : 'D' + (e.day + 1)) + '</td>';
+      h += '<td><span class="phase-dot-sm" style="background:' + phase.color + '"></span>' + phase.name + '</td>';
+      h += '<td>' + (e.weight ? e.weight + ' ' + unit : '\u2014') + (isPR ? ' \u2605' : '') + '</td>';
+      h += '<td>' + escAttr(e.reps || '\u2014') + '</td>';
+      h += '<td>' + escAttr(e.note || '\u2014') + '</td>';
+      h += '</tr>';
+    }
+    h += '</tbody></table></div></div>';
   }
 
   h += '</div>';
@@ -6919,23 +6954,10 @@ function initProgressCharts() {
   if (waistData.length > 0) bsSeries.push({label:'Waist (in)',color:'#4a9eff',data:waistData});
   if (bsSeries.length > 0) drawLineChart('chartBodyComp', {series:bsSeries, phases:phases});
 
-  // Volume line chart
+  // Volume line chart (all logs)
   var volData = [];
-  for (var w = 1; w <= 52; w++) {
-    var vol = 0;
-    for (var d = 0; d < NUM_DAYS; d++) {
-      for (var e = 0; e < DAYS[d].exercises.length; e++) {
-        var vk = w + '-' + d + '-' + DAYS[d].exercises[e].id;
-        var vl = state.logs[vk];
-        if (vl && vl.sets) {
-          for (var s = 0; s < vl.sets.length; s++) {
-            vol += (parseFloat(vl.sets[s].weight)||0) * (parseInt(vl.sets[s].reps,10)||0);
-          }
-        }
-      }
-    }
-    if (vol > 0) volData.push({x:w, y:vol});
-  }
+  var wv = weeklyVolumes();
+  for (var w = 1; w <= 52; w++) if (wv[w - 1] > 0) volData.push({x: w, y: wv[w - 1]});
   if (volData.length > 0) drawLineChart('chartVolume', {series:[{label:'Total Volume',color:'#2ecc7a',data:volData,area:true}], phases:phases});
 }
 
@@ -7014,6 +7036,13 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.45.0",date:"2026-10-03",sections:[
+    {title:"Exercise History Follows The Exercise Everywhere",type:"feat",items:[
+      "Progress cards are now built from your <strong>logs</strong> instead of the current day templates. An exercise you swapped out, removed, added, or moved to another day keeps one continuous history card, with a Day column in its table and the days it's been run on in its header.",
+      "The Weekly Volume chart and bars now add up <em>every</em> logged set, not just those matching today's templates.",
+      "The day filter buttons show exercises that have ever been logged on that day."
+    ]}
+  ]},
   {ver:"1.44.0",date:"2026-10-03",sections:[
     {title:"One-Tap Jump To This Week",type:"feat",items:[
       "When you're viewing a week other than the one your start date says it is, a slim banner above the week strip (and the sidebar hint) now offers <strong>Jump to Week N</strong>. It lands on the first day of that week you haven't finished yet."
