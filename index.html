@@ -6978,6 +6978,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.43.0",date:"2026-10-03",sections:[
+    {title:"Keyboard Flow For Set Entry",type:"feat",items:[
+      "Pressing <strong>Enter / Next</strong> in a weight box jumps to that set's reps, and from reps to the next set's weight; on the last set it closes the keyboard. Weight fields open the decimal keypad and reps the number pad on iOS."
+    ]}
+  ]},
   {ver:"1.42.0",date:"2026-10-03",sections:[
     {title:"Sets Save Themselves As You Log",type:"feat",items:[
       "Weight, reps and RPE now <strong>persist the moment you leave the field</strong> (or pick an RPE, copy the previous set, clear RPEs, or save a note). A small <strong>&#10003; Saved</strong> flashes next to the buttons. You no longer lose typed numbers by tapping the completion circle, switching days, or closing the panel mid-entry.",
@@ -8130,6 +8135,22 @@ document.addEventListener("keydown", function(e) {
     e.preventDefault();
     t.click();
   }
+});
+// Enter in a set field jumps weight → reps → next set's weight; on the last
+// field it dismisses the keyboard (the change event then autosaves).
+document.addEventListener("keydown", function(e) {
+  if (e.key !== "Enter") return;
+  var t = e.target;
+  if (!t || !t.classList || !t.classList.contains("set-input")) return;
+  var m = /^log-(w|r)-(\d+)-(\d+)$/.exec(t.id || "");
+  if (!m) return;
+  e.preventDefault();
+  var idx = m[2], sIdx = parseInt(m[3], 10);
+  var next = m[1] === "w"
+    ? document.getElementById("log-r-" + idx + "-" + sIdx)
+    : document.getElementById("log-w-" + idx + "-" + (sIdx + 1));
+  if (next) { next.focus(); if (next.select) next.select(); }
+  else t.blur();
 });
 // Supabase cloud sync init — wait briefly for SDK to load
 setTimeout(syncInit, 600);
