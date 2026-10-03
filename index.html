@@ -1823,11 +1823,17 @@ function loadState() {
 // writes carry the row's pin_hash. Set the defaults below after deploying
 // (the repo is private, so baking them in is equivalent to the old anon key),
 // or enter them per device via the sidebar "server" link.
-var SYNC_URL_DEFAULT = "https://mk52-sync.optivmike.workers.dev";
+var SYNC_URL_DEFAULT = "https://mikewo.com";   // the Worker serves both the app and /api/*
 var SYNC_KEY_DEFAULT = "";   // deliberately not committed — enter the APP_KEY once per device via sidebar → Cloud Sync → server
 
+// Server URL: per-device override, else the page's own origin when it is served
+// by the Worker over https (same-origin, no CORS), else the public default.
 function getSyncUrl() {
-  var u = lsGet("mk52-sync-url") || SYNC_URL_DEFAULT;
+  var u = lsGet("mk52-sync-url");
+  if (!u) {
+    var sameOrigin = (location.protocol === "https:" && location.hostname && location.hostname !== "localhost");
+    u = sameOrigin ? location.origin : SYNC_URL_DEFAULT;
+  }
   return String(u || "").replace(/\/+$/, "");
 }
 function getSyncKey() {
@@ -7062,6 +7068,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.47.2",date:"2026-10-03",sections:[
+    {title:"mikewo.com Now Runs The New Build",type:"feat",items:[
+      "<strong>https://mikewo.com</strong> is served by the sync Worker, so the app and its sync API live on one origin. The app calls the API on whatever https host it was loaded from, falling back to mikewo.com when opened some other way.",
+      "Nothing to reinstall: the existing home-screen app at mikewo.com picks up the new version on its next launch. Enter the app key once (sidebar &rarr; Cloud Sync &rarr; server) and unlock with your PIN."
+    ]}
+  ]},
   {ver:"1.47.1",date:"2026-10-03",sections:[
     {title:"The App Is Now Served From The Sync Worker",type:"feat",items:[
       "The same Cloudflare Worker that stores your sync data now serves the app itself at <strong>https://mk52-sync.optivmike.workers.dev/</strong>. Open that URL on each device and add it to your home screen; every push to the repo followed by <code>npx wrangler deploy</code> updates it.",

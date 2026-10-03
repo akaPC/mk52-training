@@ -2,6 +2,9 @@ name = "mk52-sync"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
+# Custom domain (the zone is on this Cloudflare account); workers.dev stays enabled too.
+routes = [{ pattern = "mikewo.com", custom_domain = true }]
+
 # Serve the app itself (index.html, sw.js, manifest.json) from the repo root as
 # static assets. Anything that isn't a static file (i.e. /api/*) reaches worker.js.
 # ../.assetsignore keeps .git, cloudflare/ and notes out of the upload.
