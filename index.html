@@ -3672,23 +3672,23 @@ function renderWorkout() {
       }
     }
     h += '<div class="ex-detail-map">' + buildMuscleMap(exHL) + '</div>';
-    // Gather history for this exercise across all weeks
+    // Gather history for this exercise across every week AND every day it was
+    // run on (same source of truth as the "Last time" prefill), so moving an
+    // exercise between days doesn't split its Best / Est. 1RM / session count.
     var histBest = 0, histBestWeek = 0, histBestE1RM = 0, histCount = 0;
     var recentWeeks = [];
-    for (var hw = 1; hw <= 52; hw++) {
-      var hk = hw + "-" + state.day + "-" + ex.id;
-      var hl = state.logs[hk];
-      if (hl && hl.sets && hl.sets.length) {
-        histCount++;
-        for (var hs = 0; hs < hl.sets.length; hs++) {
-          var hw2 = parseFloat(hl.sets[hs].weight) || 0;
-          var hr2 = parseInt(hl.sets[hs].reps) || 0;
-          if (hw2 > histBest) { histBest = hw2; histBestWeek = hw; }
-          var e1 = calcE1RM(hw2, hr2);
-          if (e1 > histBestE1RM) histBestE1RM = e1;
-        }
-        if (hw < state.week) recentWeeks.push({week: hw, log: hl});
+    var exHist = getExerciseHistory(ex.id);
+    for (var hi = 0; hi < exHist.length; hi++) {
+      var hw = exHist[hi].week, hd = exHist[hi].day, hl = exHist[hi].log;
+      histCount++;
+      for (var hs = 0; hs < hl.sets.length; hs++) {
+        var hw2 = parseFloat(hl.sets[hs].weight) || 0;
+        var hr2 = parseInt(hl.sets[hs].reps) || 0;
+        if (hw2 > histBest) { histBest = hw2; histBestWeek = hw; }
+        var e1 = calcE1RM(hw2, hr2);
+        if (e1 > histBestE1RM) histBestE1RM = e1;
       }
+      if (hw < state.week || (hw === state.week && hd < state.day)) recentWeeks.push({week: hw, log: hl});
     }
     // Last-time section — the most recent prior session of this exercise
     if (prevLog) {
@@ -3727,7 +3727,7 @@ function renderWorkout() {
         var trendColor = diff > 0 ? "var(--green)" : diff < 0 ? "#e74c3c" : "var(--text2)";
         var arrow = diff > 0 ? "&#9650;" : diff < 0 ? "&#9660;" : "&#8212;";
         h += '<div style="font-size:12px;color:' + trendColor + ';margin-bottom:12px">';
-        h += arrow + ' ' + (diff > 0 ? '+' : '') + diff + ' lbs (' + (diff > 0 ? '+' : '') + pct + '%) over ' + recentWeeks.length + ' weeks</div>';
+        h += arrow + ' ' + (diff > 0 ? '+' : '') + diff + ' lbs (' + (diff > 0 ? '+' : '') + pct + '%) over ' + recentWeeks.length + ' session' + (recentWeeks.length !== 1 ? 's' : '') + '</div>';
       }
     }
     // Sessions logged count
@@ -5894,6 +5894,30 @@ async function importAppleHealth(input) {
 // Useful when the last time the user did this exercise wasn't on the same day of last week.
 // When beforeWeek/beforeDay are given, only sessions strictly BEFORE that point count,
 // so it returns the true "previous time this exercise was run" relative to where you are.
+// Every logged session of one exercise (any week, any day), oldest first.
+// Only sessions with at least one weight or rep entered count.
+function getExerciseHistory(exId) {
+  var out = [];
+  for (var k in state.logs) {
+    if (!state.logs.hasOwnProperty(k)) continue;
+    var firstDash = k.indexOf("-");
+    var secondDash = firstDash < 0 ? -1 : k.indexOf("-", firstDash + 1);
+    if (secondDash < 0 || k.slice(secondDash + 1) !== exId) continue;
+    var w = parseInt(k.slice(0, firstDash), 10);
+    var d = parseInt(k.slice(firstDash + 1, secondDash), 10);
+    var log = state.logs[k];
+    if (isNaN(w) || isNaN(d) || !log || !log.sets || !log.sets.length) continue;
+    var hasData = false;
+    for (var si = 0; si < log.sets.length; si++) {
+      if (log.sets[si].weight || log.sets[si].reps) { hasData = true; break; }
+    }
+    if (!hasData) continue;
+    out.push({week: w, day: d, key: k, log: log});
+  }
+  out.sort(function(a, b) { return (a.week - b.week) || (a.day - b.day); });
+  return out;
+}
+
 function findMostRecentLogForExercise(exId, excludeKey, beforeWeek, beforeDay) {
   var best = null, bestWeek = 0, bestDay = 0;
   for (var k in state.logs) {
@@ -6924,6 +6948,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.40.3",date:"2026-10-03",sections:[
+    {title:"Fix: Exercise Stats Follow The Exercise, Not The Day",type:"fix",items:[
+      "The <strong>Best</strong>, <strong>Est. 1RM</strong>, progress trend and &ldquo;sessions logged&rdquo; readouts in an exercise's detail panel only counted sessions logged on the <em>same day slot</em>, while the &ldquo;Last time&rdquo; prefill already looked across every day. An exercise that moved days (e.g. the flat dumbbell press now on Day 5) showed two different histories.",
+      "All of those readouts now share one history lookup across every week and day. The trend line counts sessions rather than weeks."
+    ]}
+  ]},
   {ver:"1.40.2",date:"2026-10-03",sections:[
     {title:"Fix: Hard-Coded Body Stats No Longer Seeded Into Every Profile",type:"fix",items:[
       "Two one-time data seeds (a May 2026 RENPHO scan and a 183 lb Week 1 bodyweight) were baked into the app and ran for <strong>every profile on every new browser</strong> &mdash; including the partner profile, which received Mike's scan numbers. They also produced a contradictory Week 1 row (183 lb next to the 210 lb scan's body-fat and fat-mass figures).",
