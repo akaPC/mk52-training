@@ -3035,8 +3035,31 @@ function getScheme(phase, exType) {
   return phase.isolation;
 }
 
+// The exercises actually shown for a day: template/swap list minus removed ones,
+// plus any the user added. Every "is this day done?" calculation must use this.
+function visibleExercises(dayIdx) {
+  var day = DAYS[dayIdx];
+  if (!day) return [];
+  var out = [];
+  var hidden = state.exHidden || {};
+  for (var i = 0; i < day.exercises.length; i++) {
+    if (!hidden[dayIdx + "-" + day.exercises[i].id]) out.push(day.exercises[i]);
+  }
+  var addedIds = (state.exAdded && state.exAdded[dayIdx]) || [];
+  for (var a = 0; a < addedIds.length; a++) {
+    for (var d = 0; d < EXERCISE_DB.length; d++) {
+      if (EXERCISE_DB[d].id === addedIds[a]) {
+        var ae = EXERCISE_DB[d];
+        out.push({id:ae.id,name:ae.n,equip:ae.ed,muscles:ae.m,cue:ae.c,type:ae.t,joint:ae.j,p:ae.p,eq:ae.eq,added:true});
+        break;
+      }
+    }
+  }
+  return out;
+}
+
 function dayExCount(week, dayIdx) {
-  var exs = DAYS[dayIdx].exercises;
+  var exs = visibleExercises(dayIdx);
   var done = 0;
   for (var i = 0; i < exs.length; i++) {
     if (state.completed[week + "-" + dayIdx + "-" + exs[i].id]) done++;
@@ -3363,8 +3386,9 @@ function renderWorkout() {
   var dayDone = dayExCount(state.week, state.day);
   if (dayDone.done === dayDone.total && dayDone.total > 0) {
     var volTotal = 0, setCount = 0;
-    for (var vi = 0; vi < day.exercises.length; vi++) {
-      var vk = state.week + "-" + state.day + "-" + day.exercises[vi].id;
+    var sumExs = visibleExercises(state.day);
+    for (var vi = 0; vi < sumExs.length; vi++) {
+      var vk = state.week + "-" + state.day + "-" + sumExs[vi].id;
       var vl = state.logs[vk];
       if (vl && vl.sets) {
         for (var vs = 0; vs < vl.sets.length; vs++) {
@@ -3385,23 +3409,8 @@ function renderWorkout() {
     h += '</div></div>';
   }
 
-  // Exercises — filter hidden, append added
-  var baseExs = day.exercises;
-  var addedIds = state.exAdded[state.day] || [];
-  var exs = [];
-  for (var bi = 0; bi < baseExs.length; bi++) {
-    var hideKey = state.day + "-" + baseExs[bi].id;
-    if (!state.exHidden[hideKey]) exs.push(baseExs[bi]);
-  }
-  for (var ai = 0; ai < addedIds.length; ai++) {
-    for (var di = 0; di < EXERCISE_DB.length; di++) {
-      if (EXERCISE_DB[di].id === addedIds[ai]) {
-        var ae = EXERCISE_DB[di];
-        exs.push({id:ae.id,name:ae.n,equip:ae.ed,muscles:ae.m,cue:ae.c,type:ae.t,joint:ae.j,p:ae.p,eq:ae.eq,added:true});
-        break;
-      }
-    }
-  }
+  // Exercises — hidden removed, added appended (shared helper)
+  var exs = visibleExercises(state.day);
   h += '<div class="ex-grid">';
   for (var i = 0; i < exs.length; i++) {
     var ex = exs[i];
@@ -4310,13 +4319,10 @@ function checkDayCompletion() {
   var day = DAYS[state.day];
   if (!day) return;
   var allDone = true;
-  var visibleCount = 0;
-  for (var i = 0; i < day.exercises.length; i++) {
-    var ex = day.exercises[i];
-    var hideKey = state.day + "-" + ex.id;
-    if (state.exHidden && state.exHidden[hideKey]) continue;
-    visibleCount++;
-    var ck = state.week + "-" + state.day + "-" + ex.id;
+  var vis = visibleExercises(state.day);
+  var visibleCount = vis.length;
+  for (var i = 0; i < vis.length; i++) {
+    var ck = state.week + "-" + state.day + "-" + vis[i].id;
     if (!state.completed[ck]) { allDone = false; break; }
   }
   if (allDone && visibleCount > 0) {
@@ -4336,10 +4342,11 @@ function checkDayCompletion() {
 function showCompletionModal() {
   var day = DAYS[state.day];
   if (!day) return;
+  var cmExs = visibleExercises(state.day);
   var totalVol = 0, setCount = 0, prsHit = [];
   var prevWeekVol = 0, prevWeekSets = 0;
-  for (var i = 0; i < day.exercises.length; i++) {
-    var ex = day.exercises[i];
+  for (var i = 0; i < cmExs.length; i++) {
+    var ex = cmExs[i];
     var k = state.week + "-" + state.day + "-" + ex.id;
     var pk = (state.week - 1) + "-" + state.day + "-" + ex.id;
     var l = state.logs[k];
@@ -4404,7 +4411,7 @@ function showCompletionModal() {
   if (sessTime) {
     h += '<div class="completion-stat"><div class="completion-stat-val">' + sessTime + '</div><div class="completion-stat-lbl">Duration</div></div>';
   }
-  h += '<div class="completion-stat"><div class="completion-stat-val">' + day.exercises.length + '</div><div class="completion-stat-lbl">Exercises</div></div>';
+  h += '<div class="completion-stat"><div class="completion-stat-val">' + cmExs.length + '</div><div class="completion-stat-lbl">Exercises</div></div>';
   h += '</div>';
   if (prsHit.length) {
     h += '<div class="completion-pr-row">';
@@ -6872,6 +6879,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.41.1",date:"2026-10-03",sections:[
+    {title:"Fix: Day Completion Now Respects Removed And Added Exercises",type:"fix",items:[
+      "Once you removed an exercise from a day, that day could never show as complete in the day tabs, week strip, Weeks Done counter, or streak map, because those counted the original template while the completion check didn't. Added exercises were the opposite: never required. All of them now use one shared list of the exercises you actually see.",
+      "The Workout Complete summary and end-of-day modal use the same list, so volume and set counts include added exercises and skip removed ones."
+    ]}
+  ]},
   {ver:"1.41.0",date:"2026-10-03",sections:[
     {title:"Fix: Offline Workouts Can No Longer Be Wiped By The Next Cloud Pull",type:"fix",items:[
       "Previously, anything logged while offline (or any change whose auto-push didn't get out before you closed the tab) was silently overwritten by the next launch's cloud pull. The app now keeps a fingerprint of your local data and compares it against what the cloud last confirmed.",
