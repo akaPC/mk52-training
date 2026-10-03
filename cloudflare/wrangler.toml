@@ -4,6 +4,7 @@ compatibility_date = "2026-01-01"
 
 # Custom domain (the zone is on this Cloudflare account); workers.dev stays enabled too.
 routes = [{ pattern = "mikewo.com", custom_domain = true }]
+workers_dev = true   # keep https://mk52-sync.optivmike.workers.dev as a fallback URL
 
 # Serve the app itself (index.html, sw.js, manifest.json) from the repo root as
 # static assets. Anything that isn't a static file (i.e. /api/*) reaches worker.js.
