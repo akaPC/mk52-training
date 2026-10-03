@@ -1896,18 +1896,32 @@ function migrateOldData() {
   } catch(e) {}
 }
 
-function loadState() {
+// Safe localStorage JSON read: a throwing getItem (private mode, blocked storage)
+// or a corrupt value falls back to the default instead of aborting the whole load.
+function lsJSON(key, def) {
   try {
-    migrateOldData();
-    var p = localStorage.getItem("mk52-profile");
-    if (p && PROGRAMS[p]) state.profile = p;
-    setActiveProgram(state.profile);
-    loadProfileState();
-    var v = localStorage.getItem("mk52-view");
-    if (v) state.view = v;
-    var pn = localStorage.getItem("mk52-profile-names");
-    state.profileNames = pn ? JSON.parse(pn) : {};
-  } catch(e) {}
+    var raw = localStorage.getItem(key);
+    if (!raw) return def;
+    var v = JSON.parse(raw);
+    return (v && typeof v === "object") ? v : def;
+  } catch(e) { return def; }
+}
+function lsGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { return null; }
+}
+
+function loadState() {
+  migrateOldData();
+  var p = lsGet("mk52-profile");
+  if (p && PROGRAMS[p]) state.profile = p;
+  if (!PROGRAMS[state.profile]) state.profile = "mike";
+  // Program activation must never depend on storage succeeding — without it
+  // PHASES/DAYS are undefined and the first render crashes to a blank page.
+  setActiveProgram(state.profile);
+  loadProfileState();
+  var v = lsGet("mk52-view");
+  if (v) state.view = v;
+  state.profileNames = lsJSON("mk52-profile-names", {});
 }
 
 // ===== SUPABASE CLOUD SYNC =====
@@ -2793,20 +2807,13 @@ function promptRenameProfile(id) {
 
 function loadProfileState() {
   try {
-    var ex = localStorage.getItem(sk("ex"));
-    state.completed = ex ? JSON.parse(ex) : {};
-    var lg = localStorage.getItem(sk("logs"));
-    state.logs = lg ? JSON.parse(lg) : {};
-    var bs = localStorage.getItem(sk("bodystats"));
-    state.bodyStats = bs ? JSON.parse(bs) : {};
-    var dn = localStorage.getItem(sk("daynotes"));
-    state.dayNotes = dn ? JSON.parse(dn) : {};
-    var st = localStorage.getItem(sk("sessiontimes"));
-    state.sessionTimes = st ? JSON.parse(st) : {};
-    var srp = localStorage.getItem(sk("sessionrpe"));
-    state.sessionRPE = srp ? JSON.parse(srp) : {};
-    var eq = localStorage.getItem(sk("equipment"));
-    state.equipment = eq ? JSON.parse(eq) : getDefaultEquipment();
+    state.completed = lsJSON(sk("ex"), {});
+    state.logs = lsJSON(sk("logs"), {});
+    state.bodyStats = lsJSON(sk("bodystats"), {});
+    state.dayNotes = lsJSON(sk("daynotes"), {});
+    state.sessionTimes = lsJSON(sk("sessiontimes"), {});
+    state.sessionRPE = lsJSON(sk("sessionrpe"), {});
+    state.equipment = lsJSON(sk("equipment"), null) || getDefaultEquipment();
     // Upgrade pre-v1.8.3 saves where SelectTech was the primary dumbbell — promote to Snode AD80.
     // Note: as of v1.8.3, SelectTech is a legitimate non-default option (users may own both).
     // We only migrate when snode-ad80 is missing, preserving dual-ownership when both are flagged.
@@ -2819,28 +2826,20 @@ function loadProfileState() {
       if (!state.equipment["snode-ad80"]) state.equipment["snode-ad80"] = true;
       delete state.equipment.nuobell;
     }
-    var sw = localStorage.getItem(sk("exswaps"));
-    state.exSwaps = sw ? JSON.parse(sw) : {};
-    var hid = localStorage.getItem(sk("exhidden"));
-    state.exHidden = hid ? JSON.parse(hid) : {};
-    var added = localStorage.getItem(sk("exadded"));
-    state.exAdded = added ? JSON.parse(added) : {};
-    var rg = localStorage.getItem(sk("regimen"));
-    state.regimen = rg || null;
-    var glp = localStorage.getItem(sk("glp1mode"));
-    state.glp1Mode = glp === "true";
-    var sx = localStorage.getItem(sk("sex"));
-    state.sex = (sx === "female") ? "female" : "male";
-    var pt = localStorage.getItem(sk("proteintarget"));
+    state.exSwaps = lsJSON(sk("exswaps"), {});
+    state.exHidden = lsJSON(sk("exhidden"), {});
+    state.exAdded = lsJSON(sk("exadded"), {});
+    state.regimen = lsGet(sk("regimen")) || null;
+    state.glp1Mode = lsGet(sk("glp1mode")) === "true";
+    state.sex = (lsGet(sk("sex")) === "female") ? "female" : "male";
+    var pt = lsGet(sk("proteintarget"));
     state.proteinTarget = pt ? parseInt(pt, 10) || 150 : 150;
-    var ach = localStorage.getItem(sk("achievements"));
-    state.achievements = ach ? JSON.parse(ach) : {};
-    var w = localStorage.getItem(sk("week"));
-    state.week = w ? parseInt(w, 10) || 1 : 1;
-    var d = localStorage.getItem(sk("day"));
-    state.day = d ? parseInt(d, 10) || 0 : 0;
-    var sd = localStorage.getItem(sk("startdate"));
-    state.startDate = sd || null;
+    state.achievements = lsJSON(sk("achievements"), {});
+    var w = parseInt(lsGet(sk("week")), 10);
+    state.week = (w >= 1 && w <= 52) ? w : 1;
+    var d = parseInt(lsGet(sk("day")), 10);
+    state.day = (d >= 0) ? d : 0;
+    state.startDate = lsGet(sk("startdate")) || null;
     // One-time seed: RENPHO body composition scan, May 18 2026 (test date 2026-05-18).
     // Maps to the program week containing the test date; falls back to current week if no start date.
     // Only fills empty fields so a manual re-entry is never clobbered. Writes localStorage directly
@@ -3105,10 +3104,11 @@ function escAttr(s) {
 }
 
 function getPhase(week) {
-  for (var i = 0; i < PHASES.length; i++) {
-    if (week >= PHASES[i].start && week <= PHASES[i].end) return PHASES[i];
+  var ph = (PHASES && PHASES.length) ? PHASES : PROGRAMS.mike.phases;
+  for (var i = 0; i < ph.length; i++) {
+    if (week >= ph[i].start && week <= ph[i].end) return ph[i];
   }
-  return PHASES[0];
+  return ph[0];
 }
 
 function getPhaseWeekIndex(week) {
@@ -6954,6 +6954,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.40.1",date:"2026-10-03",sections:[
+    {title:"Fix: Blank Screen When Storage Is Unavailable",type:"fix",items:[
+      "If the browser blocked or failed localStorage (private browsing, a corrupt saved value), the program was never activated and the app rendered a blank black page. The program now always loads first, and each saved value is read on its own so one bad entry can no longer wipe out the rest of your settings.",
+      "Saved week and day numbers are now range-checked on load."
+    ]}
+  ]},
   {ver:"1.40.0",date:"2026-09-06",sections:[
     {title:"TRT / Powerbuilding Transition Reminder",type:"feat",items:[
       "When your bodyweight reaches <strong>165 lb</strong> (your TRT start target) and you're still on the Strength-Focused Recomp plan, a banner appears on the workout screen reminding you to switch to <strong>Powerbuilding</strong> — with a one-tap button to do it.",
