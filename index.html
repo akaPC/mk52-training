@@ -2213,15 +2213,20 @@ function changeSyncPin() {
           function pushNext(idx) {
             if (idx >= encRows.length) return Promise.resolve();
             var row = encRows[idx];
+            var rowTs = new Date().toISOString();
             return sync.client.rpc("change_pin_app_data", {
               p_profile: row.profile,
               p_state_blob: row.enc,
               p_old_pin_hash: row.oldHash,
               p_new_pin_hash: row.newHash,
-              p_updated_at: new Date().toISOString()
+              p_updated_at: rowTs
             }).then(function(u) {
               if (u.error) throw u.error;
               pushed.push(row.profile);
+              // The cloud row now carries rowTs; record it so the next auto-push's
+              // timestamp guard doesn't treat our own re-encryption as "newer data".
+              sync.lastPull[row.profile] = rowTs;
+              persistLastPull();
               return pushNext(idx + 1);
             });
           }
@@ -6902,6 +6907,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.41.6",date:"2026-10-03",sections:[
+    {title:"Fix: Auto-Sync Could Stall After Changing Your PIN",type:"fix",items:[
+      "Changing the sync PIN re-writes every cloud row with a new timestamp, but the app didn't record that timestamp as its own. The next auto-push then tripped the &ldquo;cloud has newer data&rdquo; guard until you pulled again. The timestamps are now recorded during the PIN change."
+    ]}
+  ]},
   {ver:"1.41.5",date:"2026-10-03",sections:[
     {title:"Hardening: Escape Imported Text In The Sidebar And Progress Tables",type:"fix",items:[
       "Profile names, exercise notes in the history table, and body-stat values are now HTML-escaped before display. These can arrive from a JSON import, a cloud blob, or AI scan extraction, so a stray <code>&lt;</code> could previously break the layout or run as markup."
