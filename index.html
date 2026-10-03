@@ -861,75 +861,6 @@ PROGRAMS.mike = {name:"Mike",subtitle:"52 weeks · 5 days/week",phases:[
   {id:13,name:"Peak Conditioning",start:41,end:44,color:"#2ecc7a",focus:"Full integration",desc:"Full integration block. Moderate-heavy loads with controlled volume. Focus on quality reps, consistent RPE 8 on compounds. Peak training intensity.",compound:{sets:4,reps:"8–10",rest:"90s",rpe:"RPE 8"},isolation:{sets:4,reps:"10–12",rest:"60s",rpe:"RPE 7–8"},cardio:{dur:"20 min",zone:"Zone 2–3 mixed"},tips:["Odd week — heavier loads, 8–10 reps. Push RPE 8 on all compounds.","Even week — volume focus, 12–15 reps, shorter rest. Chase the pump and burn.","Odd week — match or beat Week 41 loads. Strength should be peaking.","Even week — highest volume session. Superset where possible, keep HR elevated."]},
   {id:14,name:"Recomposition",start:45,end:48,color:"#e8642a",focus:"Body composition finish",desc:"Final push on body composition. Moderate strength work with elevated cardio. Retatrutide at maintenance dose for sustained fat oxidation.",compound:{sets:4,reps:"10–12",rest:"60s",rpe:"RPE 7–8"},isolation:{sets:4,reps:"12–15",rest:"60s",rpe:"RPE 7"},cardio:{dur:"25–30 min",zone:"Zone 2–3"},tips:["Recomp phase — maintain muscle, maximize fat loss. Keep protein at 1g/lb minimum.","Add 5 min to all cardio finishers. Incline walking is your best friend.","Fasted Day 4 sessions. High protein, moderate carbs on training days.","Final push — visible abs or close to it. Take progress photos for Assessment comparison."]},
   {id:15,name:"Assessment",start:49,end:52,color:"#4a9eff",focus:"Test & reset",desc:"Testing phase. Establish new baselines for all lifts. Moderate intensity — this is measurement, not max effort. Plan your next cycle.",compound:{sets:3,reps:"10",rest:"90s",rpe:"RPE 6–7"},isolation:{sets:3,reps:"12",rest:"75s",rpe:"RPE 6–7"},cardio:{dur:"15 min",zone:"Zone 2 baseline"},tips:["Test Week 1: establish 10RM on all compounds. Compare to Foundation numbers.","Test Week 2: isolation PRs. Compare cable fly, lateral raise, curl maxes to Week 1.","Test Week 3: conditioning test. Peloton 20-min FTP test + max incline walk time.","Final week — compile all data. Set goals for next 52-week cycle. Celebrate progress."]}
-],days:[
-  {name:"Upper Push",short:"D1 Push",muscles:"Chest · Shoulders · Triceps",
-   warmup:"5 min Peloton easy spin + <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+shoulder+mobility+routine' target='_blank' rel='noopener'>Reformer shoulder mobility &#8599;</a>",
-   finisher:"10 min treadmill incline walk — 3.5 mph, 8–10% grade",
-   note:"BPC-157 synergy — cable-dominant pressing reduces rotator cuff stress. Prioritize full ROM over load.",
-   exercises:[
-     {id:"d1e1",name:"Cable chest fly",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Chest",cue:"Slight forward lean, arms sweep wide to deep stretch, squeeze at center."},
-     {id:"d1e2",name:"Incline dumbbell press",equip:"ABX + Snode AD80",type:"compound",joint:false,muscles:"Upper chest · Front delt",cue:"30° incline, press up and slightly inward, control the negative."},
-     {id:"d1e3",name:"Low-to-high cable press",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Upper chest",cue:"Pulleys at lowest position, press up and inward in an arc. Squeeze at top."},
-     {id:"d1e4",name:"Seated dumbbell shoulder press",equip:"ABX + Snode AD80",type:"compound",joint:false,muscles:"Shoulders",cue:"Bench at 85°, press straight up, lower to ear level. No bouncing."},
-     {id:"d1e5",name:"Cable lateral raise",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Lateral delt",cue:"Behind-the-back cable path. Raise to shoulder height, 2s hold at top."},
-     {id:"d1e6",name:"Tricep rope pushdown",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:false,muscles:"Triceps",cue:"Elbows locked at sides, spread rope at bottom, squeeze triceps hard."},
-     {id:"d1e7",name:"Overhead cable tricep extension",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:false,muscles:"Triceps long head",cue:"Face away from pulley, arms overhead. Extend fully, slow eccentric back."},
-     {id:"d1e8",name:"Knee raise on dip station",equip:"ABX Dip",type:"isolation",joint:true,muscles:"Lower abs · Hip flexors",cue:"Grip dip handles, hang with arms locked. Raise knees to chest, controlled lower. No swinging."}
-   ]},
-  {name:"Lower Body",short:"D2 Legs",muscles:"Quads · Hamstrings · Glutes · Calves",
-   warmup:"10 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+footwork+series+hip+alignment+glute+activation' target='_blank' rel='noopener'>Pilates Reformer — footwork series, hip alignment, glute activation &#8599;</a>",
-   finisher:"15 min treadmill incline walk — 3.5–4 mph, 10–12% grade",
-   note:"Biggest metabolic driver with Retatrutide. TB-500 supports fiber repair — push progressive overload on goblet squat and RDL.",
-   exercises:[
-     {id:"d2e1",name:"Dumbbell goblet squat",equip:"Snode AD80",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Hold dumbbell at chest, sit deep, drive through heels. Knees track over toes."},
-     {id:"d2e2",name:"Dumbbell Romanian deadlift",equip:"Snode AD80",type:"compound",joint:false,muscles:"Hamstrings · Glutes",cue:"Soft knees, hinge at hips, dumbbells trace shins. Feel hamstring stretch at bottom."},
-     {id:"d2e3",name:"Leg extension",equip:"ABX Leg Developer",type:"isolation",joint:false,muscles:"Quads",cue:"Full extension, 1s squeeze at top, controlled 3s negative."},
-     {id:"d2e4",name:"Hamstring curl",equip:"ABX Leg Developer",type:"isolation",joint:false,muscles:"Hamstrings",cue:"Curl past 90°, squeeze at peak, slow eccentric release."},
-     {id:"d2e5",name:"Cable pull-through",equip:"Arcadia Max + Tricep Rope",type:"compound",joint:true,muscles:"Glutes · Hamstrings",cue:"Rope between legs, hinge forward, drive hips through. Squeeze glutes at lockout."},
-     {id:"d2e6",name:"Cable hip abduction",equip:"Arcadia Max + Ankle Cuff",type:"isolation",joint:true,muscles:"Glutes · Hip abductors",cue:"Anchor low, stand sideways, sweep leg outward. Control the return."},
-     {id:"d2e7",name:"Standing calf raise",equip:"Snode AD80",type:"isolation",joint:false,muscles:"Calves",cue:"Dumbbell in one hand, ball of foot on step. Full stretch at bottom, peak squeeze at top."}
-   ]},
-  {name:"Upper Pull",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts",
-   warmup:"10 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+upper+back+thoracic+extension+scapular+retraction' target='_blank' rel='noopener'>Reformer upper back series — thoracic extension, scapular retraction, external rotation &#8599;</a>",
-   finisher:"10 min Peloton moderate pace (Zone 2) — active recovery post-pull",
-   note:"Face pulls every pull day — non-negotiable for shoulder health. BPC-157 supports bicep tendon health — push volume, form over load.",
-   exercises:[
-     {id:"d3e1",name:"Lat pulldown — neutral grip",equip:"Arcadia Max + Neutral Grip Lat Bar",type:"compound",joint:true,muscles:"Lats",cue:"Lean back 15°, pull to upper chest, squeeze lats at bottom. Slow release."},
-     {id:"d3e2",name:"Seated cable row — close grip",equip:"Arcadia Max + Triangle Row Attachment",type:"compound",joint:false,muscles:"Mid back · Rhomboids",cue:"Pull to lower sternum, retract shoulder blades fully. No torso swing."},
-     {id:"d3e3",name:"Chest-supported dumbbell row",equip:"ABX + Snode AD80",type:"compound",joint:true,muscles:"Upper back",cue:"Bench at 30°, chest against pad. Row to hip, squeeze at top, 2s negative."},
-     {id:"d3e4",name:"Face pull",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rear delt · Rotator cuff",cue:"High pulley, rope to face, externally rotate at end. Hold 1s. Non-negotiable exercise."},
-     {id:"d3e5",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar, choose grip width. Elbows pinned, full extension at bottom."},
-     {id:"d3e6",name:"Incline dumbbell curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
-     {id:"d3e7",name:"Preacher curl",equip:"ABX Preacher",type:"isolation",joint:false,muscles:"Biceps short head",cue:"Armpits against pad, lower to near-full extension — keep slight bend to protect tendon. Curl to shoulder, control negative."},
-     {id:"d3e8",name:"Cable low-to-high woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"Low pulley, rotate upward across body. Drive through hips, arms stay extended. Reverse of Day 4 chop angle."}
-   ]},
-  {name:"Cardio + Core",short:"D4 Core",muscles:"Cardio · Abs · Core",
-   warmup:"5 min easy <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+warm+up+spine+mobilization' target='_blank' rel='noopener'>Reformer warm-up — gentle movement, spine mobilization &#8599;</a>",
-   finisher:"15 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+core+integration+spine+decompression' target='_blank' rel='noopener'>Pilates Reformer — core integration and spine decompression &#8599;</a>",
-   note:"Retatrutide GLP-1 mechanism enhances fat oxidation during moderate cardio. Best day to train fasted — keep protein high post-session.",
-   exercises:[
-     {id:"d4e1",name:"Peloton HIIT intervals",equip:"Peloton",type:"cardio",joint:true,muscles:"Cardio · Fat burn",cue:"30s all-out / 90s easy spin × 10 rounds. Resistance 40–60%."},
-     {id:"d4e2",name:"Cable crunch",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rectus abdominis",cue:"Kneel facing pulley, rope behind head. Crunch down, round spine, exhale hard at bottom."},
-     {id:"d4e3",name:"Pallof press",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Core stability",cue:"Stand sideways to cable, press handle straight out. Resist rotation. Hold 2s extended."},
-     {id:"d4e4",name:"Cable woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Rotation",cue:"High-to-low diagonal chop. Rotate through hips and torso, arms stay extended."},
-     {id:"d4e5",name:"Decline sit-up",equip:"ABX Sit-Up",type:"isolation",joint:false,muscles:"Abs",cue:"Feet hooked, hands across chest. Controlled ascent, slow descent. No jerking."},
-     {id:"d4e6",name:"Dead bug",equip:"Floor",type:"isolation",joint:true,muscles:"Deep core · Lumbar",cue:"Back pressed flat to floor. Extend opposite arm and leg. Exhale on extension, 3s hold."}
-   ]},
-  {name:"Full Body Metabolic",short:"D5 Circuit",muscles:"Full Body · Metabolic",
-   warmup:"20 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+thoracic+rotation+hip+flexor+lengthening+hamstring' target='_blank' rel='noopener'>Pilates Reformer — thoracic rotation, hip flexor lengthening, hamstring sweeps &#8599;</a>",
-   finisher:"20 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+spine+decompression+hip+flexor+recovery+cool+down' target='_blank' rel='noopener'>Pilates Reformer — spine decompression, hip flexor recovery, full cool-down &#8599;</a>",
-   note:"Highest total weekly caloric output. Circuit keeps HR elevated. Best scheduled later in the week when Retatrutide appetite suppression is strongest.",
-   exercises:[
-     {id:"d5e1",name:"Dumbbell squat to press",equip:"Snode AD80",type:"compound",joint:false,muscles:"Full body",cue:"Goblet squat into overhead press in one fluid motion. Reset at bottom each rep."},
-     {id:"d5e2",name:"Cable row — wide grip",equip:"Arcadia Max + 48\" Lat Bar",type:"compound",joint:false,muscles:"Back · Biceps",cue:"Wide handle, pull to sternum. Elbows flare slightly, squeeze shoulder blades."},
-     {id:"d5e3",name:"Dip station",equip:"ABX Dip",type:"compound",joint:false,muscles:"Triceps · Chest",cue:"Lean slightly forward, lower until upper arms parallel. Press up powerfully."},
-     {id:"d5e4",name:"Cable lateral raise",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Shoulders",cue:"Light weight, high reps in circuit. Keep tension constant — no swinging."},
-     {id:"d5e5",name:"Dumbbell reverse lunge",equip:"Snode AD80",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Step back, lower until front thigh parallel. Drive through front heel to stand."},
-     {id:"d5e6",name:"Lat pulldown — wide grip",equip:"Arcadia Max + 48\" Lat Bar",type:"compound",joint:true,muscles:"Lats",cue:"Wide overhand grip, pull to upper chest. Full stretch at top between reps."},
-     {id:"d5e7",name:"Bulgarian split squat",equip:"Snode AD80",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Rear foot on bench, dumbbells at sides. Lower until front thigh parallel, drive through heel. Alternate legs each set."},
-     {id:"d5e8",name:"Cable Romanian deadlift",equip:"Arcadia Max + Pro Series Straight Bar",type:"compound",joint:false,muscles:"Hamstrings · Glutes",cue:"Face away from low pulley, bar between legs. Hinge at hips, feel hamstring stretch, squeeze glutes at top."},
-     {id:"d5e9",name:"Cable crunch",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rectus abdominis",cue:"Kneel facing pulley, rope behind head. Crunch down hard, exhale at bottom. Keep hips still."}
-   ]}
 ]};
 
 // ===== PARTNER PROGRAM (4 days/week, 40 min) =====
@@ -950,57 +881,6 @@ PROGRAMS.partner = {name:"Moxy",subtitle:"52 weeks · 4 days/week",phases:[
   {id:13,name:"Peak Conditioning",start:41,end:44,color:"#2ecc7a",focus:"Full integration",desc:"Alternating heavy and volume weeks. Odd weeks: heavier, 8–10 reps. Even weeks: lighter, 12–15 reps. Peak variety.",compound:{sets:4,reps:"8–10",rest:"60s",rpe:"RPE 8"},isolation:{sets:3,reps:"10–12",rest:"45s",rpe:"RPE 7–8"},cardio:{dur:"15 min",zone:"Zone 2–3 mixed"},tips:["Odd week — heavier loads, 8–10 reps. Push RPE 8 on all compounds.","Even week — volume focus, 12–15 reps, shorter rest. Chase the pump.","Odd week — match or beat Week 41 loads.","Even week — highest volume session. Superset where possible."]},
   {id:14,name:"Recomposition",start:45,end:48,color:"#e8642a",focus:"Body composition finish",desc:"Final body comp push. Moderate strength with elevated cardio. Maintain muscle, maximize fat loss.",compound:{sets:3,reps:"10–12",rest:"45s",rpe:"RPE 7–8"},isolation:{sets:3,reps:"12–15",rest:"45s",rpe:"RPE 7"},cardio:{dur:"15–20 min",zone:"Zone 2–3"},tips:["Maintain muscle, maximize fat loss. Keep protein at 1g/lb minimum.","Add 5 min to all cardio finishers. Incline walking is your best tool.","Moderate carbs on training days, higher protein always.","Take progress photos for Assessment comparison."]},
   {id:15,name:"Assessment",start:49,end:52,color:"#4a9eff",focus:"Test & reset",desc:"Testing phase. Establish new baselines. Moderate intensity — measurement, not max effort. Plan next cycle.",compound:{sets:3,reps:"10",rest:"75s",rpe:"RPE 6–7"},isolation:{sets:3,reps:"12",rest:"60s",rpe:"RPE 6–7"},cardio:{dur:"10 min",zone:"Zone 2 baseline"},tips:["Test Week 1: establish 10RM on all compounds. Compare to Foundation.","Test Week 2: isolation PRs. Compare all maxes to Week 1.","Test Week 3: conditioning test. Peloton 20-min FTP + max incline walk.","Final week — compile data. Set goals for next 52-week cycle. Celebrate!"]}
-],days:[
-  {name:"Upper Push + Core",short:"D1 Push",muscles:"Chest · Shoulders · Triceps · Abs",
-   warmup:"5 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+shoulder+opener+chest+stretch' target='_blank' rel='noopener'>Reformer — shoulder circles, chest opener &#8599;</a>",
-   finisher:"5 min treadmill incline walk — 3.0 mph, 8% grade",
-   note:"Cable-dominant pressing is joint-friendly and builds great mind-muscle connection. Full ROM over load — always.",
-   exercises:[
-     {id:"p1e1",name:"Cable chest fly",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Chest",cue:"Slight forward lean, arms sweep wide to deep stretch, squeeze at center. Control the eccentric."},
-     {id:"p1e2",name:"Incline dumbbell press",equip:"ABX + Snode AD80",type:"compound",joint:false,muscles:"Upper chest · Front delt",cue:"15–20° incline, press up and slightly inward. Control the negative — 2s down."},
-     {id:"p1e3",name:"Seated dumbbell shoulder press",equip:"ABX + Snode AD80",type:"compound",joint:false,muscles:"Shoulders",cue:"Bench at 85°, press straight up, lower to ear level. No bouncing."},
-     {id:"p1e4",name:"Cable lateral raise",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Lateral delt",cue:"Behind-the-back cable path. Raise to shoulder height, 2s hold at top. Light weight, feel the burn."},
-     {id:"p1e5",name:"Tricep rope pushdown",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:false,muscles:"Triceps",cue:"Elbows locked at sides, spread rope at bottom, squeeze triceps hard."},
-     {id:"p1e6",name:"Cable crunch",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rectus abdominis",cue:"Kneel facing pulley, rope behind head. Crunch down, round spine, exhale hard at bottom."},
-     {id:"p1e7",name:"Dead bug",equip:"Floor",type:"isolation",joint:true,muscles:"Deep core · Lumbar",cue:"Back pressed flat to floor. Extend opposite arm and leg. Exhale on extension, 3s hold."}
-   ]},
-  {name:"Lower Body A",short:"D2 Legs",muscles:"Quads · Glutes · Calves",
-   warmup:"10 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+footwork+series+glute+bridge+hip+alignment' target='_blank' rel='noopener'>Reformer — footwork series, glute bridges, hip alignment &#8599;</a>",
-   finisher:"10 min treadmill incline walk — 3.5 mph, 10% grade",
-   note:"Glute activation in warm-up is key. Reformer footwork primes the movement patterns for squats and lunges.",
-   exercises:[
-     {id:"p2e1",name:"Dumbbell goblet squat",equip:"Snode AD80",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Hold dumbbell at chest, sit deep, drive through heels. Knees track over toes. Pause 1s at bottom."},
-     {id:"p2e2",name:"Bulgarian split squat",equip:"Snode AD80",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Rear foot on bench, dumbbells at sides. Lower until front thigh parallel, drive through heel. Alternate legs each set."},
-     {id:"p2e3",name:"Leg extension",equip:"ABX Leg Developer",type:"isolation",joint:false,muscles:"Quads",cue:"Full extension, 1s squeeze at top, controlled 3s negative."},
-     {id:"p2e4",name:"Cable hip abduction",equip:"Arcadia Max + Ankle Cuff",type:"isolation",joint:true,muscles:"Glutes · Hip abductors",cue:"Anchor low, stand sideways. Sweep leg outward, squeeze at top. Control the return — no swinging."},
-     {id:"p2e5",name:"Cable pull-through",equip:"Arcadia Max + Tricep Rope",type:"compound",joint:true,muscles:"Glutes · Hamstrings",cue:"Rope between legs, hinge forward, drive hips through. Squeeze glutes hard at lockout."},
-     {id:"p2e6",name:"Standing calf raise",equip:"Snode AD80",type:"isolation",joint:false,muscles:"Calves",cue:"Dumbbell in one hand, ball of foot on step. Full stretch at bottom, peak squeeze at top."}
-   ]},
-  {name:"Upper Pull + Core",short:"D3 Pull",muscles:"Back · Biceps · Rear Delts · Core",
-   warmup:"5 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+scapular+retraction+thoracic+extension' target='_blank' rel='noopener'>Reformer — scapular retraction, thoracic extension &#8599;</a>",
-   finisher:"5 min Peloton easy spin (Zone 2)",
-   note:"Face pulls every pull day — non-negotiable for shoulder health and posture. Pull volume balances all the push work.",
-   exercises:[
-     {id:"p3e1",name:"Lat pulldown — neutral grip",equip:"Arcadia Max + Neutral Grip Lat Bar",type:"compound",joint:true,muscles:"Lats",cue:"Lean back 15°, pull to upper chest, squeeze lats at bottom. Slow 3s release."},
-     {id:"p3e2",name:"Seated cable row — close grip",equip:"Arcadia Max + Triangle Row Attachment",type:"compound",joint:false,muscles:"Mid back · Rhomboids",cue:"Pull to lower sternum, retract shoulder blades fully. No torso swing."},
-     {id:"p3e3",name:"Face pull",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rear delt · Rotator cuff",cue:"High pulley, rope to face, externally rotate at end. Hold 1s. Non-negotiable exercise."},
-     {id:"p3e4",name:"Cable bicep curl",equip:"Arcadia Max + Multi-Grip Curl Bar",type:"isolation",joint:false,muscles:"Biceps",cue:"Multi-grip curl bar. Elbows pinned, full extension at bottom. Squeeze at top."},
-     {id:"p3e5",name:"Incline dumbbell curl",equip:"ABX + Snode AD80",type:"isolation",joint:false,muscles:"Biceps long head",cue:"Bench at 45°, arms hang straight. Curl with supination, stretch at bottom."},
-     {id:"p3e6",name:"Pallof press",equip:"Arcadia Max + D Cable Handle",type:"isolation",joint:true,muscles:"Core stability",cue:"Stand sideways to cable, press handle straight out. Resist rotation. Hold 2s extended."},
-     {id:"p3e7",name:"Cable woodchop",equip:"Arcadia Max + Sports Handle",type:"isolation",joint:false,muscles:"Obliques · Core rotation",cue:"High-to-low diagonal chop. Rotate through hips and torso, arms stay extended."}
-   ]},
-  {name:"Lower Body B + Metabolic",short:"D4 Posterior",muscles:"Hamstrings · Glutes · Full Body",
-   warmup:"10 min <a class='ex-link' href='https://www.youtube.com/results?search_query=pilates+reformer+hip+flexor+lengthening+hamstring+sweep+spinal+articulation' target='_blank' rel='noopener'>Reformer — hip flexor lengthening, hamstring sweeps, spinal articulation &#8599;</a>",
-   finisher:"10 min Peloton intervals — 20s sprint / 40s recovery × 10",
-   note:"Posterior chain focus — hamstrings, glutes, and lower back. The metabolic finisher keeps heart rate elevated for extra calorie burn.",
-   exercises:[
-     {id:"p4e1",name:"Dumbbell Romanian deadlift",equip:"Snode AD80",type:"compound",joint:false,muscles:"Hamstrings · Glutes",cue:"Soft knees, hinge at hips, dumbbells trace shins. Feel hamstring stretch at bottom. Squeeze glutes at top."},
-     {id:"p4e2",name:"Dumbbell reverse lunge",equip:"Snode AD80",type:"compound",joint:true,muscles:"Quads · Glutes",cue:"Step back, lower until front thigh parallel. Drive through front heel to stand. Alternate legs."},
-     {id:"p4e3",name:"Hamstring curl",equip:"ABX Leg Developer",type:"isolation",joint:false,muscles:"Hamstrings",cue:"Curl past 90°, squeeze at peak, slow 3s eccentric release."},
-     {id:"p4e4",name:"Cable glute kickback",equip:"Arcadia Max + Ankle Cuff",type:"isolation",joint:true,muscles:"Glutes",cue:"Anchor low, face the machine. Kick leg straight back, squeeze glute at top. Don't arch your back."},
-     {id:"p4e5",name:"Dumbbell squat to press",equip:"Snode AD80",type:"compound",joint:false,muscles:"Full body",cue:"Goblet squat into overhead press in one fluid motion. Reset at bottom each rep. Keep it controlled."},
-     {id:"p4e6",name:"Cable crunch",equip:"Arcadia Max + Tricep Rope",type:"isolation",joint:true,muscles:"Rectus abdominis",cue:"Kneel facing pulley, rope behind head. Crunch down hard, exhale at bottom. Keep hips still."}
-   ]}
 ]};
 
 // ===== EQUIPMENT CATALOG =====
@@ -1834,7 +1714,7 @@ var PHASES, DAYS, NUM_DAYS;
 function setActiveProgram(p) {
   PHASES = PROGRAMS[p].phases;
   generateDays(p);
-  DAYS = PROGRAMS[p].generatedDays || PROGRAMS[p].days;
+  DAYS = PROGRAMS[p].generatedDays;
   NUM_DAYS = DAYS.length;
 }
 
@@ -2370,10 +2250,6 @@ function changeSyncPin() {
   });
 }
 
-function forgetSyncPin() {
-  // Legacy compatibility — delegates to lockSyncSession
-  lockSyncSession();
-}
 
 function lockSyncSession() {
   sync.pin = null;
@@ -2441,9 +2317,6 @@ function syncInit() {
 }
 
 // Anon mode — no sign in/out; kept as no-ops so any stray callers don't break
-function syncSignIn() { setSupabaseConfig(); }
-function syncSignUp() { setSupabaseConfig(); }
-function syncSignOut() { /* no-op */ }
 
 function syncBuildBlob(profile) {
   // Build a per-profile state blob from localStorage (so we can sync any profile, not just active)
@@ -5135,8 +5008,6 @@ function skipTimer() {
   renderTimer();
 }
 
-// Alias for backward compatibility
-function stopTimer() { skipTimer(); }
 
 // ===== NOTIFICATIONS (for backgrounded tabs) =====
 function requestNotifyPermissionSoft() {
@@ -6917,7 +6788,7 @@ function renderEquipment() {
 
 function regenAfterEquipChange() {
   generateDays(state.profile);
-  DAYS = PROGRAMS[state.profile].generatedDays || PROGRAMS[state.profile].days;
+  DAYS = PROGRAMS[state.profile].generatedDays;
   NUM_DAYS = DAYS.length;
   saveState();
   render();
@@ -6948,6 +6819,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.40.4",date:"2026-10-03",sections:[
+    {title:"Cleanup: Dead Code Removed",type:"fix",items:[
+      "Removed the legacy hand-written day lists for both profiles (about 120 lines) that the template-based day builder has fully replaced since v1.7, plus five leftover functions that nothing called. No behaviour change.",
+      "Service-worker cache name now tracks the app version, the stray <code>index copy.html</code> is gone, and the project notes for Claude Code were brought up to date."
+    ]}
+  ]},
   {ver:"1.40.3",date:"2026-10-03",sections:[
     {title:"Fix: Exercise Stats Follow The Exercise, Not The Day",type:"fix",items:[
       "The <strong>Best</strong>, <strong>Est. 1RM</strong>, progress trend and &ldquo;sessions logged&rdquo; readouts in an exercise's detail panel only counted sessions logged on the <em>same day slot</em>, while the &ldquo;Last time&rdquo; prefill already looked across every day. An exercise that moved days (e.g. the flat dumbbell press now on Day 5) showed two different histories.",
@@ -7883,7 +7760,7 @@ function doSwap(dayIdx, exIdx, newExId) {
   }
   saveState();
   generateDays(state.profile);
-  DAYS = PROGRAMS[state.profile].generatedDays || PROGRAMS[state.profile].days;
+  DAYS = PROGRAMS[state.profile].generatedDays;
   closeSwap();
   render();
 }

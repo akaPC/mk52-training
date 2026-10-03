@@ -4,27 +4,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Single-file web application (`index.html`) — Mike's 52-Week Training Program tracker. No build system, no dependencies, no tests. Everything lives in one ~760-line HTML file containing inline CSS and vanilla JavaScript.
+Single-file web application (`index.html`, ~8,000 lines) — Mike's 52-Week Training Program tracker, installable as a PWA (`manifest.json`, `sw.js`). No build system, no npm dependencies, no tests. Inline CSS and vanilla ES5-style JavaScript (`var`, no arrow functions, no async/await). The only external scripts are Google Fonts and the Supabase JS SDK from a CDN.
 
-## Architecture
+## Layout of `index.html`
 
-The app has three layers, all in `index.html`:
-
-1. **CSS** (lines 10–182): Custom properties in `:root` for theming. Dark theme, responsive with mobile breakpoints at 800px and 400px. Mobile gets a hamburger sidebar and bottom nav.
-
-2. **Data** (lines 213–301): Two main data structures:
-   - `PHASES` — 16 training phases (Foundation → Assessment), each with week ranges, rep/set schemes, RPE targets, rest periods, and weekly tips
-   - `DAYS` — 5 training days (Upper Push, Lower Body, Upper Pull, Cardio+Core, Full Body Metabolic), each with exercises including equipment, muscle targets, and form cues
-
-3. **State & Rendering** (lines 303+): Vanilla JS with `state` object tracking current week/day/view and exercise completion. State persists to `localStorage` with `mk52-` prefixed keys. Rendering is imperative DOM manipulation — `render()` rebuilds the content area based on `state.view` ("workout" or "overview").
+1. **CSS** (`<style>` near the top, ~730 lines): custom properties on `:root` with a `html.light` override. Mobile breakpoints at 800px and 400px (hamburger sidebar, bottom nav); desktop breakpoints at 1200px and 1600px (multi-column exercise grid, sticky muscle map).
+2. **Data** (first ~900 lines of the `<script>`):
+   - `PROGRAMS` — per-profile (`mike`, `partner`) phase definitions: 16 phases with week ranges, set/rep/RPE/rest schemes and weekly tips.
+   - `EQUIPMENT` — Mike's gear; `def:true` items are enabled by default.
+   - `EXERCISE_DB` — ~200 exercises with id, name, equipment requirements (`eq`), movement pattern (`p`), muscles, cue.
+   - `DAY_TEMPLATES` / `REGIMENS` — days are built from pattern slots (`{p:"chest-press"}`, optionally `ex:` to force a specific exercise). `generateDays()` resolves slots against owned equipment into `PROGRAMS[profile].generatedDays`.
+3. **State & storage** — `state` object; `saveState()` / `loadProfileState()` persist to localStorage under `mk52-{profile}-{key}` (a few global keys use `mk52-{key}`). Reads go through `lsJSON` / `lsGet` so a bad key never aborts the load.
+4. **Cloud sync** — optional Supabase last-write-wins sync of a PIN-encrypted blob. See the sync invariants in memory: pull before push, `sync.hydrated` gate, timestamp guard, local snapshots.
+5. **Rendering** — `render()` rebuilds the content area via `innerHTML` based on `state.view` (`workout`, `overview`, `progress`, `equipment`, `changelog`). Mostly string-built HTML with inline `onclick` handlers.
+6. **Features** — rest/session timers (Web Audio, notifications, wake lock), progressive-overload suggestions (`suggestNextWeight`, `recommendStartWeight`, `minIncrementForEx`), achievements, body stats with RENPHO/AI and Apple Health import, exercise swap/add/remove, undo, changelog.
+7. **`CHANGELOG` array** — near the end of the script. Every user-visible change gets a new entry at the top with today's date and a version bump; the service-worker `CACHE` name in `sw.js` should match the version.
 
 ## Key Patterns
 
-- **No framework** — direct DOM manipulation via `innerHTML` and `getElementById`
-- **Equipment references** — exercises reference specific gear: Arcadia Max (cable machine), ABX (bench), SelectTech (adjustable dumbbells), Peloton (bike)
-- **Phase-aware rendering** — the current phase is derived from `state.week` by matching against `PHASES[].start/end` ranges
-- **Exercise completion** — tracked per week+day+exercise ID in `state.completed` object, persisted to localStorage
+- **Log keys** are `"{week}-{day}-{exerciseId}"`; exercise ids contain dashes, so split on the first two dashes only (see `getExerciseHistory`, `findMostRecentLogForExercise`).
+- **Phase-aware rendering** — `getPhase(state.week)` matches `PHASES[].start/end`; `getScheme()` applies regimen overrides.
+- **Equipment references** — add new gear to `EQUIPMENT`, then exercises to `EXERCISE_DB`; extend `minIncrementForEx` if it uses different micro-plates.
 
 ## Development
 
-Open `index.html` directly in a browser. No server or build step required.
+Open `index.html` directly, or serve the folder with `python3 -m http.server` (the `.claude/launch.json` preview config does this). Quick syntax check after edits:
+
+```bash
+node -e "new Function(require('fs').readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0])"
+```
