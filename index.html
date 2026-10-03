@@ -742,6 +742,12 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
 .swap-close:hover{background:var(--bg4)}
 @media(max-width:800px){.swap-panel{max-width:100%;margin:0 10px;padding:16px}}
 .autosave-hint{font-size:11px;color:var(--green);font-weight:500;opacity:0;transition:opacity .4s;align-self:center;white-space:nowrap}
+.jump-week-btn{display:inline-block;margin-top:2px;padding:6px 10px;border-radius:6px;background:var(--accent);color:#fff;font-size:12px;font-weight:500;cursor:pointer;min-height:32px}
+.jump-week-btn:hover{background:var(--accent2)}
+.week-jump-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--accent);border-radius:10px;font-size:13px;color:var(--text1)}
+.week-jump-banner strong{color:var(--text0)}
+.week-jump-banner button{padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:500;min-height:36px;white-space:nowrap}
+.week-jump-banner button:hover{background:var(--accent2)}
 </style>
 </head>
 <body>
@@ -3208,7 +3214,8 @@ function renderSidebar() {
       var dateRange = getWeekDateRange(state.week);
       var info = "";
       if (calcWeek >= 1 && calcWeek <= 52) {
-        info += '<span class="current-note">You should be on Week ' + calcWeek + '</span>';
+        if (calcWeek !== state.week) info += '<button type="button" class="jump-week-btn" onclick="jumpToCurrentWeek()">You should be on Week ' + calcWeek + ' &rarr; jump</button>';
+        else info += '<span class="current-note">You\'re on this week\'s plan</span>';
       } else if (calcWeek < 1) {
         info += '<span class="current-note">Program starts ' + state.startDate + '</span>';
       } else {
@@ -3313,6 +3320,14 @@ function renderWorkout() {
   // Fatigue / strain banner — shows up when sRPE signals suggest a deload
   h += renderDeloadBanner();
   h += renderGoalBanner();
+
+  // Not on today's week? Offer a one-tap jump.
+  var todayWeek = getWeekFromStartDate();
+  if (todayWeek && todayWeek >= 1 && todayWeek <= 52 && todayWeek !== state.week) {
+    var tp = getPhase(todayWeek);
+    h += '<div class="week-jump-banner"><span>Today is <strong>Week ' + todayWeek + '</strong> <span style="color:' + tp.color + '">' + tp.name + '</span> &middot; viewing Week ' + state.week + '</span>';
+    h += '<button type="button" onclick="jumpToCurrentWeek()">Jump to Week ' + todayWeek + '</button></div>';
+  }
 
   // Week strip
   h += '<div class="scroll-hint" id="weekStripWrap"><div class="week-strip" id="weekStrip">';
@@ -4129,6 +4144,25 @@ function filterProgressEx() {
 }
 
 // ===== ACTIONS =====
+// Jump to the week the start date says it is, landing on the first day that
+// still has something to do (or Day 1 if the week is already complete).
+function jumpToCurrentWeek() {
+  var w = getWeekFromStartDate();
+  if (!w) return;
+  w = Math.max(1, Math.min(52, w));
+  var d = 0;
+  for (var i = 0; i < NUM_DAYS; i++) {
+    var c = dayExCount(w, i);
+    if (c.done < c.total) { d = i; break; }
+  }
+  state.week = w;
+  state.day = d;
+  state.view = "workout";
+  saveState();
+  closeSidebar();
+  render();
+}
+
 function goWeek(w) {
   state.week = w;
   state.day = 0;
@@ -6978,6 +7012,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.44.0",date:"2026-10-03",sections:[
+    {title:"One-Tap Jump To This Week",type:"feat",items:[
+      "When you're viewing a week other than the one your start date says it is, a slim banner above the week strip (and the sidebar hint) now offers <strong>Jump to Week N</strong>. It lands on the first day of that week you haven't finished yet."
+    ]}
+  ]},
   {ver:"1.43.0",date:"2026-10-03",sections:[
     {title:"Keyboard Flow For Set Entry",type:"feat",items:[
       "Pressing <strong>Enter / Next</strong> in a weight box jumps to that set's reps, and from reps to the next set's weight; on the last set it closes the keyboard. Weight fields open the decimal keypad and reps the number pad on iOS."
