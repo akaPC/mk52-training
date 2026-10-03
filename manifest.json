@@ -1,7 +1,7 @@
 {
   "name": "Mike's 52-Week Training Program",
   "short_name": "Training",
-  "start_url": "/index.html",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0b",
   "theme_color": "#0a0a0b",

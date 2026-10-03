@@ -1,5 +1,5 @@
 var CACHE = 'mk52-v1.47.1';
-var ASSETS = ['/', '/index.html'];
+var ASSETS = ['/'];
 
 self.addEventListener('install', function(e) {
   e.waitUntil(caches.open(CACHE).then(function(c) { return c.addAll(ASSETS); }));
