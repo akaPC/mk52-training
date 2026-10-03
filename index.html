@@ -2815,6 +2815,7 @@ function saveState() {
 
 function switchProfile(profile) {
   if (state.profile === profile) return;
+  flushOpenPanels(); // persist anything typed before the DOM stops matching state
   saveState();
   state.profile = profile;
   setActiveProgram(profile);
