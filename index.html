@@ -5293,8 +5293,10 @@ function renderInlineTimer() {
     var key = panel.getAttribute("data-key");
     var prescribedSec = parseInt(panel.getAttribute("data-prescribed") || "60", 10);
     var prescribedLbl = panel.getAttribute("data-prescribed-lbl") || "Prescribed";
-    var active = timerInterval && timerExKey === key;
-    var done = active && timerSeconds <= 0;
+    // Active = this exercise owns the timer and it is running, paused, or just finished.
+    // (onTimerComplete clears the interval, so the interval can't be the "active" signal.)
+    var active = timerExKey === key && (timerIsActive() || timerCompleted);
+    var done = active && timerCompleted;
     var running = active && !done && !timerPaused;
     var paused = active && !done && timerPaused;
     var cls = "rest-timer-inline";
@@ -5309,14 +5311,15 @@ function renderInlineTimer() {
       h += '<span class="rest-timer-inline-time">' + fmtTimerTime(timerSeconds) + '</span>';
       h += '</div>';
       h += '<div class="rest-timer-ctrls">';
-      h += '<button class="rest-timer-ctrl rest-timer-ctrl-adj" onclick="event.stopPropagation();adjustTimer(-15)">&minus;15s</button>';
       if (done) {
         h += '<button class="rest-timer-ctrl rest-timer-ctrl-pause" onclick="event.stopPropagation();adjustTimer(30)">+30s &amp; restart</button>';
+        h += '<button class="rest-timer-ctrl rest-timer-ctrl-skip" onclick="event.stopPropagation();skipTimer()">Done</button>';
       } else {
+        h += '<button class="rest-timer-ctrl rest-timer-ctrl-adj" onclick="event.stopPropagation();adjustTimer(-15)">&minus;15s</button>';
         h += '<button class="rest-timer-ctrl rest-timer-ctrl-pause" onclick="event.stopPropagation();pauseTimer()">' + (paused ? "&#9654; Resume" : "&#10074;&#10074; Pause") + '</button>';
+        h += '<button class="rest-timer-ctrl rest-timer-ctrl-adj" onclick="event.stopPropagation();adjustTimer(15)">+15s</button>';
+        h += '<button class="rest-timer-ctrl rest-timer-ctrl-skip" onclick="event.stopPropagation();skipTimer()">Skip</button>';
       }
-      h += '<button class="rest-timer-ctrl rest-timer-ctrl-adj" onclick="event.stopPropagation();adjustTimer(15)">+15s</button>';
-      h += '<button class="rest-timer-ctrl rest-timer-ctrl-skip" onclick="event.stopPropagation();skipTimer()">Skip</button>';
       h += '</div>';
     } else {
       h += '<div class="rest-timer-inline-head">';
@@ -6879,6 +6882,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.41.2",date:"2026-10-03",sections:[
+    {title:"Fix: Rest Timer Now Shows Its Finished State",type:"fix",items:[
+      "When a rest timer ran out, the panel snapped straight back to the preset buttons instead of showing <strong>Go &mdash; next set</strong>. The finished state (with <strong>+30s &amp; restart</strong> and <strong>Done</strong>) now actually appears until you dismiss it or start the next timer."
+    ]}
+  ]},
   {ver:"1.41.1",date:"2026-10-03",sections:[
     {title:"Fix: Day Completion Now Respects Removed And Added Exercises",type:"fix",items:[
       "Once you removed an exercise from a day, that day could never show as complete in the day tabs, week strip, Weeks Done counter, or streak map, because those counted the original template while the completion check didn't. Added exercises were the opposite: never required. All of them now use one shared list of the exercises you actually see.",
