@@ -3914,7 +3914,7 @@ function renderProgress() {
   for (var key in state.logs) {
     totalLogs++;
     var parts = key.split("-");
-    var exId = parts[2];
+    var exId = parts.slice(2).join("-"); // exercise ids contain dashes
     var dayIdx = parseInt(parts[1], 10);
     var uid = dayIdx + "-" + exId;
     var wt = parseFloat(state.logs[key].weight) || 0;
@@ -6902,6 +6902,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.41.4",date:"2026-10-03",sections:[
+    {title:"Fix: Exercises Tracked / PRs Set Counted Wrong",type:"fix",items:[
+      "The Progress summary tiles split log keys on every dash, so exercises whose ids contain dashes (nearly all of them, e.g. <code>bb-squat</code> and <code>bb-front-squat</code>) were merged into one. The counts are now per exercise."
+    ]}
+  ]},
   {ver:"1.41.3",date:"2026-10-03",sections:[
     {title:"Fix: Progress Search No Longer Loses Focus",type:"fix",items:[
       "Typing in the Progress search box rebuilt the whole page (and redrew all four charts) on every keystroke, which also kicked you out of the box after one character. It now filters the exercise cards in place, and shows a &ldquo;no exercises match&rdquo; note instead of an empty page."
