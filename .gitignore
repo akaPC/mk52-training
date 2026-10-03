@@ -7,3 +7,6 @@
 # Stray npm artifacts — this is a no-build single-file app
 package-lock.json
 node_modules/
+
+# wrangler local state/cache (cloudflare/)
+.wrangler/
