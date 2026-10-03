@@ -1823,8 +1823,8 @@ function loadState() {
 // writes carry the row's pin_hash. Set the defaults below after deploying
 // (the repo is private, so baking them in is equivalent to the old anon key),
 // or enter them per device via the sidebar "server" link.
-var SYNC_URL_DEFAULT = "";   // e.g. "https://mk52-sync.<your-subdomain>.workers.dev"
-var SYNC_KEY_DEFAULT = "";   // the APP_KEY secret you set with `wrangler secret put APP_KEY`
+var SYNC_URL_DEFAULT = "https://mk52-sync.optivmike.workers.dev";
+var SYNC_KEY_DEFAULT = "";   // deliberately not committed — enter the APP_KEY once per device via sidebar → Cloud Sync → server
 
 function getSyncUrl() {
   var u = lsGet("mk52-sync-url") || SYNC_URL_DEFAULT;

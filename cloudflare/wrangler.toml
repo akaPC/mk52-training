@@ -7,6 +7,6 @@ compatibility_date = "2026-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "mk52-sync"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "8c1a5246-98ad-47ec-8078-3c003d95a675"
 
 # Secret (not in this file):  npx wrangler secret put APP_KEY
