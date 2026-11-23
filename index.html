@@ -860,6 +860,14 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
     </select>
     <div class="start-date-info">Adjusts recommended starting weights (women's numbers scale down, more so on upper body).</div>
   </div>
+  <div class="start-date-row">
+    <label class="start-date-lbl" for="heightFtInput">Height</label>
+    <div style="display:flex;gap:6px;align-items:center">
+      <input type="number" min="4" max="7" step="1" inputmode="numeric" id="heightFtInput" class="start-date-input" onchange="setHeightInput()" placeholder="ft" aria-label="Height, feet" style="flex:1;min-width:0">
+      <input type="number" min="0" max="11" step="1" inputmode="numeric" id="heightInInput" class="start-date-input" onchange="setHeightInput()" placeholder="in" aria-label="Height, inches" style="flex:1;min-width:0">
+    </div>
+    <div class="start-date-info">Scales the muscle-map figure to your height. Saved on this device.</div>
+  </div>
   <div class="start-date-row" id="regimenWrap">
     <label class="start-date-lbl">Training Regimen</label>
     <select class="start-date-input" id="regimenSelect" onchange="setRegimen(this.value)" style="cursor:pointer"></select>
@@ -3315,6 +3323,14 @@ function renderSidebar() {
       '<div class="progress-ring-pct">' + pct + '%</div>' +
       '<div class="progress-ring-lbl">to your 52-week goal</div>' +
       '</div>';
+  }
+
+  // Height (scales the muscle-map figure)
+  var hFt = document.getElementById("heightFtInput"), hIn = document.getElementById("heightInInput");
+  if (hFt && hIn) {
+    var hTotal = getHeightIn();
+    hFt.value = hTotal ? Math.floor(hTotal / 12) : "";
+    hIn.value = hTotal ? Math.round(hTotal % 12) : "";
   }
 
   // Bodyweight (drives starting-weight recommendations)
@@ -6914,6 +6930,23 @@ function setMapFigure(val) {
   if (typeof flushOpenPanels === "function") flushOpenPanels();
   render();
 }
+// Height in inches for the current profile (per device), or null if unset.
+function getHeightIn() {
+  var v = parseFloat(lsGet(sk("height")));
+  return (v >= 48 && v <= 90) ? v : null;
+}
+function setHeightInput() {
+  var ftEl = document.getElementById("heightFtInput"), inEl = document.getElementById("heightInInput");
+  var ft = parseInt(ftEl && ftEl.value, 10), inch = parseInt(inEl && inEl.value, 10);
+  if (isNaN(inch) || inch < 0) inch = 0;
+  if (inch > 11) inch = 11;
+  try {
+    if (isNaN(ft)) localStorage.removeItem(sk("height"));
+    else localStorage.setItem(sk("height"), String(Math.max(48, Math.min(90, ft * 12 + inch))));
+  } catch(e) {}
+  if (typeof flushOpenPanels === "function") flushOpenPanels();
+  render();
+}
 function buildFigureToggle() {
   var cur = getMapFigure();
   function btn(v, label) {
@@ -6941,10 +6974,16 @@ function buildMuscleMap(highlights) {
   function body(d) { return '<path d="' + d + '" style="fill:' + bodyC + '"/>'; }
   function idle(d) { return '<path d="' + d + '" style="fill:' + idleC + seam + '"/>'; }
   function m(group, d) { return '<path d="' + d + '" data-muscle="' + group + '" style="' + mc(group) + '"/>'; }
+  // Height scaling: 6'4" fills the frame; shorter figures shrink towards the
+  // feet (y = 266), down to 72% so a 4'-something figure still reads.
+  var FEET_Y = 266, HEAD_TOP = 8.5;
+  var heightIn = getHeightIn();
+  var hs = heightIn ? Math.max(0.72, Math.min(1, heightIn / 76)) : 1;
+  var fit = hs === 1 ? '' : ' translate(0,' + FEET_Y + ') scale(' + hs.toFixed(3) + ') translate(0,' + (-FEET_Y) + ')';
   function figure(cx, under, half, over) {
-    return '<g transform="translate(' + cx + ',0)">' + under + half + '</g>' +
-           '<g transform="translate(' + cx + ',0) scale(-1,1)">' + half + '</g>' +
-           '<g transform="translate(' + cx + ',0)">' + over + '</g>';
+    return '<g transform="translate(' + cx + ',0)' + fit + '">' + under + half + '</g>' +
+           '<g transform="translate(' + cx + ',0)' + fit + ' scale(-1,1)">' + half + '</g>' +
+           '<g transform="translate(' + cx + ',0)' + fit + '">' + over + '</g>';
   }
   var silhouette = body(F.torso) + body(F.arm) + body(F.leg);
   var hair = F.hair ? '<path d="' + F.hair + '" style="fill:' + idleC + '"/>' : '';
@@ -6953,6 +6992,13 @@ function buildMuscleMap(highlights) {
   function label(cx, t) { return '<text x="' + cx + '" y="288" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:1.5px">' + t + '</text>'; }
 
   var svg = '<svg viewBox="0 0 280 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Muscle map, front and back">';
+  // Height marker: a dashed line across the top of the head with the height between the figures.
+  if (heightIn) {
+    var topY = (FEET_Y - (FEET_Y - HEAD_TOP) * hs - 3).toFixed(1);
+    var hLbl = Math.floor(heightIn / 12) + '\u2032' + Math.round(heightIn % 12) + '\u2033';
+    svg += '<line x1="118" y1="' + topY + '" x2="162" y2="' + topY + '" style="stroke:' + lblC + ';stroke-width:0.6;stroke-dasharray:2 2"/>';
+    svg += '<text x="140" y="' + (parseFloat(topY) - 4).toFixed(1) + '" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:.5px">' + hLbl + '</text>';
+  }
 
   // FRONT
   var front = silhouette;
@@ -7243,6 +7289,13 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.50.0",date:"2026-11-23",sections:[
+    {title:"Muscle Map Scales To Your Height",type:"feat",items:[
+      "New <strong>Height</strong> setting in the sidebar (feet and inches), under Sex. The muscle-map figure is drawn to scale: 6\u20324\u2033 fills the frame and shorter figures shrink from the head down, so switching between profiles shows the difference.",
+      "A small dashed marker between the front and back figures shows the height. Leave Height blank to keep the full-size figure with no marker.",
+      "Height is kept per profile on each device."
+    ]}
+  ]},
   {ver:"1.49.1",date:"2026-11-23",sections:[
     {title:"Female Muscle-Map Figure: Clearer Shape",type:"feat",items:[
       "The female figure is easier to tell apart from the male one at a glance: shoulder-length hair, narrower shoulders and waist, wider hips and thighs, slimmer arms and a rounder chest. Muscle regions and colours are unchanged."
