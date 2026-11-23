@@ -6956,14 +6956,19 @@ var MAP_ANATOMY = {
     ['soleus', 'M11,236.5 C14,238.5 20,238.5 23,236.5 C22,243 20.5,249 19.5,254 L12,254 C11.2,249 10.8,243 11,236.5 Z', 0]
   ]
 };
-// The female figure is the same anatomy reshaped: arms narrowed uniformly, the
-// trunk and legs scaled across by a factor that varies with height on the body
-// (narrower shoulders and waist, wider hips and thighs).
-var MAP_FEMALE_CURVE = [[30,0.85],[75,0.86],[110,0.705],[125,0.9],[142,1.09],[165,1.08],[200,1.02],[215,0.98],[262,0.97]];
-var MAP_FEMALE_ARM = 0.85;
-var MAP_FEMALE_HAIR = 'M-12,20 C-14,2 14,2 12,20 C13.5,32 14,44 12,54 L5,50 L-5,50 L-12,54 C-14,44 -13.5,32 -12,20 Z';
-function mapFemaleScale(y) {
-  var c = MAP_FEMALE_CURVE;
+// MAP_ANATOMY is drawn with a heavy, bodybuilder frame. Every figure is first
+// reshaped to the classical proportions Leonardo recorded for the Vitruvian
+// Man: shoulders a quarter of the height across, a head about an eighth of the
+// height, a modest taper to the waist and lean limbs.
+var MAP_CLASSIC_CURVE = [[30,0.9],[46,0.78],[75,0.78],[92,0.87],[110,0.95],[125,0.93],[142,0.9],[200,0.9],[262,0.93]];
+var MAP_CLASSIC_ARM = 0.78;
+// The female figure is the same anatomy reshaped again: arms narrowed uniformly,
+// the trunk and legs scaled across by a factor that varies with height on the
+// body (narrower shoulders and waist, wider hips and thighs).
+var MAP_FEMALE_CURVE = [[30,0.9],[75,0.91],[110,0.78],[125,0.93],[142,1.09],[165,1.08],[200,1.02],[215,0.98],[262,0.97]];
+var MAP_FEMALE_ARM = 0.9;
+var MAP_FEMALE_HAIR = 'M-12,20 C-14,-1 14,-1 12,20 C13.5,32 14,44 12,54 L5,50 L-5,50 L-12,54 C-14,44 -13.5,32 -12,20 Z';
+function mapCurveScale(c, y) {
   if (y <= c[0][0]) return c[0][1];
   for (var i = 1; i < c.length; i++) {
     if (y <= c[i][0]) {
@@ -6973,25 +6978,30 @@ function mapFemaleScale(y) {
   }
   return c[c.length - 1][1];
 }
-function mapWarpPath(d, isArm) {
+// Scales the x of every "x,y" pair: arms by armK, everything else by the curve.
+function mapWarpPath(d, isArm, curve, armK) {
   return d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, function(all, x, y) {
-    var k = isArm ? MAP_FEMALE_ARM : mapFemaleScale(parseFloat(y));
+    var k = isArm ? armK : mapCurveScale(curve, parseFloat(y));
     return (Math.round(parseFloat(x) * k * 100) / 100) + ',' + y;
   });
+}
+function mapWarpFigure(A, curve, armK) {
+  var warp = function(list) {
+    var r = [];
+    for (var i = 0; i < list.length; i++) r.push([list[i][0], mapWarpPath(list[i][1], list[i][2], curve, armK), list[i][2]]);
+    return r;
+  };
+  return {body: warp(A.body), front: warp(A.front), back: warp(A.back), neck: mapWarpPath(A.neck, false, curve, armK)};
 }
 var _mapFigureCache = {};
 function getMapAnatomy(kind) {
   if (_mapFigureCache[kind]) return _mapFigureCache[kind];
-  var A = MAP_ANATOMY, out;
+  var out = mapWarpFigure(MAP_ANATOMY, MAP_CLASSIC_CURVE, MAP_CLASSIC_ARM);
   if (kind !== 'female') {
-    out = {body: A.body, front: A.front, back: A.back, neck: A.neck, headRx: 10.5, headRy: 12.5, hair: null};
+    out.headRx = 11.2; out.headRy = 15; out.hair = null;
   } else {
-    var warp = function(list) {
-      var r = [];
-      for (var i = 0; i < list.length; i++) r.push([list[i][0], mapWarpPath(list[i][1], list[i][2]), list[i][2]]);
-      return r;
-    };
-    out = {body: warp(A.body), front: warp(A.front), back: warp(A.back), neck: mapWarpPath(A.neck, false), headRx: 9.7, headRy: 12.1, hair: MAP_FEMALE_HAIR};
+    out = mapWarpFigure(out, MAP_FEMALE_CURVE, MAP_FEMALE_ARM);
+    out.headRx = 10.5; out.headRy = 14.6; out.hair = MAP_FEMALE_HAIR;
   }
   _mapFigureCache[kind] = out;
   return out;
@@ -7061,7 +7071,7 @@ function buildMuscleMap(highlights) {
   }
   // Height scaling: 6'4" fills the frame; shorter figures shrink towards the
   // feet (y = 266), down to 72% so a 4'-something figure still reads.
-  var FEET_Y = 266, HEAD_TOP = 8.5;
+  var FEET_Y = 266, HEAD_TOP = 5;
   var heightIn = getHeightIn();
   var hs = heightIn ? Math.max(0.72, Math.min(1, heightIn / 76)) : 1;
   var fit = hs === 1 ? '' : ' translate(0,' + FEET_Y + ') scale(' + hs.toFixed(3) + ') translate(0,' + (-FEET_Y) + ')';
@@ -7091,7 +7101,7 @@ function buildMuscleMap(highlights) {
   for (var bi = 0; bi < F.body.length; bi++) silhouette += body(F.body[bi][1]);
   var hair = F.hair ? '<path d="' + F.hair + '" style="fill:' + idleC + '"/>' : '';
   var neck = body(F.neck);
-  var head = '<ellipse cx="0" cy="21" rx="' + F.headRx + '" ry="' + F.headRy + '" style="fill:' + bodyC + '"/>';
+  var head = '<ellipse cx="0" cy="20" rx="' + F.headRx + '" ry="' + F.headRy + '" style="fill:' + bodyC + '"/>';
   var lblC = isLight ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.4)';
   function label(cx, t) { return '<text x="' + cx + '" y="288" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:1.5px">' + t + '</text>'; }
 
@@ -7102,7 +7112,7 @@ function buildMuscleMap(highlights) {
     var hLbl = heightIn ? Math.floor(heightIn / 12) + '\u2032' + Math.round(heightIn % 12) + '\u2033' : '';
     if (bw) hLbl += (hLbl ? ' \u00b7 ' : '') + Math.round(bw) + ' lb';
     svg += '<line x1="118" y1="' + topY + '" x2="162" y2="' + topY + '" style="stroke:' + lblC + ';stroke-width:0.6;stroke-dasharray:2 2"/>';
-    svg += '<text x="140" y="' + (parseFloat(topY) - 4).toFixed(1) + '" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:.5px">' + hLbl + '</text>';
+    svg += '<text x="140" y="' + (parseFloat(topY) >= 12 ? parseFloat(topY) - 4 : parseFloat(topY) + 10).toFixed(1) + '" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:.5px">' + hLbl + '</text>';
   }
 
   svg += figure(70, hair + neck, silhouette + draw(F.front), '', head) + label(70, 'FRONT');
@@ -7384,6 +7394,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.53.0",date:"2026-11-23",sections:[
+    {title:"Leaner, Classical Figure",type:"feat",items:[
+      "The muscle-map figure is no longer a bodybuilder. It now follows the proportions Leonardo da Vinci recorded for the <strong>Vitruvian Man</strong>: shoulders a quarter of the height across (they were a third), a larger head at roughly an eighth of the height, a gentler taper to the waist, and leaner arms and legs.",
+      "Every muscle is still there and lights up as before. The female figure is rebuilt on the same leaner frame, and the height and bodyweight scaling still apply on top."
+    ]}
+  ]},
   {ver:"1.52.1",date:"2026-11-23",sections:[
     {title:"Bigger Muscle Map on Phones",type:"fix",items:[
       "On phones the muscle map under the day's exercises is now <strong>50% larger</strong> (300px wide instead of 200px), so the individual muscles are easier to make out."
