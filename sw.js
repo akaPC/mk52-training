@@ -1,4 +1,4 @@
-var CACHE = 'mk52-v1.53.0';
+var CACHE = 'mk52-v1.54.0';
 var ASSETS = ['/'];
 
 self.addEventListener('install', function(e) {

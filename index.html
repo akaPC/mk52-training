@@ -6993,10 +6993,40 @@ function mapWarpFigure(A, curve, armK) {
   };
   return {body: warp(A.body), front: warp(A.front), back: warp(A.back), neck: mapWarpPath(A.neck, false, curve, armK)};
 }
+// Pose: MAP_ANATOMY stands with arms hanging at the sides and feet together.
+// The arms are swung out from the shoulder and the legs from the hip, by
+// rotating every point of those shapes about the joint.
+var MAP_POSE = {armDeg: 10, armPivot: [29, 56], legDeg: 7, legPivot: [14, 142], legFromY: 139};
+function mapRotatePath(d, pivot, deg) {
+  var a = deg * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+  return d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, function(all, x, y) {
+    var dx = parseFloat(x) - pivot[0], dy = parseFloat(y) - pivot[1];
+    return (Math.round((pivot[0] + dx * c + dy * sn) * 100) / 100) + ',' + (Math.round((pivot[1] - dx * sn + dy * c) * 100) / 100);
+  });
+}
+function mapPathMinY(d) {
+  var re = /-?\d+(?:\.\d+)?,(-?\d+(?:\.\d+)?)/g, mm, lo = Infinity;
+  while ((mm = re.exec(d))) lo = Math.min(lo, parseFloat(mm[1]));
+  return lo;
+}
+function mapPoseFigure(A) {
+  var P = MAP_POSE;
+  var pose = function(list) {
+    var r = [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i][1];
+      if (list[i][2]) d = mapRotatePath(d, P.armPivot, P.armDeg);
+      else if (mapPathMinY(d) >= P.legFromY) d = mapRotatePath(d, P.legPivot, P.legDeg);
+      r.push([list[i][0], d, list[i][2]]);
+    }
+    return r;
+  };
+  return {body: pose(A.body), front: pose(A.front), back: pose(A.back), neck: A.neck};
+}
 var _mapFigureCache = {};
 function getMapAnatomy(kind) {
   if (_mapFigureCache[kind]) return _mapFigureCache[kind];
-  var out = mapWarpFigure(MAP_ANATOMY, MAP_CLASSIC_CURVE, MAP_CLASSIC_ARM);
+  var out = mapWarpFigure(mapPoseFigure(MAP_ANATOMY), MAP_CLASSIC_CURVE, MAP_CLASSIC_ARM);
   if (kind !== 'female') {
     out.headRx = 11.2; out.headRy = 15; out.hair = null;
   } else {
@@ -7394,6 +7424,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.54.0",date:"2026-11-23",sections:[
+    {title:"Open Stance On The Muscle Map",type:"feat",items:[
+      "The muscle-map figure now stands with its <strong>legs apart and arms held out from its sides</strong> instead of feet together and arms hanging against the body. The inner arm, inner thigh and side-of-torso muscles are easier to see and tap."
+    ]}
+  ]},
   {ver:"1.53.0",date:"2026-11-23",sections:[
     {title:"Leaner, Classical Figure",type:"feat",items:[
       "The muscle-map figure is no longer a bodybuilder. It now follows the proportions Leonardo da Vinci recorded for the <strong>Vitruvian Man</strong>: shoulders a quarter of the height across (they were a third), a larger head at roughly an eighth of the height, a gentler taper to the waist, and leaner arms and legs.",
