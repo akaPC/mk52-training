@@ -359,7 +359,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
   .ex-grid{grid-template-columns:1fr}
   .content [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
   .workout-layout{display:block!important}
-  .muscle-map-compact{max-width:200px}
+  .muscle-map-compact{max-width:260px}
   .day-tabs{gap:3px;overflow-x:visible}
   .day-tab{flex:1 1 0;padding:9px 4px;font-size:12px;min-width:0;text-align:center;flex-shrink:1}
   .phase-banner-title{font-size:22px}
@@ -730,6 +730,10 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 [data-muscle].muscle-glow{fill:rgba(232,100,42,0.85)!important;stroke:rgba(232,100,42,0.7)!important;filter:drop-shadow(0 0 6px rgba(232,100,42,0.6));animation:muscleGlow 1.2s ease-in-out infinite}
 html.light [data-muscle].muscle-glow{fill:rgba(212,85,30,0.8)!important;stroke:rgba(212,85,30,0.6)!important;filter:drop-shadow(0 0 6px rgba(212,85,30,0.5))}
 @keyframes muscleGlow{0%,100%{opacity:1}50%{opacity:.65}}
+.figure-toggle{display:flex;justify-content:center;gap:4px;margin:6px 0 4px}
+.figure-toggle button{padding:5px 14px;border-radius:14px;font-size:11px;font-weight:500;background:var(--bg3);border:1px solid var(--border);color:var(--text2);touch-action:manipulation}
+.figure-toggle button.active{background:var(--bg4);border-color:var(--border2);color:var(--text0)}
+@media(pointer:coarse){.figure-toggle button{padding:8px 18px;font-size:12px}}
 .muscle-map-legend{display:flex;justify-content:center;gap:12px;margin-top:4px;font-size:10px;color:var(--text2)}
 .muscle-map-legend span{display:flex;align-items:center;gap:3px}
 .muscle-map-legend .dot{width:8px;height:8px;border-radius:50%}
@@ -3048,6 +3052,8 @@ function setBodyweightInput(val) {
 // Set the profile's sex, which scales starting-weight recommendations.
 function setSex(val) {
   state.sex = (val === "female") ? "female" : "male";
+  // The muscle-map figure follows Sex again after an explicit change here.
+  try { localStorage.removeItem(sk("figure")); } catch(e) {}
   saveState();
   render();
 }
@@ -3851,7 +3857,7 @@ function renderWorkout() {
 
   h += '</div>'; // close workout-main-col
   // Sticky muscle map column (visible on desktop, collapses on mobile)
-  h += '<div class="workout-map-sticky"><div class="muscle-map-wrap"><div class="muscle-map-compact">' + buildMuscleMap(dayHL) + '</div></div></div>';
+  h += '<div class="workout-map-sticky"><div class="muscle-map-wrap"><div class="muscle-map-compact">' + buildMuscleMap(dayHL) + '</div></div>' + buildFigureToggle() + '</div>';
   h += '</div>'; // close workout-layout
 
   document.getElementById("content").innerHTML = h;
@@ -4160,7 +4166,7 @@ function renderProgress() {
   // Weekly muscle map
   h += '<div class="body-stats-card">';
   h += '<div class="body-stats-title">Muscle Coverage — Week ' + state.week + '</div>';
-  h += '<div class="muscle-map-wrap"><div class="muscle-map-full">' + buildMuscleMap(getWeekMuscleHighlights(state.week)) + '</div></div>';
+  h += '<div class="muscle-map-wrap"><div class="muscle-map-full">' + buildMuscleMap(getWeekMuscleHighlights(state.week)) + '</div></div>' + buildFigureToggle();
   h += '<div class="muscle-map-legend">';
   h += '<span><span class="dot" style="background:rgba(74,158,255,0.5)"></span> Low</span>';
   h += '<span><span class="dot" style="background:rgba(153,129,148,0.7)"></span> Med</span>';
@@ -6842,66 +6848,126 @@ function getWeekMuscleHighlights(week) {
   return hits;
 }
 
+// Body-figure shapes for the muscle map. Each path is the figure's right half
+// around x = 0 (mirrored when drawn), except traps / lowerBack / hair / neck,
+// which span the centre line.
+var MAP_FIGURES = {
+  male: {
+    headRx: 10.5, headRy: 12.5, hair: null,
+    neck: 'M-6,30 L6,30 L7.5,44 L-7.5,44 Z',
+    torso: 'M-1,40 L7,40 C14,44 26,45 33,49 C38,52 39,60 37,68 L30,72 C30,90 24,104 22,114 C22,124 25,132 27,142 L27,150 L-1,150 Z',
+    arm: 'M27,50 C36,47 42,54 42,64 C44,78 44,90 45,100 C48,112 49,126 49,138 C51,144 50,152 46,155 C42,156 40,150 41,140 C39,126 37,112 36,102 C33,92 31,82 30,72 Z',
+    leg: 'M-1,140 L27,140 C29,160 27,182 24,200 C26,214 25,236 20,256 L21,263 C22,268 12,268 9,265 L10,256 C8,238 7,216 9,202 C8,184 4,164 1,148 Z',
+    delt: 'M28,49 C36,47 43,54 42,65 C41,70 38,73 36,73 C34,66 30,60 26,57 C25,53 26,50 28,49 Z',
+    upperArm: 'M37,75 C41,73 44,79 44,87 C44,94 43,98 41,100 C38,100 35,96 34,90 C33,84 34,78 37,75 Z',
+    forearm: 'M37,105 C42,103 46,107 47,115 C48,124 47,132 46,137 L41,137 C39,128 37,116 37,105 Z',
+    chest: 'M2,52 C10,49 20,49 25,53 C29,57 31,64 30,71 C26,78 14,81 2,78 Z',
+    abs: ['M1.5,82 L11,82 L11,90 L1.5,90.5 Z', 'M1.5,92.5 L11,92 L11,100 L1.5,100.5 Z', 'M1.5,102.5 L11,102 L11,110 L1.5,110.5 Z', 'M1.5,112.5 L11,112 C11,121 7,130 1.5,135 Z'],
+    obliques: 'M14,82 C20,82 26,79 29,75 C29,90 24,102 22,114 C22,118 22,122 23,125 C19,125 15,121 14,114 Z',
+    hipFlexors: 'M10,130 C14,128 20,130 25,133 L26.5,144 C20,141 12,141 6,144 C6,139 7,134 10,130 Z',
+    quads: 'M3,151 C10,147 22,147 27,149 C29,164 27,182 24,197 C20,201 13,201 9,198 C7,182 4,166 3,151 Z',
+    knee: 'M10.5,205 C12,201 21,201 22.5,205 C23,209 20,211 16.5,211 C13,211 10,209 10.5,205 Z',
+    shin: 'M10,215 C14,212 21,212 24,215 C25,229 23,244 20,254 L11,254 C8,240 8,226 10,215 Z',
+    lats: 'M10,66 C16,60 24,58 29,62 C30,76 27,92 22,108 C16,112 8,112 3,108 C3,98 5,80 10,66 Z',
+    glutes: 'M1,136 C8,131 20,131 25,136 C28,142 28,152 25,158 C18,163 8,162 1,158 Z',
+    hamstrings: 'M3,163 C10,166 20,165 26,161 C28,172 27,186 24,198 C19,201 13,201 9,198 C7,186 4,174 3,163 Z',
+    calves: 'M9,206 C14,203 21,203 25,207 C27,218 26,232 22,244 C18,247 14,247 11,244 C8,232 7,218 9,206 Z',
+    traps: 'M0,35 C4,40 8,43 12,45 C20,47 27,48 31,50 C24,54 14,56 9,62 C6,72 3,84 0,93 C-3,84 -6,72 -9,62 C-14,56 -24,54 -31,50 C-27,48 -20,47 -12,45 C-8,43 -4,40 0,35 Z',
+    lowerBack: 'M0,97 C3,105 6,111 16,114 L21,116 C21,122 22,128 23,132 C15,130 7,131 0,135 C-7,131 -15,130 -23,132 C-22,128 -21,122 -21,116 L-16,114 C-6,111 -3,105 0,97 Z'
+  },
+  female: {
+    headRx: 9.8, headRy: 12.2,
+    hair: 'M-11.5,20 C-13,3 13,3 11.5,20 C12.5,30 12,38 10,43 L-10,43 C-12,38 -12.5,30 -11.5,20 Z',
+    neck: 'M-5,30 L5,30 L6.5,44 L-6.5,44 Z',
+    torso: 'M-1,40 L6,40 C12,44 22,45 29,49 C33,52 34,60 33,68 L27,72 C27,88 19,100 17,110 C17,122 24,130 28,142 L28,150 L-1,150 Z',
+    arm: 'M24,50 C32,47 37,54 37,64 C39,78 40,90 41,100 C44,112 45,126 45,138 C47,144 46,152 42,155 C39,156 37,150 38,140 C36,126 34,112 33,102 C30,92 28,82 27,72 Z',
+    leg: 'M-1,140 L28,140 C31,160 28,182 24,200 C25,214 24,236 19,256 L20,263 C21,268 12,268 9,265 L10,256 C8,238 8,216 10,202 C8,184 4,164 1,148 Z',
+    delt: 'M25,49 C32,47 38,54 37,65 C36,70 34,73 32,73 C30,66 27,60 23,57 C22,53 23,50 25,49 Z',
+    upperArm: 'M33,75 C37,73 40,79 40,87 C40,94 39,98 38,100 C35,100 32,96 31,90 C30,84 30,78 33,75 Z',
+    forearm: 'M34,105 C38,103 42,107 43,115 C44,124 43,132 42,137 L38,137 C36,128 34,116 34,105 Z',
+    chest: 'M2,54 C8,50 17,50 22,54 C26,58 27,66 25,73 C21,80 10,81 2,77 Z',
+    abs: ['M1.5,83 L9.5,83 L9.5,90 L1.5,90.5 Z', 'M1.5,92.5 L9.5,92 L9.5,100 L1.5,100.5 Z', 'M1.5,102.5 L9.5,102 L9.5,110 L1.5,110.5 Z', 'M1.5,112.5 L9.5,112 C9.5,121 6,130 1.5,135 Z'],
+    obliques: 'M12.5,83 C17,83 23,80 26,76 C26,90 19,100 17,110 C17,116 19,121 21,125 C17,125 13.5,121 12.5,114 Z',
+    hipFlexors: 'M10,130 C14,128 20,130 25,134 L27.5,144 C20,141 12,141 6,144 C6,139 7,134 10,130 Z',
+    quads: 'M3,151 C10,147 23,147 28,149 C30.5,164 28,182 24,197 C20,201 13,201 10,198 C8,182 4,166 3,151 Z',
+    knee: 'M11,205 C12.5,201 20.5,201 22,205 C22.5,209 20,211 16.5,211 C13,211 10.5,209 11,205 Z',
+    shin: 'M10.5,215 C14,212 20,212 23,215 C24,229 22,244 19,254 L11.5,254 C9,240 9,226 10.5,215 Z',
+    lats: 'M9,66 C14,60 21,58 26,62 C27,76 22,92 17,106 C13,110 7,110 3,107 C3,98 5,80 9,66 Z',
+    glutes: 'M1,136 C8,130 21,130 26,136 C29.5,142 29.5,153 26,159 C19,164 8,163 1,159 Z',
+    hamstrings: 'M3,164 C10,167 21,166 27,162 C29,172 27.5,186 24,198 C19,201 13,201 10,198 C8,186 4,174 3,164 Z',
+    calves: 'M10,206 C14,203 20,203 24,207 C25.5,218 25,232 21,244 C18,247 14,247 12,244 C9,232 8,218 10,206 Z',
+    traps: 'M0,36 C3,40 7,43 10,45 C17,47 23,48 27,50 C21,54 12,56 8,62 C5,72 3,84 0,92 C-3,84 -5,72 -8,62 C-12,56 -21,54 -27,50 C-23,48 -17,47 -10,45 C-7,43 -3,40 0,36 Z',
+    lowerBack: 'M0,96 C3,104 5,108 12,111 L16.5,112 C17,120 20,127 23,132 C15,130 7,131 0,135 C-7,131 -15,130 -23,132 C-20,127 -17,120 -16.5,112 L-12,111 C-5,108 -3,104 0,96 Z'
+  }
+};
+
+// Which figure the muscle map draws. Follows the profile's Sex setting unless
+// the user picked one with the toggle under the map (kept per profile, per device).
+function getMapFigure() {
+  var o = lsGet(sk("figure"));
+  if (o === "male" || o === "female") return o;
+  return state.sex === "female" ? "female" : "male";
+}
+function setMapFigure(val) {
+  val = (val === "female") ? "female" : "male";
+  try { localStorage.setItem(sk("figure"), val); } catch(e) {}
+  if (typeof flushOpenPanels === "function") flushOpenPanels();
+  render();
+}
+function buildFigureToggle() {
+  var cur = getMapFigure();
+  function btn(v, label) {
+    return '<button type="button" class="' + (cur === v ? 'active' : '') + '" aria-pressed="' + (cur === v ? 'true' : 'false') + '" onclick="event.stopPropagation();setMapFigure(\'' + v + '\')">' + label + '</button>';
+  }
+  return '<div class="figure-toggle" role="group" aria-label="Body figure">' + btn('male', 'Male') + btn('female', 'Female') + '</div>';
+}
+
 function buildMuscleMap(highlights) {
   var isLight = document.documentElement.classList.contains('light');
+  var F = MAP_FIGURES[getMapFigure()];
+  // Opaque body + inactive-muscle colours so the mirrored halves can overlap
+  // without darkening, and every muscle is separated by a body-coloured seam.
+  var bodyC = isLight ? '#d9dce3' : '#2d2d36';
+  var idleC = isLight ? '#c3c7d1' : '#40404c';
+  var seam = ';stroke:' + bodyC + ';stroke-width:1.2;stroke-linejoin:round';
   function mc(group) {
     var v = highlights[group] || 0;
-    if (v <= 0) return 'fill:' + (isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)') + ';stroke:' + (isLight ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.15)') + ';stroke-width:0.8';
+    if (v <= 0) return 'fill:' + idleC + seam;
     var r = Math.round((isLight ? 43 : 74) + ((isLight ? 212 : 232) - (isLight ? 43 : 74)) * v);
     var g = Math.round((isLight ? 125 : 158) + ((isLight ? 85 : 100) - (isLight ? 125 : 158)) * v);
     var b = Math.round((isLight ? 233 : 255) + ((isLight ? 30 : 42) - (isLight ? 233 : 255)) * v);
-    return 'fill:rgba(' + r + ',' + g + ',' + b + ',' + (0.55 + v * 0.45) + ');stroke:rgba(' + r + ',' + g + ',' + b + ',' + (0.4 + v * 0.4) + ');stroke-width:0.8';
+    return 'fill:rgba(' + r + ',' + g + ',' + b + ',' + (0.6 + v * 0.4) + ')' + seam;
   }
-  var o = 'fill:' + (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)') + ';stroke:' + (isLight ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.15)') + ';stroke-width:0.8';
-  function dm(group) { return 'data-muscle="' + group + '" style="' + mc(group) + '"'; }
-  var svg = '<svg viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg">';
-  // FRONT
-  svg += '<circle cx="70" cy="24" r="13" style="' + o + '"/>';
-  svg += '<rect x="65" y="37" width="10" height="8" rx="3" style="' + o + '"/>';
-  svg += '<ellipse cx="35" cy="58" rx="10" ry="8" ' + dm('front_delt') + '/>';
-  svg += '<ellipse cx="105" cy="58" rx="10" ry="8" ' + dm('front_delt') + '/>';
-  svg += '<path d="M44,54 Q57,50 68,54 L68,82 Q57,86 44,82 Z" ' + dm('chest') + '/>';
-  svg += '<path d="M72,54 Q83,50 96,54 L96,82 Q83,86 72,82 Z" ' + dm('chest') + '/>';
-  svg += '<ellipse cx="31" cy="88" rx="6" ry="15" ' + dm('biceps') + '/>';
-  svg += '<ellipse cx="109" cy="88" rx="6" ry="15" ' + dm('biceps') + '/>';
-  svg += '<ellipse cx="29" cy="120" rx="5" ry="12" style="' + o + '"/>';
-  svg += '<ellipse cx="111" cy="120" rx="5" ry="12" style="' + o + '"/>';
-  svg += '<rect x="61" y="84" width="18" height="44" rx="2" ' + dm('abs') + '/>';
-  var lineC = isLight ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.15)';
-  svg += '<line x1="61" y1="95" x2="79" y2="95" style="stroke:' + lineC + ';stroke-width:0.5"/>';
-  svg += '<line x1="61" y1="105" x2="79" y2="105" style="stroke:' + lineC + ';stroke-width:0.5"/>';
-  svg += '<line x1="61" y1="115" x2="79" y2="115" style="stroke:' + lineC + ';stroke-width:0.5"/>';
-  svg += '<line x1="70" y1="84" x2="70" y2="128" style="stroke:' + lineC + ';stroke-width:0.5"/>';
-  svg += '<path d="M44,84 L59,84 L59,128 L44,122 Z" ' + dm('obliques') + '/>';
-  svg += '<path d="M81,84 L96,84 L96,122 L81,128 Z" ' + dm('obliques') + '/>';
-  svg += '<ellipse cx="58" cy="138" rx="9" ry="5" ' + dm('hip_flexors') + '/>';
-  svg += '<ellipse cx="82" cy="138" rx="9" ry="5" ' + dm('hip_flexors') + '/>';
-  svg += '<rect x="47" y="146" width="17" height="68" rx="5" ' + dm('quads') + '/>';
-  svg += '<rect x="76" y="146" width="17" height="68" rx="5" ' + dm('quads') + '/>';
-  svg += '<rect x="49" y="220" width="13" height="44" rx="5" style="' + o + '"/>';
-  svg += '<rect x="78" y="220" width="13" height="44" rx="5" style="' + o + '"/>';
+  function body(d) { return '<path d="' + d + '" style="fill:' + bodyC + '"/>'; }
+  function idle(d) { return '<path d="' + d + '" style="fill:' + idleC + seam + '"/>'; }
+  function m(group, d) { return '<path d="' + d + '" data-muscle="' + group + '" style="' + mc(group) + '"/>'; }
+  function figure(cx, under, half, over) {
+    return '<g transform="translate(' + cx + ',0)">' + under + half + '</g>' +
+           '<g transform="translate(' + cx + ',0) scale(-1,1)">' + half + '</g>' +
+           '<g transform="translate(' + cx + ',0)">' + over + '</g>';
+  }
+  var silhouette = body(F.torso) + body(F.arm) + body(F.leg);
+  var hair = F.hair ? '<path d="' + F.hair + '" style="fill:' + idleC + '"/>' : '';
+  var head = '<ellipse cx="0" cy="21" rx="' + F.headRx + '" ry="' + F.headRy + '" style="fill:' + bodyC + '"/>' + body(F.neck);
   var lblC = isLight ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.4)';
-  svg += '<text x="70" y="280" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:1.5px">FRONT</text>';
+  function label(cx, t) { return '<text x="' + cx + '" y="288" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:1.5px">' + t + '</text>'; }
+
+  var svg = '<svg viewBox="0 0 280 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Muscle map, front and back">';
+
+  // FRONT
+  var front = silhouette;
+  front += m('front_delt', F.delt) + m('chest', F.chest) + m('biceps', F.upperArm) + idle(F.forearm);
+  for (var ai = 0; ai < F.abs.length; ai++) front += m('abs', F.abs[ai]);
+  front += m('obliques', F.obliques) + m('hip_flexors', F.hipFlexors) + m('quads', F.quads) + idle(F.knee) + idle(F.shin);
+  svg += figure(70, hair, front, head) + label(70, 'FRONT');
+
   // BACK
-  svg += '<circle cx="210" cy="24" r="13" style="' + o + '"/>';
-  svg += '<rect x="205" y="37" width="10" height="8" rx="3" style="' + o + '"/>';
-  svg += '<path d="M190,47 L210,42 L230,47 L227,62 L193,62 Z" ' + dm('traps') + '/>';
-  svg += '<ellipse cx="175" cy="58" rx="10" ry="8" ' + dm('rear_delt') + '/>';
-  svg += '<ellipse cx="245" cy="58" rx="10" ry="8" ' + dm('rear_delt') + '/>';
-  svg += '<path d="M184,64 L207,64 L207,104 L184,94 Z" ' + dm('lats') + '/>';
-  svg += '<path d="M213,64 L236,64 L236,94 L213,104 Z" ' + dm('lats') + '/>';
-  svg += '<ellipse cx="171" cy="88" rx="6" ry="15" ' + dm('triceps') + '/>';
-  svg += '<ellipse cx="249" cy="88" rx="6" ry="15" ' + dm('triceps') + '/>';
-  svg += '<ellipse cx="169" cy="120" rx="5" ry="12" style="' + o + '"/>';
-  svg += '<ellipse cx="251" cy="120" rx="5" ry="12" style="' + o + '"/>';
-  svg += '<rect x="199" y="104" width="22" height="26" rx="3" ' + dm('lower_back') + '/>';
-  svg += '<ellipse cx="198" cy="144" rx="12" ry="10" ' + dm('glutes') + '/>';
-  svg += '<ellipse cx="222" cy="144" rx="12" ry="10" ' + dm('glutes') + '/>';
-  svg += '<rect x="187" y="158" width="17" height="62" rx="5" ' + dm('hamstrings') + '/>';
-  svg += '<rect x="216" y="158" width="17" height="62" rx="5" ' + dm('hamstrings') + '/>';
-  svg += '<ellipse cx="196" cy="246" rx="6" ry="18" ' + dm('calves') + '/>';
-  svg += '<ellipse cx="225" cy="246" rx="6" ry="18" ' + dm('calves') + '/>';
-  svg += '<text x="210" y="280" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:1.5px">BACK</text>';
+  var back = silhouette;
+  back += m('rear_delt', F.delt) + m('lats', F.lats) + m('triceps', F.upperArm) + idle(F.forearm);
+  back += m('glutes', F.glutes) + m('hamstrings', F.hamstrings) + m('calves', F.calves);
+  // Hair is drawn over the back of the head and neck, under the traps.
+  svg += figure(210, '', back, head + m('traps', F.traps) + m('lower_back', F.lowerBack) + hair) + label(210, 'BACK');
+
   svg += '</svg>';
   return svg;
 }
@@ -7177,6 +7243,14 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.49.0",date:"2026-11-23",sections:[
+    {title:"Redrawn Muscle Map",type:"feat",items:[
+      "The body figure is redrawn as a real <strong>front and back silhouette</strong> with shaped muscles — rounded delts and pecs, a segmented six-pack, tapered lats, traps, glutes, hamstrings and calves — instead of circles and rectangles.",
+      "Muscles sit on a solid body shape with a thin seam between them, so worked areas read clearly in both dark and light mode. Colours are unchanged: blue for light work through orange for the most-worked muscles.",
+      "The day's map at the bottom of the workout is larger on phones.",
+      "<strong>Male and female figures.</strong> The map follows each profile's Sex setting, and a Male / Female toggle under the map (on the workout and Progress pages) lets you pick either one. The choice is kept per profile on each device."
+    ]}
+  ]},
   {ver:"1.48.0",date:"2026-11-23",sections:[
     {title:"Phone: First Exercise On Screen, Shorter Cards",type:"feat",items:[
       "The phase banner <strong>collapses to one line</strong> on phones and portrait iPads (phase, week of phase, sets × reps, RPE, rest). Tap it to open the description, pills and weekly tip; it remembers your choice on each device.",
