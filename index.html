@@ -3782,10 +3782,10 @@ function renderWorkout() {
     var exMParts = ex.muscles.split(/[·,]/);
     for (var mp = 0; mp < exMParts.length; mp++) {
       var mm = exMParts[mp].trim().toLowerCase();
-      var mr = MUSCLE_MAP[mm];
-      if (mr) exHL[mr] = 1;
+      var mr = muscleRegions(mm);
+      if (mr) { for (var mri = 0; mri < mr.length; mri++) exHL[mr[mri]] = 1; }
       else if (mm === 'full body') {
-        var allM = ['chest','front_delt','biceps','triceps','abs','obliques','quads','glutes','hamstrings','lats','traps','lower_back','calves','rear_delt'];
+        var allM = MUSCLE_FULL_BODY;
         for (var am = 0; am < allM.length; am++) exHL[allM[am]] = 0.7;
       }
     }
@@ -4466,10 +4466,12 @@ function highlightMuscles(muscleStr) {
   var parts = muscleStr.split(/[·,]/);
   for (var j = 0; j < parts.length; j++) {
     var m = parts[j].trim().toLowerCase();
-    var region = MUSCLE_MAP[m];
-    if (region) {
-      var els = document.querySelectorAll('[data-muscle="' + region + '"]');
-      for (var k = 0; k < els.length; k++) els[k].classList.add('muscle-glow');
+    var regions = muscleRegions(m);
+    if (regions) {
+      for (var ri = 0; ri < regions.length; ri++) {
+        var els = document.querySelectorAll('[data-muscle="' + regions[ri] + '"]');
+        for (var k = 0; k < els.length; k++) els[k].classList.add('muscle-glow');
+      }
     } else if (m === 'full body') {
       var all = document.querySelectorAll('[data-muscle]');
       for (var k = 0; k < all.length; k++) all[k].classList.add('muscle-glow');
@@ -6815,23 +6817,32 @@ function performUndo() {
 }
 
 // ===== MUSCLE MAP =====
+// Exercise muscle tag -> map region(s). A value may name several regions
+// separated by spaces; use muscleRegions() to read it.
 var MUSCLE_MAP = {
-  'chest':'chest','upper chest':'chest',
-  'front delt':'front_delt','shoulders':'front_delt','lateral delt':'front_delt',
-  'triceps':'triceps','triceps long head':'triceps',
-  'biceps':'biceps','biceps long head':'biceps','biceps short head':'biceps','forearms':'biceps',
-  'lats':'lats','mid back':'lats','back':'lats',
-  'upper back':'traps','rhomboids':'traps',
-  'rear delt':'rear_delt','rotator cuff':'rear_delt',
-  'quads':'quads','hip adductors':'quads','inner thighs':'quads','legs':'quads',
-  'glutes':'glutes','hip abductors':'glutes','hips':'glutes',
+  'chest':'chest chest_upper','upper chest':'chest_upper',
+  'front delt':'front_delt','shoulders':'front_delt side_delt','lateral delt':'side_delt',
+  'triceps':'triceps triceps_long','triceps long head':'triceps_long',
+  'biceps':'biceps','biceps long head':'biceps','biceps short head':'biceps','forearms':'forearms',
+  'lats':'lats','mid back':'lats traps','back':'lats traps',
+  'upper back':'traps traps_upper','rhomboids':'traps','upper traps':'traps_upper',
+  'rear delt':'rear_delt','rotator cuff':'rotator_cuff',
+  'neck':'neck','neck flexors':'neck','sternocleidomastoid':'neck',
+  'quads':'quads','hip adductors':'adductors','inner thighs':'adductors','legs':'quads hamstrings',
+  'glutes':'glutes','hip abductors':'abductors','hips':'glutes abductors',
   'hamstrings':'hamstrings',
-  'calves':'calves','calves (soleus)':'calves','ankles':'calves',
-  'abs':'abs','rectus abdominis':'abs','lower abs':'abs','deep core':'abs','core stability':'abs','core':'abs',
+  'calves':'calves soleus','calves (soleus)':'soleus','ankles':'calves soleus tibialis',
+  'abs':'abs abs_lower','rectus abdominis':'abs abs_lower','lower abs':'abs_lower','deep core':'abs abs_lower','core stability':'abs abs_lower obliques','core':'abs abs_lower',
   'obliques':'obliques','core rotation':'obliques',
   'hip flexors':'hip_flexors',
-  'lumbar':'lower_back','spine':'lower_back'
+  'lumbar':'lower_back','spine':'lower_back','erectors':'lower_back'
 };
+function muscleRegions(tag) {
+  var v = MUSCLE_MAP[tag];
+  return v ? v.split(' ') : null;
+}
+// Regions lit (lightly) by a "Full body" tag.
+var MUSCLE_FULL_BODY = ['chest','chest_upper','front_delt','side_delt','biceps','triceps','triceps_long','forearms','abs','abs_lower','obliques','quads','adductors','glutes','abductors','hamstrings','lats','traps','traps_upper','lower_back','calves','soleus','rear_delt'];
 // Cardio/recovery tags that intentionally don't highlight a muscle (no-op aliases prevent silent misses)
 var MUSCLE_NOOP = {'cardio':1,'aerobic base':1,'fat burn':1,'power':1,'recovery':1,'metabolic':1};
 
@@ -6842,11 +6853,11 @@ function getMuscleHighlights(dayIdx) {
     var parts = exs[i].muscles.split(/[·,]/);
     for (var j = 0; j < parts.length; j++) {
       var m = parts[j].trim().toLowerCase();
-      var region = MUSCLE_MAP[m];
-      if (region) hits[region] = (hits[region] || 0) + 1;
+      var regions = muscleRegions(m);
+      if (regions) { for (var ri = 0; ri < regions.length; ri++) hits[regions[ri]] = (hits[regions[ri]] || 0) + 1; }
       else if (MUSCLE_NOOP[m]) { /* intentional no-op for cardio/recovery tags */ }
       else if (m === 'full body') {
-        var all = ['chest','front_delt','biceps','triceps','abs','obliques','quads','glutes','hamstrings','lats','traps','lower_back','calves','rear_delt'];
+        var all = MUSCLE_FULL_BODY;
         for (var k = 0; k < all.length; k++) hits[all[k]] = (hits[all[k]] || 0) + 0.3;
       }
     }
@@ -6869,58 +6880,122 @@ function getWeekMuscleHighlights(week) {
   return hits;
 }
 
-// Body-figure shapes for the muscle map. Each path is the figure's right half
-// around x = 0 (mirrored when drawn), except traps / lowerBack / hair / neck,
-// which span the centre line.
-var MAP_FIGURES = {
-  male: {
-    headRx: 10.5, headRy: 12.5, hair: null,
-    neck: 'M-6,30 L6,30 L7.5,44 L-7.5,44 Z',
-    torso: 'M-1,40 L7,40 C14,44 26,45 33,49 C38,52 39,60 37,68 L30,72 C30,90 24,104 22,114 C22,124 25,132 27,142 L27,150 L-1,150 Z',
-    arm: 'M27,50 C36,47 42,54 42,64 C44,78 44,90 45,100 C48,112 49,126 49,138 C51,144 50,152 46,155 C42,156 40,150 41,140 C39,126 37,112 36,102 C33,92 31,82 30,72 Z',
-    leg: 'M-1,140 L27,140 C29,160 27,182 24,200 C26,214 25,236 20,256 L21,263 C22,268 12,268 9,265 L10,256 C8,238 7,216 9,202 C8,184 4,164 1,148 Z',
-    delt: 'M28,49 C36,47 43,54 42,65 C41,70 38,73 36,73 C34,66 30,60 26,57 C25,53 26,50 28,49 Z',
-    upperArm: 'M37,75 C41,73 44,79 44,87 C44,94 43,98 41,100 C38,100 35,96 34,90 C33,84 34,78 37,75 Z',
-    forearm: 'M37,105 C42,103 46,107 47,115 C48,124 47,132 46,137 L41,137 C39,128 37,116 37,105 Z',
-    chest: 'M2,52 C10,49 20,49 25,53 C29,57 31,64 30,71 C26,78 14,81 2,78 Z',
-    abs: ['M1.5,82 L11,82 L11,90 L1.5,90.5 Z', 'M1.5,92.5 L11,92 L11,100 L1.5,100.5 Z', 'M1.5,102.5 L11,102 L11,110 L1.5,110.5 Z', 'M1.5,112.5 L11,112 C11,121 7,130 1.5,135 Z'],
-    obliques: 'M14,82 C20,82 26,79 29,75 C29,90 24,102 22,114 C22,118 22,122 23,125 C19,125 15,121 14,114 Z',
-    hipFlexors: 'M10,130 C14,128 20,130 25,133 L26.5,144 C20,141 12,141 6,144 C6,139 7,134 10,130 Z',
-    quads: 'M3,151 C10,147 22,147 27,149 C29,164 27,182 24,197 C20,201 13,201 9,198 C7,182 4,166 3,151 Z',
-    knee: 'M10.5,205 C12,201 21,201 22.5,205 C23,209 20,211 16.5,211 C13,211 10,209 10.5,205 Z',
-    shin: 'M10,215 C14,212 21,212 24,215 C25,229 23,244 20,254 L11,254 C8,240 8,226 10,215 Z',
-    lats: 'M10,66 C16,60 24,58 29,62 C30,76 27,92 22,108 C16,112 8,112 3,108 C3,98 5,80 10,66 Z',
-    glutes: 'M1,136 C8,131 20,131 25,136 C28,142 28,152 25,158 C18,163 8,162 1,158 Z',
-    hamstrings: 'M3,163 C10,166 20,165 26,161 C28,172 27,186 24,198 C19,201 13,201 9,198 C7,186 4,174 3,163 Z',
-    calves: 'M9,206 C14,203 21,203 25,207 C27,218 26,232 22,244 C18,247 14,247 11,244 C8,232 7,218 9,206 Z',
-    traps: 'M0,35 C4,40 8,43 12,45 C20,47 27,48 31,50 C24,54 14,56 9,62 C6,72 3,84 0,93 C-3,84 -6,72 -9,62 C-14,56 -24,54 -31,50 C-27,48 -20,47 -12,45 C-8,43 -4,40 0,35 Z',
-    lowerBack: 'M0,97 C3,105 6,111 16,114 L21,116 C21,122 22,128 23,132 C15,130 7,131 0,135 C-7,131 -15,130 -23,132 C-22,128 -21,122 -21,116 L-16,114 C-6,111 -3,105 0,97 Z'
-  },
-  female: {
-    headRx: 9.7, headRy: 12.1,
-    hair: 'M-12,20 C-14,2 14,2 12,20 C13.5,32 14,44 12,54 L5,50 L-5,50 L-12,54 C-14,44 -13.5,32 -12,20 Z',
-    neck: 'M-4.75,30 L4.75,30 L6.25,44 L-6.25,44 Z',
-    torso: 'M-1,40 L5.75,40 C11.5,44 21,45 27.5,49 C31.5,52 32.5,60 31.5,68 L26,72 C26.5,87 17.5,99 15.5,109 C15.5,121 24.5,129 29.5,142 L29.5,150 L-1,150 Z',
-    arm: 'M23,50 C30.5,47 35.5,54 35.5,64 C37.5,78 38.5,90 39.5,100 C42.5,112 43.5,126 43.5,138 C45.5,144 44.5,152 40.5,155 C37.5,156 35.5,150 36.5,140 C34.5,126 32.5,112 31.5,102 C29,92 27,82 26,72 Z',
-    leg: 'M-1,140 L29.5,140 C32.5,159 29,182 24.5,200 C25.5,214 24,236 19,256 L20,263 C21,268 12,268 9,265 L10,256 C8,238 8.5,216 10.5,202 C8.5,184 4,164 1,148 Z',
-    delt: 'M24,49 C30.5,47 36.5,54 35.5,65 C34.5,70 32.5,73 30.5,73 C28.5,66 26,60 22,57 C21,53 22,50 24,49 Z',
-    upperArm: 'M31.5,75 C35.5,73 38.5,79 38.5,87 C38.5,94 37.5,98 36.5,100 C33.5,100 31,96 30,90 C29,84 29,78 31.5,75 Z',
-    forearm: 'M32.5,105 C36.5,103 40.5,107 41.5,115 C42.5,124 41.5,132 40.5,137 L36.75,137 C34.75,128 32.5,116 32.5,105 Z',
-    chest: 'M2,54.5 C7.5,50.5 16,50 21,54 C25,58 26.5,66 24.5,73.5 C21,81 9.5,82.5 2,78 Z',
-    abs: ['M1.5,84.5 L9,84.5 L9,91.25 L1.5,91.75 Z', 'M1.5,93.75 L9,93.25 L9,100.75 L1.5,101.25 Z', 'M1.5,103.25 L9,102.75 L9,110.25 L1.5,110.75 Z', 'M1.5,112.75 L9,112.25 C9,121.5 6,130 1.5,135 Z'],
-    obliques: 'M12,84.5 C16.5,84.5 22,81.5 25,77 C25.5,90 17.5,99 15.5,109 C15.5,115.5 18,121 20.5,125 C16.5,125 13,121 12,114 Z',
-    hipFlexors: 'M10,130 C14,128 20.5,130 26,134.5 L28.75,144 C21,141 12,141 6,144 C6,139 7,134 10,130 Z',
-    quads: 'M3,151 C10,147 24,147 29.5,149 C32,164 29,182 24.5,197 C20.5,201 13.5,201 10.5,198 C8.5,182 4,166 3,151 Z',
-    knee: 'M11.5,205 C13,201 20.75,201 22.25,205 C22.75,209 20.25,211 16.75,211 C13.5,211 11,209 11.5,205 Z',
-    shin: 'M11,215 C14.25,212 20,212 23,215 C24,229 22,244 19,254 L11.75,254 C9.25,240 9.25,226 11,215 Z',
-    lats: 'M8.5,66 C13.5,60 20,58 24.75,62 C25.75,76 20.5,92 15.75,105 C12,109 6.5,109 3,106 C3,98 4.75,80 8.5,66 Z',
-    glutes: 'M1,136 C8.5,129.5 22,129.5 27.5,136 C31.25,142.5 31.25,153.5 27.5,159.5 C20,165 8.5,164 1,159.5 Z',
-    hamstrings: 'M3,165 C10.5,168 22,167 28.5,162.5 C30.25,173 28.25,186.5 24.5,198 C19.5,201 13.5,201 10.5,198 C8.5,186.5 4,175 3,165 Z',
-    calves: 'M10.5,206 C14.25,203 20,203 24,207 C25.5,218 25,232 21,244 C18,247 14.25,247 12.25,244 C9.5,232 8.5,218 10.5,206 Z',
-    traps: 'M0,36 C3,40 6.5,43 9.5,45 C16,47 21.5,48 25.5,50 C20,54 11.5,56 7.5,62 C5,72 3,84 0,92 C-3,84 -5,72 -7.5,62 C-11.5,56 -20,54 -25.5,50 C-21.5,48 -16,47 -9.5,45 C-6.5,43 -3,40 0,36 Z',
-    lowerBack: 'M0,95.5 C3,103 5,107 11,109.5 L15,110.75 C15.5,119.5 20,126.5 24.5,132 C16,129.5 7.5,130.5 0,134.5 C-7.5,130.5 -16,129.5 -24.5,132 C-20,126.5 -15.5,119.5 -15,110.75 L-11,109.5 C-5,107 -3,103 0,95.5 Z'
-  }
+// ===== MUSCLE MAP ANATOMY =====
+// Every path is the figure's RIGHT half around x = 0 and is mirrored when drawn.
+// Entries are [region, path, isArm]; region '' is drawn but never lights up.
+// isArm marks shapes that belong to the arm, which the female figure narrows
+// uniformly instead of following the torso's waist/hip curve.
+var MAP_ANATOMY = {
+  body: [
+    ['', 'M-1,40 L7,40 C14,44 26,45 33,49 C38,52 39,60 37,68 L30,72 C30,90 24,104 22,114 C22,124 25,132 27,142 L27,150 L-1,150 Z', 0],
+    ['', 'M27,50 C36,47 42,54 42,64 C44,78 44,90 45,100 C48,112 49,126 49,138 C51,144 50,152 46,155 C42,156 40,150 41,140 C39,126 37,112 36,102 C33,92 31,82 30,72 Z', 1],
+    ['', 'M-1,140 L27,140 C29,160 27,182 24,200 C26,214 25,236 20,256 L21,263 C22,268 12,268 9,265 L10,256 C8,238 7,216 9,202 C8,184 4,164 1,148 Z', 0]
+  ],
+  neck: 'M-6,30 L6,30 L7.5,44 L-7.5,44 Z',
+  front: [
+    // neck and shoulder girdle
+    ['neck', 'M0.8,32 C2.5,33 4.5,32.5 5.6,31.2 C6,36 6.5,40 7,43 C5,44.5 3,45.5 0.8,46 Z', 0],
+    ['traps_upper', 'M7.6,40.6 C12,43.6 19,45.2 26,47 C20,47.8 13,47.8 8.4,46.8 Z', 0],
+    ['front_delt', 'M26.5,48.5 C30,47.5 33,49 34.6,52 C35.2,58 34.2,66 32.6,72 C30,68 27.5,62 25.5,57 C25,53.5 25.5,50.5 26.5,48.5 Z', 1],
+    ['side_delt', 'M36,50.6 C40.2,53 42.6,58 42,65 C41.5,69.5 39,72.5 36.6,73.6 C35.4,73.2 34.4,72.6 33.8,72 C35.4,66 36.4,58 36,50.6 Z', 1],
+    // pectoralis major: clavicular and sternal heads
+    ['chest_upper', 'M1.2,50 C9,48 19,48.5 25,51.5 C25.4,54 26,56 27,58 C19,55.5 10,56 1.2,58.5 Z', 0],
+    ['chest', 'M1.2,60 C10,57.5 19,57 27.6,60 C29.6,63 30.6,67 30,71 C26,78 14,81 1.2,78 Z', 0],
+    // upper arm and forearm
+    ['biceps', 'M34.6,74.6 C37,73.2 39.6,76 40.5,82 C41,89 40.5,95 39.6,99.5 C37.6,100.6 35.6,98.6 34.6,93 C33.6,87 33.6,79 34.6,74.6 Z', 1],
+    ['triceps', 'M41.8,74.5 C43.6,78 44.4,88 44.4,97 C43.4,98.6 42.4,99.2 41.6,99.2 C42.2,92 42.2,82 41.8,74.5 Z', 1],
+    ['forearms', 'M41.2,103 C44,102 46.5,105 47,112 C47.8,121 47.8,130 47.5,136.5 L44.6,137 C44,126 43,113 41.2,103 Z', 1],
+    ['forearms', 'M37,104.6 C38.4,103.6 39.4,103.6 40,104.2 C41.8,113 43,126 43.4,137 L41,137.3 C39.3,128 37.3,116 37,104.6 Z', 1],
+    // serratus anterior (three visible slips)
+    ['serratus', 'M22,81 C25,80 28,78.5 29.6,77 C29.7,79 29.5,81 29,82.6 C26.5,83.6 24,84.2 22.4,84.6 Z', 0],
+    ['serratus', 'M21.6,86.6 C24.5,85.6 27.4,84.6 28.9,83.6 C28.9,85.6 28.5,87.6 28,89 C25.7,89.8 23.5,90.1 22,90.3 Z', 0],
+    ['serratus', 'M21.2,92.2 C23.8,91.5 26.3,90.7 27.7,90 C27.5,92 27,94 26.5,95.5 C24.6,95.9 22.8,96 21.6,95.9 Z', 0],
+    // rectus abdominis (four pairs) and external oblique
+    ['abs', 'M1.2,82 C4.5,81.2 8,81.2 11.4,82 L11.2,89.6 C8,90.2 4.5,90.3 1.2,90.4 Z', 0],
+    ['abs', 'M1.2,92.4 C4.5,92.1 8,92 11.1,91.6 L10.9,99.4 C8,100 4.5,100.2 1.2,100.3 Z', 0],
+    ['abs', 'M1.2,102.3 C4.5,102 8,101.9 10.8,101.5 L10.6,109.6 C8,110.1 4.5,110.3 1.2,110.4 Z', 0],
+    ['abs_lower', 'M1.2,112.4 C4.5,112.2 7.6,112 10.4,111.6 C10.4,121 7,130 1.2,135 Z', 0],
+    ['obliques', 'M13.5,83 C16,83.5 18.5,83.5 20.5,83 C20.3,88 20.6,93 21.2,97.6 C23.5,97.8 25.5,97.6 27,97 C25.5,103 23,109 22,114 C22,118 22.2,122 23,125.5 C19,125.5 15,121.5 13.5,114 Z', 0],
+    // hip and thigh
+    ['hip_flexors', 'M10,130 C14,128 20,130 25,133 L26.5,144.5 C20,141.5 12,141.5 6,144.5 C6,139 7,134 10,130 Z', 0],
+    ['adductors', 'M2.8,151.5 C5,150 8,149 11,149 C10.8,159 10.6,169 10.6,179 C9.6,178 8.8,175 8.2,172 C6.3,165 4.2,158 2.8,151.5 Z', 0],
+    ['quads', 'M12.5,149 C15,148.3 18,148.3 20.5,149 C21.5,162 21,178 19.5,193 C18.5,196 15.5,196 14.5,193 C12.5,180 12,164 12.5,149 Z', 0],
+    ['quads', 'M22,149.2 C24,149 26,149 27,149.6 C28.8,164 27.2,182 24.3,196 C23,198.5 21.5,198.5 20.8,196.5 C22.3,182 23,164 22,149.2 Z', 0],
+    ['quads', 'M11.6,181 C12.2,186 13,191 13.8,195.5 C13.3,199 11,200.5 9.9,198.5 C9.3,195 9.3,191 9.7,188 C10.5,186.5 11.1,184 11.6,181 Z', 0],
+    // knee and lower leg
+    ['', 'M12,203 C13.5,200.6 19.5,200.6 21,203 C21.5,207 19.5,209.5 16.5,209.5 C13.5,209.5 11.5,207 12,203 Z', 0],
+    ['tibialis', 'M17,213 C19.5,211.5 22.5,212 24,214.5 C25,226 23.5,240 20.8,253 L18.2,253 C18.6,240 18.4,226 17,213 Z', 0],
+    ['calves', 'M10,214 C11.5,212.5 13.5,212.5 15,213.5 C16,224 16,236 15.2,246 C13.5,248 11.5,246 10.6,242 C8.8,232 8.6,222 10,214 Z', 0]
+  ],
+  back: [
+    // trapezius: upper fibres, then middle and lower fibres over the rhomboids
+    ['traps_upper', 'M0.7,33.5 C3,38 6,42 10,44.5 C17,46.5 24,47.5 30,49.5 C24,52.5 15,53.5 0.7,54 Z', 0],
+    ['traps', 'M0.7,56 C5,56 9.5,55.8 13.5,56.8 C10.5,62 8.8,66 7.5,70 C5,78 2.8,86 0.7,93 Z', 0],
+    ['rear_delt', 'M30.5,51 C35,50.2 39,52.5 40.4,57 C41,62.5 40,69 37.6,73.5 C34.5,71 31,67 28,62 C28.2,57.5 29,53.5 30.5,51 Z', 1],
+    ['side_delt', 'M40.4,55.5 C42.4,58.5 42.7,65 41.6,70 C40.7,72 39.4,73.3 38.4,73.8 C40.2,69 41,62 40.4,55.5 Z', 1],
+    // infraspinatus (rotator cuff), teres major, latissimus dorsi
+    ['rotator_cuff', 'M14.5,57 C19,56 24,57.5 27,61 C25,65 21,67.5 16,68.5 C13,66.5 11.5,63 12,60 C12.8,58.5 13.5,57.5 14.5,57 Z', 0],
+    ['lats', 'M17,70 C21,69 25.5,66.5 28,63.5 C29,66 29.5,69 29.5,71.5 C26,74 21,75.5 17.5,75 C16.5,73.5 16.5,71.5 17,70 Z', 0],
+    ['lats', 'M10,72 C12,74 15,76.5 18.5,77 C22.5,77 26.5,75.5 29.8,73.5 C29.5,86 26,98 22,108 C17,110 10,110.5 4.5,108 C3.8,100 5.5,84 10,72 Z', 0],
+    // triceps: long and lateral heads; forearm extensors
+    ['triceps_long', 'M34,75 C36,74 38,75 39,77.5 C39.6,84 39.6,91 39,97 C37.5,99.5 35.5,98.5 34.6,95 C33.5,89 33.4,81 34,75 Z', 1],
+    ['triceps', 'M40.3,74.5 C42.8,76 44.2,81 44.4,88 C44.5,93 44,97 43,99.5 C41.5,100 40.6,99 40.3,97 C40.9,91 40.9,82 40.3,74.5 Z', 1],
+    ['forearms', 'M41.2,103 C44,102 46.5,105 47,112 C47.8,121 47.8,130 47.5,136.5 L44.6,137 C44,126 43,113 41.2,103 Z', 1],
+    ['forearms', 'M37,104.6 C38.4,103.6 39.4,103.6 40,104.2 C41.8,113 43,126 43.4,137 L41,137.3 C39.3,128 37.3,116 37,104.6 Z', 1],
+    // erector spinae / thoracolumbar region
+    ['lower_back', 'M0.7,96 C2.5,102 4.5,108 9,111.5 C13,113 17.5,112.5 21.5,110.5 C21.3,117 22,124 23.5,131 C16,129.5 8,130.5 0.7,134 Z', 0],
+    // gluteus medius and maximus
+    ['abductors', 'M9,133 C14,131 20,131.5 24.5,133.5 C26.5,136 27.3,139 27.5,142 C23,139.5 17,138.5 11.5,139.5 C10.5,137.5 9.5,135.5 9,133 Z', 0],
+    ['glutes', 'M1,137.5 C4,136.5 7.5,138 10.5,141 C16,140 22.5,141 27.3,144.5 C28.3,150 27.5,155.5 25,159 C18,163.5 8,163 1,159 Z', 0],
+    // hamstrings: semitendinosus/semimembranosus (inner), biceps femoris (outer)
+    ['hamstrings', 'M3.2,163.5 C6.5,165 10,165.5 13,165.2 C12.8,176 13.5,187 15,197.5 C13,200 10.5,199.5 9.2,197.5 C7.2,186 4.3,174 3.2,163.5 Z', 0],
+    ['hamstrings', 'M14.5,165 C18.5,165.5 23,164 26.3,161.5 C28,172 27,186 24.3,197.5 C22,200 18.5,200 16.5,198 C15,187 14.3,176 14.5,165 Z', 0],
+    // gastrocnemius (medial and lateral heads) and soleus
+    ['calves', 'M9.5,206.5 C11.5,204 14.5,203.8 16.3,205.5 C17,214 17,224 16.2,232 C14.5,235 11.5,234.5 10,231.5 C8.3,223 8.3,214 9.5,206.5 Z', 0],
+    ['calves', 'M17.8,205.5 C20,203.8 23,204.5 24.8,207 C26.3,215 26,224 24,231 C22.3,234.5 19.3,234.5 17.8,232 C18.5,224 18.5,214 17.8,205.5 Z', 0],
+    ['soleus', 'M11,236.5 C14,238.5 20,238.5 23,236.5 C22,243 20.5,249 19.5,254 L12,254 C11.2,249 10.8,243 11,236.5 Z', 0]
+  ]
 };
+// The female figure is the same anatomy reshaped: arms narrowed uniformly, the
+// trunk and legs scaled across by a factor that varies with height on the body
+// (narrower shoulders and waist, wider hips and thighs).
+var MAP_FEMALE_CURVE = [[30,0.85],[75,0.86],[110,0.705],[125,0.9],[142,1.09],[165,1.08],[200,1.02],[215,0.98],[262,0.97]];
+var MAP_FEMALE_ARM = 0.85;
+var MAP_FEMALE_HAIR = 'M-12,20 C-14,2 14,2 12,20 C13.5,32 14,44 12,54 L5,50 L-5,50 L-12,54 C-14,44 -13.5,32 -12,20 Z';
+function mapFemaleScale(y) {
+  var c = MAP_FEMALE_CURVE;
+  if (y <= c[0][0]) return c[0][1];
+  for (var i = 1; i < c.length; i++) {
+    if (y <= c[i][0]) {
+      var t = (y - c[i - 1][0]) / (c[i][0] - c[i - 1][0]);
+      return c[i - 1][1] + (c[i][1] - c[i - 1][1]) * t;
+    }
+  }
+  return c[c.length - 1][1];
+}
+function mapWarpPath(d, isArm) {
+  return d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, function(all, x, y) {
+    var k = isArm ? MAP_FEMALE_ARM : mapFemaleScale(parseFloat(y));
+    return (Math.round(parseFloat(x) * k * 100) / 100) + ',' + y;
+  });
+}
+var _mapFigureCache = {};
+function getMapAnatomy(kind) {
+  if (_mapFigureCache[kind]) return _mapFigureCache[kind];
+  var A = MAP_ANATOMY, out;
+  if (kind !== 'female') {
+    out = {body: A.body, front: A.front, back: A.back, neck: A.neck, headRx: 10.5, headRy: 12.5, hair: null};
+  } else {
+    var warp = function(list) {
+      var r = [];
+      for (var i = 0; i < list.length; i++) r.push([list[i][0], mapWarpPath(list[i][1], list[i][2]), list[i][2]]);
+      return r;
+    };
+    out = {body: warp(A.body), front: warp(A.front), back: warp(A.back), neck: mapWarpPath(A.neck, false), headRx: 9.7, headRy: 12.1, hair: MAP_FEMALE_HAIR};
+  }
+  _mapFigureCache[kind] = out;
+  return out;
+}
 
 // Which figure the muscle map draws. Follows the profile's Sex setting unless
 // the user picked one with the toggle under the map (kept per profile, per device).
@@ -6962,12 +7037,12 @@ function buildFigureToggle() {
 
 function buildMuscleMap(highlights) {
   var isLight = document.documentElement.classList.contains('light');
-  var F = MAP_FIGURES[getMapFigure()];
+  var F = getMapAnatomy(getMapFigure());
   // Opaque body + inactive-muscle colours so the mirrored halves can overlap
   // without darkening, and every muscle is separated by a body-coloured seam.
   var bodyC = isLight ? '#d9dce3' : '#2d2d36';
   var idleC = isLight ? '#c3c7d1' : '#40404c';
-  var seam = ';stroke:' + bodyC + ';stroke-width:1.2;stroke-linejoin:round';
+  var seam = ';stroke:' + bodyC + ';stroke-width:0.8;stroke-linejoin:round';
   function mc(group) {
     var v = highlights[group] || 0;
     if (v <= 0) return 'fill:' + idleC + seam;
@@ -6979,6 +7054,11 @@ function buildMuscleMap(highlights) {
   function body(d) { return '<path d="' + d + '" style="fill:' + bodyC + '"/>'; }
   function idle(d) { return '<path d="' + d + '" style="fill:' + idleC + seam + '"/>'; }
   function m(group, d) { return '<path d="' + d + '" data-muscle="' + group + '" style="' + mc(group) + '"/>'; }
+  function draw(list) {
+    var r = '';
+    for (var i = 0; i < list.length; i++) r += list[i][0] ? m(list[i][0], list[i][1]) : idle(list[i][1]);
+    return r;
+  }
   // Height scaling: 6'4" fills the frame; shorter figures shrink towards the
   // feet (y = 266), down to 72% so a 4'-something figure still reads.
   var FEET_Y = 266, HEAD_TOP = 8.5;
@@ -7007,7 +7087,8 @@ function buildMuscleMap(highlights) {
            '<g transform="' + base + sx(ws) + '">' + over + '</g>' +
            '<g transform="' + base + sx(wsHead) + '">' + headPart + '</g>';
   }
-  var silhouette = body(F.torso) + body(F.arm) + body(F.leg);
+  var silhouette = '';
+  for (var bi = 0; bi < F.body.length; bi++) silhouette += body(F.body[bi][1]);
   var hair = F.hair ? '<path d="' + F.hair + '" style="fill:' + idleC + '"/>' : '';
   var neck = body(F.neck);
   var head = '<ellipse cx="0" cy="21" rx="' + F.headRx + '" ry="' + F.headRy + '" style="fill:' + bodyC + '"/>';
@@ -7024,19 +7105,9 @@ function buildMuscleMap(highlights) {
     svg += '<text x="140" y="' + (parseFloat(topY) - 4).toFixed(1) + '" text-anchor="middle" style="font:700 9px Barlow Condensed,sans-serif;fill:' + lblC + ';letter-spacing:.5px">' + hLbl + '</text>';
   }
 
-  // FRONT
-  var front = silhouette;
-  front += m('front_delt', F.delt) + m('chest', F.chest) + m('biceps', F.upperArm) + idle(F.forearm);
-  for (var ai = 0; ai < F.abs.length; ai++) front += m('abs', F.abs[ai]);
-  front += m('obliques', F.obliques) + m('hip_flexors', F.hipFlexors) + m('quads', F.quads) + idle(F.knee) + idle(F.shin);
-  svg += figure(70, hair, front, neck, head) + label(70, 'FRONT');
-
-  // BACK
-  var back = silhouette;
-  back += m('rear_delt', F.delt) + m('lats', F.lats) + m('triceps', F.upperArm) + idle(F.forearm);
-  back += m('glutes', F.glutes) + m('hamstrings', F.hamstrings) + m('calves', F.calves);
-  // Hair is drawn over the back of the head and neck, under the traps.
-  svg += figure(210, '', back, neck + m('traps', F.traps) + m('lower_back', F.lowerBack), head + hair) + label(210, 'BACK');
+  svg += figure(70, hair + neck, silhouette + draw(F.front), '', head) + label(70, 'FRONT');
+  // Hair is drawn over the back of the head, on top of the upper traps.
+  svg += figure(210, neck, silhouette + draw(F.back), '', head + hair) + label(210, 'BACK');
 
   svg += '</svg>';
   return svg;
@@ -7313,6 +7384,13 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.52.0",date:"2026-11-23",sections:[
+    {title:"Anatomical Muscle Map",type:"feat",items:[
+      "The muscle map now draws <strong>individual muscles</strong> instead of one blob per body part. Front: neck, upper traps, front and side delts, upper and lower chest, biceps, forearms, serratus, four pairs of abs, obliques, hip flexors, adductors, the three visible quad heads, shin and inner calf. Back: upper and mid/lower traps, rear delts, rotator cuff, teres and lats, both triceps heads, forearms, lower back, glute medius and maximus, inner and outer hamstrings, both calf heads and soleus.",
+      "<strong>Exercises light up the right part.</strong> Upper chest lights only the upper chest, lateral delt only the side delt, triceps long head only the long head, lower abs only the lower abs. Forearms, neck, rotator cuff, adductors, abductors and upper traps now have their own regions instead of borrowing a neighbour's.",
+      "The female figure is now the same anatomy reshaped (narrower shoulders and waist, wider hips), so both figures show identical muscles."
+    ]}
+  ]},
   {ver:"1.51.1",date:"2026-11-23",sections:[
     {title:"Female Muscle-Map Figure: Toned Down",type:"feat",items:[
       "The female figure's proportions are less exaggerated: the waist is not as narrow and the hips and thighs not as wide, roughly halfway back towards the first version. The shoulder-length hair stays so the two figures are still easy to tell apart."
