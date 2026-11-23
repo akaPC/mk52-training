@@ -359,7 +359,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
   .ex-grid{grid-template-columns:1fr}
   .content [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
   .workout-layout{display:block!important}
-  .muscle-map-compact{max-width:260px}
+  .workout-map-sticky .muscle-map-compact{max-width:300px}
   .day-tabs{gap:3px;overflow-x:visible}
   .day-tab{flex:1 1 0;padding:9px 4px;font-size:12px;min-width:0;text-align:center;flex-shrink:1}
   .phase-banner-title{font-size:22px}
@@ -7384,6 +7384,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.52.1",date:"2026-11-23",sections:[
+    {title:"Bigger Muscle Map on Phones",type:"fix",items:[
+      "On phones the muscle map under the day's exercises is now <strong>50% larger</strong> (300px wide instead of 200px), so the individual muscles are easier to make out."
+    ]}
+  ]},
   {ver:"1.52.0",date:"2026-11-23",sections:[
     {title:"Anatomical Muscle Map",type:"feat",items:[
       "The muscle map now draws <strong>individual muscles</strong> instead of one blob per body part. Front: neck, upper traps, front and side delts, upper and lower chest, biceps, forearms, serratus, four pairs of abs, obliques, hip flexors, adductors, the three visible quad heads, shin and inner calf. Back: upper and mid/lower traps, rear delts, rotator cuff, teres and lats, both triceps heads, forearms, lower back, glute medius and maximus, inner and outer hamstrings, both calf heads and soleus.",
