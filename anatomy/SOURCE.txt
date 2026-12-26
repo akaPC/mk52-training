@@ -1,0 +1,10 @@
+Anatomical meshes in this directory are derived from BodyParts3D.
+
+  BodyParts3D, (c) The Database Center for Life Science
+  licensed under CC Attribution 4.0 International
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+
+Processing applied: selected structures extracted from the IS-A 99%
+polygon set, vertex-clustered where noted to reduce size, smooth normals
+recomputed, written as raw float32 position and normal buffers followed
+by a uint32 index buffer. No anatomy was moved, reshaped or invented.

@@ -831,6 +831,34 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
 .progress-collapsible[open]>summary::before{transform:rotate(90deg)}
 .progress-collapsible>summary span{font-family:'Barlow',sans-serif;font-weight:400;font-size:12px;color:var(--text2)}
 .progress-collapsible .body-stats-card{border:none;border-radius:0;margin:0;border-top:1px solid var(--border)}
+
+/* Injection site rotation ----------------------------------------------- */
+.sites-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:800px){.sites-wrap{grid-template-columns:1fr}}
+#injFigWrap{position:relative}
+#fig3d{position:relative;width:100%;aspect-ratio:3/4;background:var(--bg1);border:1px solid var(--border);border-radius:10px;overflow:hidden;touch-action:pan-y}
+#fig3d canvas{display:block;width:100%;height:100%}
+.edge{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);pointer-events:none;z-index:1}
+.edge.top{bottom:auto;top:9px;color:var(--text0);background:rgba(10,10,11,.72);padding:4px 0;letter-spacing:.08em}
+.edge[hidden]{display:none}
+.seg{display:flex;margin-top:10px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:var(--bg2);color:var(--text1);border:0;padding:8px 4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button.on{background:var(--accent);color:#fff}
+.site-hint{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5}
+.site-legend{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-top:8px;text-align:center}
+.sitelist{list-style:none;padding:0;margin:0}
+.sitelist li{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.sitelist li.on{border-color:var(--accent);background:var(--bg3)}
+.sitelist .n{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1px solid var(--border2);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2)}
+.sitelist li.on .n{border-color:var(--accent);color:var(--accent)}
+.sitelist .next{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--accent);margin-left:auto}
+.inj-log{margin-top:14px}
+.inj-log table{width:100%;border-collapse:collapse;font-size:13px}
+.inj-log th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);padding:6px 8px;border-bottom:1px solid var(--border)}
+.inj-log td{padding:7px 8px;border-bottom:1px solid var(--border);color:var(--text1)}
+.site-attrib{font-size:11px;color:var(--text2);line-height:1.6;margin-top:14px}
+.site-attrib a{color:var(--text1)}
 </style>
 </head>
 <body>
@@ -904,6 +932,10 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
   <button class="equip-sidebar-btn" onclick="state.view='equipment';saveState();closeSidebar();render()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
     My Equipment
+  </button>
+  <button class="equip-sidebar-btn" onclick="state.view='sites';saveState();closeSidebar();render()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="1" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+    Injection Sites
   </button>
   <button class="equip-sidebar-btn" onclick="state.view='changelog';saveState();closeSidebar();render()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -2878,6 +2910,8 @@ function loadProfileState() {
     state.dayNotes = lsJSON(sk("daynotes"), {});
     state.sessionTimes = lsJSON(sk("sessiontimes"), {});
     state.sessionRPE = lsJSON(sk("sessionrpe"), {});
+    state.injections = lsJSON(sk("injections"), []);
+    state.injRoute = lsGet(sk("injroute")) === "sq" ? "sq" : "im";
     state.equipment = lsJSON(sk("equipment"), null) || getDefaultEquipment();
     // Upgrade pre-v1.8.3 saves where SelectTech was the primary dumbbell — promote to Snode AD80.
     // Note: as of v1.8.3, SelectTech is a legitimate non-default option (users may own both).
@@ -2926,6 +2960,8 @@ function saveState() {
     localStorage.setItem(sk("sex"), state.sex === "female" ? "female" : "male");
     localStorage.setItem(sk("proteintarget"), String(state.proteinTarget));
     localStorage.setItem(sk("achievements"), JSON.stringify(state.achievements));
+    localStorage.setItem(sk("injections"), JSON.stringify(state.injections || []));
+    localStorage.setItem(sk("injroute"), state.injRoute === "sq" ? "sq" : "im");
     localStorage.setItem(sk("week"), String(state.week));
     localStorage.setItem(sk("day"), String(state.day));
     localStorage.setItem("mk52-view", state.view);
@@ -3273,6 +3309,7 @@ function render() {
   else if (state.view === "progress") renderProgress();
   else if (state.view === "equipment") renderEquipment();
   else if (state.view === "changelog") renderChangelog();
+  else if (state.view === "sites") renderSites();
   else renderOverview();
 }
 
@@ -7350,6 +7387,178 @@ function initProgressCharts() {
 }
 
 // ===== EQUIPMENT =====
+// ===== INJECTION SITE ROTATION =====
+// Locator only: it shows where a site is and what lies under it. The landmarks,
+// the needle and the depth come from a prescriber, and no dose is recorded here.
+var INJ_ROUTES = {
+  im: {
+    label: "Intramuscular",
+    sites: ["Left ventrogluteal", "Right ventrogluteal", "Left outer thigh", "Right outer thigh"],
+    note: "Left and right are your own, and the model is labelled to match. Finding the landmarks for each site, the needle and the depth come from your prescriber, not from this app."
+  },
+  sq: {
+    label: "Subcutaneous",
+    sites: ["Left lower abdomen", "Right lower abdomen", "Left flank", "Right flank"],
+    note: "Abdominal sites stay clear of the navel. How far out, the needle and the depth come from your prescriber, not from this app."
+  }
+};
+
+var _injFigWrap = null;
+var _injPicked = -1;
+
+function injRoute() { return state.injRoute === "sq" ? "sq" : "im"; }
+function injLog() { if (!state.injections) state.injections = []; return state.injections; }
+
+// The next site is one past the last one used on this route, so the same spot
+// is never taken twice running.
+function nextInjSite() {
+  var log = injLog(), r = injRoute();
+  for (var i = log.length - 1; i >= 0; i--) {
+    if (log[i].route === r) return (log[i].site + 1) % 4;
+  }
+  return 0;
+}
+
+function paintInjSite(idx, move) {
+  document.dispatchEvent(new CustomEvent("site:state", {
+    detail: { route: injRoute(), index: idx, move: move !== false }
+  }));
+}
+
+function ensureSiteFigure() {
+  if (_injFigWrap) return _injFigWrap;
+  var w = document.createElement("div");
+  w.id = "injFigWrap";
+  w.innerHTML =
+    '<div id="fig3d" hidden>' +
+      '<span class="edge top" id="fig3d-pick" aria-live="polite" hidden></span>' +
+      '<span class="edge" id="fig3d-view"></span>' +
+    '</div>' +
+    '<p class="site-hint" id="fig3d-loading" hidden></p>' +
+    '<div class="seg" id="fig3d-layers" hidden role="group" aria-label="Model layer">' +
+      '<button type="button" data-layer="skin" aria-pressed="true" class="on">Skin</button>' +
+      '<button type="button" data-layer="muscle" aria-pressed="false">Muscle</button>' +
+      '<button type="button" data-layer="bone" aria-pressed="false">Bone</button>' +
+    '</div>' +
+    '<p class="site-legend" id="fig3d-layer" hidden></p>' +
+    '<p class="site-hint" id="fig3d-hint" hidden>Drag to rotate, ctrl and scroll to zoom, tap a marker or any structure to name it.</p>';
+  document.body.appendChild(w);
+  _injFigWrap = w;
+
+  // The module is deferred, so it misses the first paint: replay it on ready.
+  document.addEventListener("site:ready", function () {
+    var ids = ["fig3d-hint", "fig3d-layer", "fig3d-layers"];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.hidden = false;
+    }
+    paintInjSite(_injPicked < 0 ? nextInjSite() : _injPicked, true);
+  });
+  document.addEventListener("site:pick", function (e) {
+    _injPicked = e.detail.index;
+    if (state.view === "sites") renderSites();
+    paintInjSite(_injPicked, false);
+  });
+
+  var sc = document.createElement("script");
+  sc.type = "module";
+  sc.src = "/body3d.js";
+  document.body.appendChild(sc);
+  return w;
+}
+
+function setInjRoute(r) {
+  state.injRoute = r === "sq" ? "sq" : "im";
+  _injPicked = -1;
+  saveState();
+  render();
+}
+
+function chooseInjSite(i) {
+  _injPicked = i;
+  renderSites();
+  paintInjSite(i, true);
+}
+
+function logInjection() {
+  var i = _injPicked < 0 ? nextInjSite() : _injPicked;
+  injLog().push({ t: Date.now(), route: injRoute(), site: i });
+  _injPicked = -1;
+  saveState();
+  render();
+}
+
+function undoInjection() {
+  var log = injLog();
+  if (!log.length) return;
+  log.pop();
+  _injPicked = -1;
+  saveState();
+  render();
+}
+
+function injWhen(ms) {
+  var d = new Date(ms);
+  var day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()];
+  var hr = d.getHours(), ap = hr >= 12 ? "PM" : "AM";
+  var h12 = hr % 12; if (h12 === 0) h12 = 12;
+  var mn = d.getMinutes(); if (mn < 10) mn = "0" + mn;
+  return day + " " + (d.getMonth() + 1) + "/" + d.getDate() + " " + h12 + ":" + mn + " " + ap;
+}
+
+function renderSites() {
+  var r = injRoute(), R = INJ_ROUTES[r], log = injLog(), nxt = nextInjSite();
+  if (_injPicked < 0) _injPicked = nxt;
+
+  var h = '';
+  h += '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">';
+  h += '<div style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:26px">Injection Sites</div>';
+  h += '<div class="equip-count">' + log.length + (log.length === 1 ? ' logged' : ' logged') + '</div>';
+  h += '</div>';
+
+  h += '<div class="sites-wrap"><div id="injFigSlot"></div><div>';
+
+  h += '<div class="seg" style="margin-top:0">';
+  h += '<button type="button" class="' + (r === "im" ? "on" : "") + '" onclick="setInjRoute(\'im\')">Intramuscular</button>';
+  h += '<button type="button" class="' + (r === "sq" ? "on" : "") + '" onclick="setInjRoute(\'sq\')">Subcutaneous</button>';
+  h += '</div>';
+
+  h += '<ul class="sitelist" style="margin-top:12px">';
+  for (var i = 0; i < R.sites.length; i++) {
+    h += '<li class="' + (i === _injPicked ? "on" : "") + '" onclick="chooseInjSite(' + i + ')">';
+    h += '<span class="n">' + (i + 1) + '</span>';
+    h += '<span>' + R.sites[i] + '</span>';
+    if (i === nxt) h += '<span class="next">NEXT</span>';
+    h += '</li>';
+  }
+  h += '</ul>';
+
+  h += '<div class="data-row" style="margin-top:12px">';
+  h += '<button class="data-btn data-btn-export" onclick="logInjection()">Log ' + R.sites[_injPicked] + '</button>';
+  if (log.length) h += '<button class="data-btn" onclick="undoInjection()">Undo last</button>';
+  h += '</div>';
+
+  h += '<p class="site-hint">' + R.note + '</p>';
+
+  if (log.length) {
+    h += '<div class="inj-log"><table><thead><tr><th>When</th><th>Route</th><th>Site</th></tr></thead><tbody>';
+    for (var k = log.length - 1, shown = 0; k >= 0 && shown < 8; k--, shown++) {
+      var e = log[k], ER = INJ_ROUTES[e.route] || INJ_ROUTES.im;
+      h += '<tr><td>' + injWhen(e.t) + '</td><td>' + (e.route === "sq" ? "SubQ" : "IM") + '</td><td>' + (ER.sites[e.site] || "&mdash;") + '</td></tr>';
+    }
+    h += '</tbody></table></div>';
+  }
+
+  h += '<p class="site-attrib">Anatomy from <b>BodyParts3D</b>, &copy; The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>. Structures are shown as published, with meshes reduced in size only. Injection points were placed by casting outward from inside each target structure to the skin, so a marker always has the structure named beneath it. The body is one adult cadaver dataset, not you: it shows what lies under a site, not where that site falls on your own frame.</p>';
+
+  h += '</div></div>';
+
+  document.getElementById("content").innerHTML = h;
+  var slot = document.getElementById("injFigSlot");
+  if (slot) slot.appendChild(ensureSiteFigure());
+  paintInjSite(_injPicked, false);
+}
+
 function renderEquipment() {
   var h = '';
   var ownedCount = 0, totalCount = 0;
@@ -7424,6 +7633,16 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.55.0",date:"2026-12-26",sections:[
+    {title:"Injection Site Rotation",type:"feat",items:[
+      "A new <strong>Injection Sites</strong> page in the menu, with a <strong>real 3D anatomical model</strong> you can rotate and peel between skin, muscle and bone. Tap any structure and it names itself. The anatomy is cadaver-derived from <strong>BodyParts3D</strong> (CC BY 4.0), not drawn by hand: the markers were placed by casting outward from inside each target muscle to the skin, so a marker always has the named structure beneath it.",
+      "Switch between <strong>intramuscular</strong> (ventrogluteal and outer thigh) and <strong>subcutaneous</strong> (lower abdomen and flank) sites. Log each one and the next site advances automatically, so the same spot is never used twice running. The log is per profile and syncs with the rest of your data.",
+      "This page is a <strong>locator only</strong>. It shows where a site is and what lies under it. It records no doses, and the landmarks, the needle and the depth come from your prescriber."
+    ]},
+    {title:"Under The Hood",type:"fix",items:[
+      "The model loads only when you open the page, and a structure that fails to download costs just that structure rather than the whole figure. It is the first part of the app served as an ES module, because three.js ships only in that form; the rest stays inline ES5."
+    ]}
+  ]},
   {ver:"1.54.0",date:"2026-11-23",sections:[
     {title:"Open Stance On The Muscle Map",type:"feat",items:[
       "The muscle-map figure now stands with its <strong>legs apart and arms held out from its sides</strong> instead of feet together and arms hanging against the body. The inner arm, inner thigh and side-of-torso muscles are easier to see and tap."

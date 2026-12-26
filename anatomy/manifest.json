@@ -1,0 +1,197 @@
+{
+ "bounds": {
+  "min": [
+   -333.5335714285714,
+   -245.8477619047619,
+   -78.07509999999999
+  ],
+  "max": [
+   332.69218181818184,
+   45.18965,
+   1641.36
+  ]
+ },
+ "parts": {
+  "skin": {
+   "file": "skin.bin",
+   "verts": 49419,
+   "tris": 122480,
+   "group": "skin",
+   "side": "",
+   "route": "",
+   "label": "Skin"
+  },
+  "hipbone_l": {
+   "file": "hipbone_l.bin",
+   "verts": 1257,
+   "tris": 2332,
+   "group": "bone",
+   "side": "l",
+   "route": "",
+   "label": "Left hip bone"
+  },
+  "hipbone_r": {
+   "file": "hipbone_r.bin",
+   "verts": 1282,
+   "tris": 2374,
+   "group": "bone",
+   "side": "r",
+   "route": "",
+   "label": "Right hip bone"
+  },
+  "sacrum": {
+   "file": "sacrum.bin",
+   "verts": 2585,
+   "tris": 5232,
+   "group": "bone",
+   "side": "",
+   "route": "",
+   "label": "Sacrum"
+  },
+  "femur_l": {
+   "file": "femur_l.bin",
+   "verts": 1623,
+   "tris": 3204,
+   "group": "bone",
+   "side": "l",
+   "route": "",
+   "label": "Left femur"
+  },
+  "femur_r": {
+   "file": "femur_r.bin",
+   "verts": 1574,
+   "tris": 3102,
+   "group": "bone",
+   "side": "r",
+   "route": "",
+   "label": "Right femur"
+  },
+  "patella_l": {
+   "file": "patella_l.bin",
+   "verts": 180,
+   "tris": 310,
+   "group": "bone",
+   "side": "l",
+   "route": "",
+   "label": "Left patella"
+  },
+  "patella_r": {
+   "file": "patella_r.bin",
+   "verts": 178,
+   "tris": 306,
+   "group": "bone",
+   "side": "r",
+   "route": "",
+   "label": "Right patella"
+  },
+  "tibia_l": {
+   "file": "tibia_l.bin",
+   "verts": 880,
+   "tris": 1692,
+   "group": "bone",
+   "side": "l",
+   "route": "",
+   "label": "Left tibia"
+  },
+  "tibia_r": {
+   "file": "tibia_r.bin",
+   "verts": 857,
+   "tris": 1664,
+   "group": "bone",
+   "side": "r",
+   "route": "",
+   "label": "Right tibia"
+  },
+  "glmed_l": {
+   "file": "glmed_l.bin",
+   "verts": 2308,
+   "tris": 3356,
+   "group": "muscle",
+   "side": "l",
+   "route": "im",
+   "label": "Left gluteus medius"
+  },
+  "glmed_r": {
+   "file": "glmed_r.bin",
+   "verts": 2312,
+   "tris": 3356,
+   "group": "muscle",
+   "side": "r",
+   "route": "im",
+   "label": "Right gluteus medius"
+  },
+  "glmin_l": {
+   "file": "glmin_l.bin",
+   "verts": 3066,
+   "tris": 4208,
+   "group": "muscle",
+   "side": "l",
+   "route": "im",
+   "label": "Left gluteus minimus"
+  },
+  "glmin_r": {
+   "file": "glmin_r.bin",
+   "verts": 3066,
+   "tris": 4208,
+   "group": "muscle",
+   "side": "r",
+   "route": "im",
+   "label": "Right gluteus minimus"
+  },
+  "glmax_l": {
+   "file": "glmax_l.bin",
+   "verts": 2053,
+   "tris": 2376,
+   "group": "muscle",
+   "side": "l",
+   "route": "im",
+   "label": "Left gluteus maximus"
+  },
+  "glmax_r": {
+   "file": "glmax_r.bin",
+   "verts": 2053,
+   "tris": 2376,
+   "group": "muscle",
+   "side": "r",
+   "route": "im",
+   "label": "Right gluteus maximus"
+  },
+  "vastlat_l": {
+   "file": "vastlat_l.bin",
+   "verts": 3974,
+   "tris": 6688,
+   "group": "muscle",
+   "side": "l",
+   "route": "im",
+   "label": "Left vastus lateralis"
+  },
+  "vastlat_r": {
+   "file": "vastlat_r.bin",
+   "verts": 3975,
+   "tris": 6688,
+   "group": "muscle",
+   "side": "r",
+   "route": "im",
+   "label": "Right vastus lateralis"
+  },
+  "extobl_l": {
+   "file": "extobl_l.bin",
+   "verts": 5626,
+   "tris": 13959,
+   "group": "muscle",
+   "side": "l",
+   "route": "sq",
+   "label": "Left external oblique"
+  },
+  "extobl_r": {
+   "file": "extobl_r.bin",
+   "verts": 5626,
+   "tris": 13963,
+   "group": "muscle",
+   "side": "r",
+   "route": "sq",
+   "label": "Right external oblique"
+  }
+ },
+ "source": "BodyParts3D, (c) The Database Center for Life Science, CC Attribution 4.0 International"
+}
