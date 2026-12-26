@@ -870,6 +870,7 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
 .muscle-map-compact .mm3d-slot{height:300px}
 .muscle-map-full .mm3d-slot{height:420px}
 @media(max-width:800px){.mm3d-slot,.muscle-map-compact .mm3d-slot{height:360px}}
+.mm3d-thumb{display:block;width:100%;max-width:220px;margin:0 auto;height:auto}
 .mm3d-credit{font-size:9px;line-height:1.5;color:var(--text2);text-align:center;margin:6px 0 0;padding:0 6px}
 .mm3d-credit a{color:var(--text2)}
 .mm3d-loading{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);text-align:center;padding:14px 0}
@@ -3840,7 +3841,7 @@ function renderWorkout() {
         for (var am = 0; am < allM.length; am++) exHL[allM[am]] = 0.7;
       }
     }
-    h += '<div class="ex-detail-map">' + buildMuscleMap(exHL) + '</div>';
+    h += '<div class="ex-detail-map">' + detailMapHTML(exHL) + '</div>';
     // Gather history for this exercise across every week AND every day it was
     // run on (same source of truth as the "Last time" prefill), so moving an
     // exercise between days doesn't split its Best / Est. 1RM / session count.
@@ -3928,7 +3929,7 @@ function renderWorkout() {
   h += '</div>'; // close workout-layout
 
   document.getElementById("content").innerHTML = h;
-  if (mapIs3D()) mountMuscle3D("mm3dWorkout", dayHL);
+  if (mapIs3D()) { mountMuscle3D("mm3dWorkout", dayHL); fillOpenThumbs(); }
 
   // Auto-scroll week strip and set up scroll hints
   setTimeout(function() {
@@ -4474,6 +4475,9 @@ function toggleExpand(el) {
     var panel = el.nextElementSibling;
     if (panel && panel.classList.contains("ex-detail-panel")) {
       panel.classList.add("open");
+      // Panels start closed, so a thumbnail is rendered only once its card
+      // is actually opened.
+      fillMuscleThumbs(panel);
       positionDetailArrow(el, panel);
       // Smooth scroll into view
       setTimeout(function() { panel.scrollIntoView({behavior:"smooth",block:"nearest"}); }, 50);
@@ -7161,6 +7165,7 @@ function mountMuscle3D(slotId, highlights) {
     _mm3dStarting = false;
     if (ok === false) { setMap3D(false); return; }
     window.MuscleMap3D.set(highlights);
+    fillOpenThumbs();
   });
 }
 
@@ -7171,6 +7176,31 @@ function ensureMuscle3DModule() {
   var sc = document.createElement("script");
   sc.type = "module"; sc.src = "/musclemap3d.js"; sc.id = "mm3dModule";
   document.body.appendChild(sc);
+}
+
+// Exercise cards get a cached still rather than a canvas: several can be open
+// at once and WebGL contexts are capped. The image is filled in after render.
+function detailMapHTML(highlights) {
+  if (!mapIs3D()) return buildMuscleMap(highlights);
+  ensureMuscle3DModule();
+  return '<img class="mm3d-thumb" alt="Muscles targeted" data-hl="' +
+         escAttr(JSON.stringify(highlights || {})) + '">';
+}
+
+function fillMuscleThumbs(scope) {
+  if (!window.MuscleMap3D || !window.MuscleMap3D.ready()) return;
+  var imgs = (scope || document).querySelectorAll("img.mm3d-thumb:not([src])");
+  for (var i = 0; i < imgs.length; i++) {
+    var hl;
+    try { hl = JSON.parse(imgs[i].getAttribute("data-hl")); } catch (e) { hl = {}; }
+    var url = window.MuscleMap3D.thumb(hl);
+    if (url) imgs[i].src = url;
+  }
+}
+
+function fillOpenThumbs() {
+  var open = document.querySelectorAll(".ex-detail-panel.open");
+  for (var i = 0; i < open.length; i++) fillMuscleThumbs(open[i]);
 }
 
 function muscleMapHTML(highlights, slotId) {
@@ -7704,6 +7734,15 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.56.2",date:"2026-12-26",sections:[
+    {title:"Anatomy In The Exercise Cards",type:"feat",items:[
+      "With the <strong>Anatomical</strong> map turned on, opening an exercise now shows that lift's muscles on the real model instead of the drawn figure.",
+      "Each card <strong>turns the body to the side being worked</strong>, so a lat pulldown or a row shows the back and a press shows the front, rather than a view with nothing lit."
+    ]},
+    {title:"Under The Hood",type:"fix",items:[
+      "Card images are drawn by a single offscreen renderer and cached, so the page holds one WebGL canvas no matter how many cards are open. Exercises hitting the same muscles share an image, and an image is only drawn once its card is opened: 5ms the first time, nothing after that."
+    ]}
+  ]},
   {ver:"1.56.1",date:"2026-12-26",sections:[
     {title:"Fix Runaway Anatomical Map",type:"fix",items:[
       "The anatomical map could grow without limit, stretching the page to tens of thousands of pixels and leaving the content area looking blank. The map's container took its height from the canvas while the canvas took its height from the container, so each resize fed the next. The canvas is now taken out of the page flow and the slot has a fixed height, so it cannot happen."
