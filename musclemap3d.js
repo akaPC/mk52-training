@@ -112,6 +112,9 @@ async function boot() {
 
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.domElement.style.display = "block";
+  renderer.domElement.style.position = "absolute";
+  renderer.domElement.style.top = "0";
+  renderer.domElement.style.left = "0";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
   renderer.domElement.style.touchAction = "pan-y";
@@ -158,7 +161,9 @@ function apply() {
 
 function resize() {
   if (!ready || !host) return;
-  var w = host.clientWidth || 300, h = host.clientHeight || 400;
+  var w = Math.min(host.clientWidth || 300, 2000);
+  var h = Math.min(host.clientHeight || 400, 2000);
+  if (w < 40 || h < 40) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   dirty = true; tick();
