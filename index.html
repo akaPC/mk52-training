@@ -859,6 +859,19 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
 .inj-log td{padding:7px 8px;border-bottom:1px solid var(--border);color:var(--text1)}
 .site-attrib{font-size:11px;color:var(--text2);line-height:1.6;margin-top:14px}
 .site-attrib a{color:var(--text1)}
+
+/* Anatomical muscle map ------------------------------------------------- */
+#mm3d{position:relative;width:100%;height:100%;min-height:220px}
+#mm3d canvas{display:block;width:100%;height:100%}
+.mm3d-face{position:absolute;left:50%;transform:translateX(-50%);bottom:4px;display:flex;gap:4px;z-index:2}
+.mm3d-face button{background:var(--bg2);color:var(--text2);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.mm3d-face button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mm3d-slot{width:100%;height:100%;min-height:220px}
+.muscle-map-compact .mm3d-slot{min-height:300px}
+.muscle-map-full .mm3d-slot{min-height:420px}
+.mm3d-credit{font-size:9px;line-height:1.5;color:var(--text2);text-align:center;margin:6px 0 0;padding:0 6px}
+.mm3d-credit a{color:var(--text2)}
+.mm3d-loading{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);text-align:center;padding:14px 0}
 </style>
 </head>
 <body>
@@ -3910,10 +3923,11 @@ function renderWorkout() {
 
   h += '</div>'; // close workout-main-col
   // Sticky muscle map column (visible on desktop, collapses on mobile)
-  h += '<div class="workout-map-sticky"><div class="muscle-map-wrap"><div class="muscle-map-compact">' + buildMuscleMap(dayHL) + '</div></div>' + buildFigureToggle() + '</div>';
+  h += '<div class="workout-map-sticky"><div class="muscle-map-wrap"><div class="muscle-map-compact">' + muscleMapHTML(dayHL, 'mm3dWorkout') + '</div></div>' + buildFigureToggle() + '</div>';
   h += '</div>'; // close workout-layout
 
   document.getElementById("content").innerHTML = h;
+  if (mapIs3D()) mountMuscle3D("mm3dWorkout", dayHL);
 
   // Auto-scroll week strip and set up scroll hints
   setTimeout(function() {
@@ -4219,7 +4233,7 @@ function renderProgress() {
   // Weekly muscle map
   h += '<div class="body-stats-card">';
   h += '<div class="body-stats-title">Muscle Coverage — Week ' + state.week + '</div>';
-  h += '<div class="muscle-map-wrap"><div class="muscle-map-full">' + buildMuscleMap(getWeekMuscleHighlights(state.week)) + '</div></div>' + buildFigureToggle();
+  h += '<div class="muscle-map-wrap"><div class="muscle-map-full">' + muscleMapHTML(getWeekMuscleHighlights(state.week), 'mm3dProgress') + '</div></div>' + buildFigureToggle();
   h += '<div class="muscle-map-legend">';
   h += '<span><span class="dot" style="background:rgba(74,158,255,0.5)"></span> Low</span>';
   h += '<span><span class="dot" style="background:rgba(153,129,148,0.7)"></span> Med</span>';
@@ -4353,6 +4367,7 @@ function renderProgress() {
   h += '</details>';
 
   document.getElementById("content").innerHTML = h;
+  if (mapIs3D()) mountMuscle3D("mm3dProgress", getWeekMuscleHighlights(state.week));
   filterProgressEx();
   setTimeout(function() { initProgressCharts(); initTableScrollHints(); }, 50);
 }
@@ -7109,7 +7124,62 @@ function buildFigureToggle() {
   function btn(v, label) {
     return '<button type="button" class="' + (cur === v ? 'active' : '') + '" aria-pressed="' + (cur === v ? 'true' : 'false') + '" onclick="event.stopPropagation();setMapFigure(\'' + v + '\')">' + label + '</button>';
   }
-  return '<div class="figure-toggle" role="group" aria-label="Body figure">' + btn('male', 'Male') + btn('female', 'Female') + '</div>';
+  var a3 = mapIs3D();
+  var b3 = '<button type="button" class="' + (a3 ? 'active' : '') + '" aria-pressed="' + (a3 ? 'true' : 'false') +
+           '" onclick="event.stopPropagation();setMap3D(' + (a3 ? 'false' : 'true') + ')">Anatomical</button>';
+  return '<div class="figure-toggle" role="group" aria-label="Body figure">' + btn('male', 'Male') + btn('female', 'Female') + b3 + '</div>';
+}
+
+// The anatomical map is one WebGL canvas moved between the Workout and
+// Overview slots. Per-exercise detail maps stay SVG: they can be on screen
+// several at a time, and WebGL contexts are a scarce resource.
+function mapIs3D() { return lsGet(sk("map3d")) === "1"; }
+
+// The module is deferred, so the first render runs before it exists.
+document.addEventListener("musclemap:module", function () {
+  if (mapIs3D()) render();
+});
+
+function setMap3D(on) {
+  try { localStorage.setItem(sk("map3d"), on ? "1" : "0"); } catch (e) {}
+  if (typeof flushOpenPanels === "function") flushOpenPanels();
+  render();
+}
+
+var _mm3dStarting = false;
+function mountMuscle3D(slotId, highlights) {
+  var slot = document.getElementById(slotId);
+  if (!slot || !window.MuscleMap3D) return;
+  slot.innerHTML = "";
+  slot.appendChild(window.MuscleMap3D.el());
+  window.MuscleMap3D.set(highlights);
+  if (window.MuscleMap3D.ready()) { window.MuscleMap3D.resize(); return; }
+  if (_mm3dStarting) return;
+  _mm3dStarting = true;
+  window.MuscleMap3D.start().then(function (ok) {
+    _mm3dStarting = false;
+    if (ok === false) { setMap3D(false); return; }
+    window.MuscleMap3D.set(highlights);
+  });
+}
+
+// The module is only fetched the first time the anatomical map is asked for,
+// so the 3MB of meshes never load for someone who never turns it on.
+function ensureMuscle3DModule() {
+  if (window.MuscleMap3D || document.getElementById("mm3dModule")) return;
+  var sc = document.createElement("script");
+  sc.type = "module"; sc.src = "/musclemap3d.js"; sc.id = "mm3dModule";
+  document.body.appendChild(sc);
+}
+
+function muscleMapHTML(highlights, slotId) {
+  if (!mapIs3D()) return buildMuscleMap(highlights);
+  ensureMuscle3DModule();
+  // CC BY-SA requires the attribution to travel with the work.
+  return '<div class="mm3d-slot" id="' + slotId + '"><div class="mm3d-loading">Loading anatomy</div></div>' +
+         '<p class="mm3d-credit">Anatomy: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a> ' +
+         '(<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), ' +
+         'from <b>BodyParts3D</b> &copy; The Database Center for Life Science (CC BY 4.0).</p>';
 }
 
 function buildMuscleMap(highlights) {
@@ -7633,6 +7703,17 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.56.0",date:"2026-12-26",sections:[
+    {title:"Anatomical Muscle Map",type:"feat",items:[
+      "The muscle map can now be a <strong>real anatomical model</strong> instead of the drawn figure. Pick <strong>Anatomical</strong> in the figure toggle under the map on the Workout and Progress pages. The muscles you are training light up exactly as before, but the shapes are real muscles rather than hand-drawn paths, and you can drag to rotate or jump straight to Front and Back.",
+      "All 23 muscle regions are covered, including <strong>lats, abs and lower back</strong>. A dimmed skeleton sits behind the muscles so the figure reads as a body.",
+      "The drawn map is still there and still the default. The small per-exercise maps stay drawn either way, because several can be open at once."
+    ]},
+    {title:"Under The Hood",type:"fix",items:[
+      "The anatomical meshes (3.3MB) are only fetched the first time you turn the model on, so the Workout page is no slower for anyone who leaves it off.",
+      "Anatomy comes from Z-Anatomy under CC BY-SA 4.0, itself derived from BodyParts3D under CC BY 4.0. That licence extends to any app embedding the model, which is why this repository is now public and carries a CC BY-SA licence."
+    ]}
+  ]},
   {ver:"1.55.0",date:"2026-12-26",sections:[
     {title:"Injection Site Rotation",type:"feat",items:[
       "A new <strong>Injection Sites</strong> page in the menu, with a <strong>real 3D anatomical model</strong> you can rotate and peel between skin, muscle and bone. Tap any structure and it names itself. The anatomy is cadaver-derived from <strong>BodyParts3D</strong> (CC BY 4.0), not drawn by hand: the markers were placed by casting outward from inside each target muscle to the skin, so a marker always has the named structure beneath it.",
