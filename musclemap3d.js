@@ -15,6 +15,9 @@ var host = null, renderer = null, scene = null, camera = null;
 var mats = {};            // region -> material (shared by both sides)
 var geos = [];            // {region, geo} kept for the thumbnail renderer
 var bodyXform = null;     // the scaled, centred body group, reused for thumbnails
+var yMin = 0, yMax = 1;   // figure bounds in geometry space, for the shape morph
+var shapeFemale = false;
+var boneMain = null, boneCard = null;
 var ready = false, dirty = true, animating = false;
 var highlights = {};
 var cam = { az: 0, pol: Math.PI / 2, rad: 3.1 };
@@ -77,6 +80,7 @@ async function boot() {
   scene.add(rim);
 
   var c = manifest.center, S = 0.001;
+  yMin = manifest.bounds.min[1]; yMax = manifest.bounds.max[1];
   var body = new THREE.Group();
   // Centre on the figure in X and Z, stand it on the floor in Y.
   body.position.set(-c[0] * S, -manifest.bounds.min[1] * S, -c[2] * S);
@@ -90,6 +94,7 @@ async function boot() {
     color: 0x6a6a76, roughness: 0.9, metalness: 0,
     transparent: true, opacity: 0.22, side: THREE.FrontSide, depthWrite: false
   });
+  boneMain = boneMat;
 
   names.forEach(function (n, i) {
     var buf = bufs[i]; if (!buf) return;
@@ -101,10 +106,10 @@ async function boot() {
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
+    geos.push({ region: meta.region, geo: g, base: pos.slice(0) });
     if (meta.region === "skeleton") {
       var bm = new THREE.Mesh(g, boneMat); bm.renderOrder = -1; body.add(bm); return;
     }
-    geos.push({ region: meta.region, geo: g });
     if (!mats[meta.region]) {
       mats[meta.region] = new THREE.MeshStandardMaterial({
         color: isLight() ? IDLE_L : IDLE_D, roughness: 0.72, metalness: 0,
@@ -155,7 +160,7 @@ function drag(el) {
 // Deep muscles (rectus abdominis, serratus) sit beneath superficial ones, so
 // while anything is highlighted the rest is faded and stops writing depth;
 // otherwise a lit deep muscle shows only as fragments through the gaps.
-function shade(matMap, hl, idleHex) {
+function shade(matMap, hl, idleHex, boneMat) {
   var idle = new THREE.Color(idleHex);
   var any = false, r;
   for (r in hl) { if (hl[r] > 0) { any = true; break; } }
@@ -167,15 +172,20 @@ function shade(matMap, hl, idleHex) {
     if (v > 0) m.emissive.copy(HOT).multiplyScalar(0.10 * v);
     var dim = any && v === 0;
     m.transparent = dim;
-    m.opacity = dim ? 0.16 : 1;
+    m.opacity = dim ? 0.26 : 1;
     m.depthWrite = !dim;
     m.needsUpdate = true;
+  }
+  // The skeleton is scenery: it must not out-read the muscles it sits behind.
+  if (boneMat) {
+    boneMat.opacity = any ? 0.07 : 0.22;
+    boneMat.needsUpdate = true;
   }
 }
 
 function apply() {
   if (!ready) return;
-  shade(mats, highlights, isLight() ? IDLE_L : IDLE_D);
+  shade(mats, highlights, isLight() ? IDLE_L : IDLE_D, boneMain);
   dirty = true; tick();
 }
 
@@ -213,6 +223,56 @@ function step() {
   if (animating) requestAnimationFrame(step);
 }
 function tick() { if (ready && (dirty || animating)) requestAnimationFrame(step); }
+
+// ---- figure proportions ------------------------------------------------
+// This changes the figure's SHAPE, not its anatomy. The meshes are the same
+// male-derived structures either way; only the proportions differ, the way
+// the drawn figure already differs. It is not a female anatomical model.
+// Lateral scale by height: narrower shoulders, wider hips, narrower waist.
+var SHAPE_F = [
+  [0.00, 1.00], [0.28, 1.00], [0.47, 1.05], [0.56, 1.07],
+  [0.64, 0.96], [0.75, 0.93], [0.84, 0.89], [0.92, 0.93], [1.00, 0.96]
+];
+var SHAPE_F_Y = 0.96;     // slightly shorter overall
+
+function lateral(t) {
+  if (t <= SHAPE_F[0][0]) return SHAPE_F[0][1];
+  for (var i = 1; i < SHAPE_F.length; i++) {
+    if (t <= SHAPE_F[i][0]) {
+      var a = SHAPE_F[i - 1], b = SHAPE_F[i];
+      var f = (t - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * f;
+    }
+  }
+  return SHAPE_F[SHAPE_F.length - 1][1];
+}
+
+function shape(female) {
+  if (!ready) { shapeFemale = !!female; return; }
+  if (!!female === shapeFemale && geos.length && geos[0].applied === !!female) return;
+  shapeFemale = !!female;
+  var H = yMax - yMin || 1;
+  for (var i = 0; i < geos.length; i++) {
+    var g = geos[i], base = g.base;
+    var arr = g.geo.attributes.position.array;
+    if (!female) {
+      arr.set(base);
+    } else {
+      for (var j = 0; j < base.length; j += 3) {
+        var y = base[j + 1];
+        var sx = lateral((y - yMin) / H);
+        arr[j]     = base[j] * sx;
+        arr[j + 1] = yMin + (y - yMin) * SHAPE_F_Y;
+        arr[j + 2] = base[j + 2] * (1 + (sx - 1) * 0.6);
+      }
+    }
+    g.geo.attributes.position.needsUpdate = true;
+    g.geo.computeVertexNormals();
+    g.applied = !!female;
+  }
+  dirty = true; tick();
+  cDirty = true; cTick();
+}
 
 // ---- the card view ---------------------------------------------------
 // Only one exercise card is open at a time, so one extra live canvas serves
@@ -257,6 +317,7 @@ function cardBoot() {
   var bone = new THREE.MeshStandardMaterial({
     color: 0x6a6a76, roughness: 0.9, metalness: 0, transparent: true,
     opacity: 0.22, side: THREE.FrontSide, depthWrite: false });
+  boneCard = bone;
   for (var i = 0; i < geos.length; i++) {
     var r = geos[i].region, m;
     if (r === "skeleton") m = bone;
@@ -324,7 +385,7 @@ function mountCard(el, hl) {
   if (!cardBoot()) return false;
   cHost = el;
   if (cRend.domElement.parentNode !== el) el.appendChild(cRend.domElement);
-  shade(cMats, hl || {}, isLight() ? IDLE_L : IDLE_D);
+  shade(cMats, hl || {}, isLight() ? IDLE_L : IDLE_D, boneCard);
   var front = 0, back = 0;
   for (var r in cMats) {
     var v = (hl && hl[r]) || 0; if (v > 1) v = 1;
@@ -352,6 +413,7 @@ window.MuscleMap3D = {
   ready: function () { return ready; },
   resize: resize,
   mountCard: mountCard,
+  shape: shape,
   cardFace: cardFace,
   onCardTurn: function (fn) { onCardTurn = fn; },
   cardResize: cardResize

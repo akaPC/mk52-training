@@ -7160,6 +7160,7 @@ function mountMuscle3D(slotId, highlights) {
   slot.innerHTML = "";
   slot.appendChild(window.MuscleMap3D.el());
   window.MuscleMap3D.set(highlights);
+  window.MuscleMap3D.shape(getMapFigure() === "female");
   if (window.MuscleMap3D.ready()) { window.MuscleMap3D.resize(); return; }
   if (_mm3dStarting) return;
   _mm3dStarting = true;
@@ -7167,6 +7168,7 @@ function mountMuscle3D(slotId, highlights) {
     _mm3dStarting = false;
     if (ok === false) { setMap3D(false); return; }
     window.MuscleMap3D.set(highlights);
+    window.MuscleMap3D.shape(getMapFigure() === "female");
     fillOpenThumbs();
   });
 }
@@ -7211,6 +7213,7 @@ function fillMuscleThumbs(scope) {
   if (!slot || !slot.offsetParent || slot.clientHeight < 40) return;
   var hl;
   try { hl = JSON.parse(card.getAttribute("data-hl")); } catch (e) { hl = {}; }
+  window.MuscleMap3D.shape(getMapFigure() === "female");
   window.MuscleMap3D.mountCard(slot, hl);
   window.MuscleMap3D.onCardTurn(function (az) {
     var f = document.querySelector(".mm3d-card-faces");
@@ -7243,7 +7246,8 @@ function muscleMapHTML(highlights, slotId) {
   return '<div class="mm3d-slot" id="' + slotId + '"><div class="mm3d-loading">Loading anatomy</div></div>' +
          '<p class="mm3d-credit">Anatomy: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a> ' +
          '(<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), ' +
-         'from <b>BodyParts3D</b> &copy; The Database Center for Life Science (CC BY 4.0).</p>';
+         'from <b>BodyParts3D</b> &copy; The Database Center for Life Science (CC BY 4.0). ' +
+         'The anatomy is male-derived. The female setting changes the proportions of the figure, not its anatomy.</p>';
 }
 
 function buildMuscleMap(highlights) {
@@ -7767,6 +7771,15 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.58.0",date:"2026-12-26",sections:[
+    {title:"Female Figure For The Anatomical Map",type:"feat",items:[
+      "The <strong>Male and Female buttons now apply to the anatomical model</strong>, not just the drawn figure. Female gives narrower shoulders, a narrower waist, wider hips and slightly less height.",
+      "<strong>Be clear what this is.</strong> It changes the proportions of the figure, not its anatomy. The muscles are the same male-derived structures either way, and the model says so beneath it. There is no open female anatomical dataset with muscles separated well enough to highlight: the only full-body ones are licensed per-seat, and the one openly licensed female set stops at the pelvis."
+    ]},
+    {title:"Clearer Highlighting",type:"fix",items:[
+      "The skeleton now dims when muscles are highlighted, instead of competing with them. Worked muscles read clearly in the small exercise cards, where it mattered most."
+    ]}
+  ]},
   {ver:"1.57.0",date:"2026-12-26",sections:[
     {title:"Rotate The Model In Exercise Cards",type:"feat",items:[
       "The model in an exercise card is now <strong>live, not a picture</strong>. Drag it to turn it, or use Front and Back. It still opens facing whichever side the lift works."
