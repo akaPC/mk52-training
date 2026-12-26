@@ -1,0 +1,38 @@
+# License
+
+## The application
+
+Copyright (c) Mike. Licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+
+https://creativecommons.org/licenses/by-sa/4.0/
+
+ShareAlike was adopted deliberately rather than chosen freely: the
+anatomical model this app is moving toward is distributed under CC BY-SA,
+and its licence requires that an app embedding the model share the
+modified model and the app's own code under the same terms. CC BY-SA is a
+content licence rather than a software licence, and it is used here for
+that reason.
+
+## Third-party content
+
+### Anatomical meshes
+
+"BodyParts3D", (c) The Database Center for Life Science
+Licensed under CC Attribution 4.0 International
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+
+Structures are shown as published. Processing was limited to vertex
+clustering to reduce file size, recomputed smooth normals, and conversion
+to raw binary buffers. No anatomy was moved, reshaped or invented.
+
+### three.js
+
+Copyright (c) 2010-2026 three.js authors
+Licensed under the MIT License. Full text in vendor/three-LICENSE.txt.
+
+## Not covered
+
+Training data, logs and body statistics are held in the browser's local
+storage and in the user's own synced database. They are not part of this
+repository and are not covered by this licence.
