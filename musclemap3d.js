@@ -88,7 +88,7 @@ async function boot() {
   // it the figure reads as a floating cluster.
   var boneMat = new THREE.MeshStandardMaterial({
     color: 0x6a6a76, roughness: 0.9, metalness: 0,
-    transparent: true, opacity: 0.30, side: THREE.FrontSide, depthWrite: false
+    transparent: true, opacity: 0.22, side: THREE.FrontSide, depthWrite: false
   });
 
   names.forEach(function (n, i) {
@@ -135,6 +135,7 @@ async function boot() {
 function drag(el) {
   var down = null;
   el.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
     down = { x: e.clientX, az: cam.az, pol: cam.pol, y: e.clientY };
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
   });
@@ -150,16 +151,31 @@ function drag(el) {
 }
 
 // Region colour: idle grey through to the app's accent at full intensity.
+// Region colour: idle grey through to the app's accent at full intensity.
+// Deep muscles (rectus abdominis, serratus) sit beneath superficial ones, so
+// while anything is highlighted the rest is faded and stops writing depth;
+// otherwise a lit deep muscle shows only as fragments through the gaps.
+function shade(matMap, hl, idleHex) {
+  var idle = new THREE.Color(idleHex);
+  var any = false, r;
+  for (r in hl) { if (hl[r] > 0) { any = true; break; } }
+  for (r in matMap) {
+    var m = matMap[r], v = hl[r] || 0;
+    if (v > 1) v = 1;
+    m.color.copy(idle).lerp(HOT, v);
+    m.emissive.setHex(0x000000);
+    if (v > 0) m.emissive.copy(HOT).multiplyScalar(0.10 * v);
+    var dim = any && v === 0;
+    m.transparent = dim;
+    m.opacity = dim ? 0.16 : 1;
+    m.depthWrite = !dim;
+    m.needsUpdate = true;
+  }
+}
+
 function apply() {
   if (!ready) return;
-  var idle = new THREE.Color(isLight() ? IDLE_L : IDLE_D);
-  for (var r in mats) {
-    var v = highlights[r] || 0;
-    if (v > 1) v = 1;
-    mats[r].color.copy(idle).lerp(HOT, v);
-    mats[r].emissive.setHex(0x000000);
-    if (v > 0) { mats[r].emissive.copy(HOT).multiplyScalar(0.10 * v); }
-  }
+  shade(mats, highlights, isLight() ? IDLE_L : IDLE_D);
   dirty = true; tick();
 }
 
@@ -198,85 +214,131 @@ function step() {
 }
 function tick() { if (ready && (dirty || animating)) requestAnimationFrame(step); }
 
-// ---- thumbnails -------------------------------------------------------
-// Exercise cards get a still image, not a canvas each: browsers cap WebGL
-// contexts and several cards can be open at once. One offscreen context
-// renders every card, and identical muscle sets share one cached image.
-var TH_W = 220, TH_H = 300;
-var thRend = null, thScene = null, thCam = null, thMats = {}, thCache = {};
+// ---- the card view ---------------------------------------------------
+// Only one exercise card is open at a time, so one extra live canvas serves
+// them all: two WebGL contexts in total however many cards exist.
+var cRend = null, cScene = null, cCam = null, cMats = {}, cHost = null;
+var cCam2 = { az: 0, pol: Math.PI / 2, rad: 3.1 };
+var cWant = { az: 0 };
+var cDirty = true, cAnim = false, onCardTurn = null;
 
-// Which side of the body a region shows on, so a back-only exercise is not
-// drawn from the front with nothing lit.
+// Which side a region shows on, so a card opens facing the muscles it lit.
 var POSTERIOR = {
   lats:1, traps:1, traps_upper:1, rear_delt:1, lower_back:1, glutes:1,
   hamstrings:1, calves:1, soleus:1, rotator_cuff:1, abductors:1,
   triceps:1, triceps_long:1
 };
 
-function thBoot() {
-  if (thRend) return true;
-  try { thRend = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); }
-  catch (e) { return false; }
-  if (!thRend || !thRend.getContext()) { thRend = null; return false; }
-  thRend.setPixelRatio(1);
-  thRend.setSize(TH_W, TH_H, false);
-  thScene = new THREE.Scene();
-  thScene.add(new THREE.AmbientLight(0xffffff, 1.6));
-  var k = new THREE.DirectionalLight(0xffffff, 2.0); k.position.set(0.6, 1, 1.4); thScene.add(k);
-  var r2 = new THREE.DirectionalLight(0xffffff, 0.8); r2.position.set(-0.8, 0.4, -1); thScene.add(r2);
-  thCam = new THREE.PerspectiveCamera(30, TH_W / TH_H, 0.1, 100);
+function cardBoot() {
+  if (cRend) return true;
+  if (!ready || !bodyXform) return false;
+  try { cRend = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+  catch (e) { cRend = null; return false; }
+  if (!cRend.getContext()) { cRend = null; return false; }
+  cRend.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  cRend.domElement.style.display = "block";
+  cRend.domElement.style.position = "absolute";
+  cRend.domElement.style.top = "0";
+  cRend.domElement.style.left = "0";
+  cRend.domElement.style.width = "100%";
+  cRend.domElement.style.height = "100%";
+  cRend.domElement.style.touchAction = "pan-y";
+  cRend.domElement.style.cursor = "grab";
+  cRend.domElement.style.userSelect = "none";
 
-  if (!bodyXform) return false;
+  cScene = new THREE.Scene();
+  cScene.add(new THREE.AmbientLight(0xffffff, 1.5));
+  var k = new THREE.DirectionalLight(0xffffff, 2.0); k.position.set(0.6, 1, 1.4); cScene.add(k);
+  var rm = new THREE.DirectionalLight(0xffffff, 0.8); rm.position.set(-0.8, 0.4, -1); cScene.add(rm);
+  cCam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+
   var g2 = new THREE.Group();
   g2.position.copy(bodyXform.position); g2.scale.copy(bodyXform.scale);
-  var boneM = new THREE.MeshStandardMaterial({
+  var bone = new THREE.MeshStandardMaterial({
     color: 0x6a6a76, roughness: 0.9, metalness: 0, transparent: true,
-    opacity: 0.30, side: THREE.FrontSide, depthWrite: false });
+    opacity: 0.22, side: THREE.FrontSide, depthWrite: false });
   for (var i = 0; i < geos.length; i++) {
     var r = geos[i].region, m;
-    if (r === "skeleton") { m = boneM; }
+    if (r === "skeleton") m = bone;
     else {
-      if (!thMats[r]) thMats[r] = new THREE.MeshStandardMaterial({
+      if (!cMats[r]) cMats[r] = new THREE.MeshStandardMaterial({
         color: 0x40404c, roughness: 0.72, metalness: 0, side: THREE.FrontSide });
-      m = thMats[r];
+      m = cMats[r];
     }
     var mesh = new THREE.Mesh(geos[i].geo, m);
     if (r === "skeleton") mesh.renderOrder = -1;
     g2.add(mesh);
   }
-  var root2 = new THREE.Group(); root2.add(g2); thScene.add(root2);
+  var root = new THREE.Group(); root.add(g2); cScene.add(root);
+  cardDrag(cRend.domElement);
   return true;
 }
 
-function sig(hl) {
-  var ks = Object.keys(hl || {}).sort(), out = [];
-  for (var i = 0; i < ks.length; i++) out.push(ks[i] + ":" + hl[ks[i]]);
-  return out.join(",") + "|" + (isLight() ? "L" : "D");
+function cardDrag(el) {
+  var down = null;
+  el.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    down = { x: e.clientX, az: cWant.az };
+    el.style.cursor = "grabbing";
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener("pointermove", function (e) {
+    if (!down) return;
+    cWant.az = down.az + (e.clientX - down.x) * 0.012;
+    cDirty = true; cTick();
+    if (onCardTurn) onCardTurn(cWant.az);
+  });
+  function up(e) {
+    down = null; el.style.cursor = "grab";
+    try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
 }
 
-function thumb(hl) {
-  var key = sig(hl);
-  if (thCache[key]) return thCache[key];
-  if (!ready || !thBoot()) return null;
-  var idle = new THREE.Color(isLight() ? IDLE_L : IDLE_D);
-  var front = 0, back = 0;
-  for (var r in thMats) {
-    var v = (hl && hl[r]) || 0; if (v > 1) v = 1;
-    thMats[r].color.copy(idle).lerp(HOT, v);
-    thMats[r].emissive.setHex(0x000000);
-    if (v > 0) {
-      thMats[r].emissive.copy(HOT).multiplyScalar(0.10 * v);
-      if (POSTERIOR[r]) back += v; else front += v;
+function cTick() {
+  if (cAnim || !cRend) return;
+  cAnim = true;
+  requestAnimationFrame(function step() {
+    var d = cWant.az - cCam2.az;
+    if (Math.abs(d) > 0.001) { cCam2.az += d * (reduce ? 1 : 0.18); cDirty = true; }
+    else { cCam2.az = cWant.az; }
+    if (cDirty && cHost) {
+      var w = Math.min(cHost.clientWidth || 200, 1200);
+      var h = Math.min(cHost.clientHeight || 260, 1200);
+      if (w > 30 && h > 30) {
+        cRend.setSize(w, h, false);
+        cCam.aspect = w / h; cCam.updateProjectionMatrix();
+        cCam.position.set(Math.sin(cCam2.az) * cCam2.rad, 0.86, Math.cos(cCam2.az) * cCam2.rad);
+        cCam.lookAt(0, 0.86, 0);
+        cRend.render(cScene, cCam);
+      }
+      cDirty = false;
     }
-  }
-  var az = back > front ? Math.PI : 0;
-  thCam.position.set(Math.sin(az) * 3.1, 0.86, Math.cos(az) * 3.1);
-  thCam.lookAt(0, 0.86, 0);
-  thRend.render(thScene, thCam);
-  var url = thRend.domElement.toDataURL("image/png");
-  thCache[key] = url;
-  return url;
+    if (Math.abs(cWant.az - cCam2.az) > 0.001) requestAnimationFrame(step);
+    else cAnim = false;
+  });
 }
+
+function mountCard(el, hl) {
+  if (!cardBoot()) return false;
+  cHost = el;
+  if (cRend.domElement.parentNode !== el) el.appendChild(cRend.domElement);
+  shade(cMats, hl || {}, isLight() ? IDLE_L : IDLE_D);
+  var front = 0, back = 0;
+  for (var r in cMats) {
+    var v = (hl && hl[r]) || 0; if (v > 1) v = 1;
+    if (v > 0) { if (POSTERIOR[r]) back += v; else front += v; }
+  }
+  cWant.az = back > front ? Math.PI : 0;
+  cCam2.az = cWant.az;              // open facing the right way, then animate
+  cDirty = true; cTick();
+  return true;
+}
+
+function cardFace(back) { cWant.az = back ? Math.PI : 0; cDirty = true; cTick(); }
+
+function cardResize() { cDirty = true; cTick(); }
 
 // ---- public surface, used by the inline ES5 script ----
 window.MuscleMap3D = {
@@ -289,6 +351,9 @@ window.MuscleMap3D = {
   theme: function () { apply(); },
   ready: function () { return ready; },
   resize: resize,
-  thumb: thumb
+  mountCard: mountCard,
+  cardFace: cardFace,
+  onCardTurn: function (fn) { onCardTurn = fn; },
+  cardResize: cardResize
 };
 document.dispatchEvent(new CustomEvent("musclemap:module"));

@@ -870,7 +870,9 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
 .muscle-map-compact .mm3d-slot{height:300px}
 .muscle-map-full .mm3d-slot{height:420px}
 @media(max-width:800px){.mm3d-slot,.muscle-map-compact .mm3d-slot{height:360px}}
-.mm3d-thumb{display:block;width:100%;max-width:220px;margin:0 auto;height:auto}
+.mm3d-card{max-width:220px;margin:0 auto}
+.mm3d-card-slot{position:relative;width:100%;height:260px;overflow:hidden;-webkit-user-select:none;user-select:none}
+.mm3d-card-faces button{font-size:9px;padding:2px 8px}
 .mm3d-credit{font-size:9px;line-height:1.5;color:var(--text2);text-align:center;margin:6px 0 0;padding:0 6px}
 .mm3d-credit a{color:var(--text2)}
 .mm3d-loading{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);text-align:center;padding:14px 0}
@@ -7183,18 +7185,49 @@ function ensureMuscle3DModule() {
 function detailMapHTML(highlights) {
   if (!mapIs3D()) return buildMuscleMap(highlights);
   ensureMuscle3DModule();
-  return '<img class="mm3d-thumb" alt="Muscles targeted" data-hl="' +
-         escAttr(JSON.stringify(highlights || {})) + '">';
+  // Only one card is open at a time, so they share a single live canvas.
+  return '<div class="mm3d-card" data-hl="' + escAttr(JSON.stringify(highlights || {})) + '">' +
+         '<div class="mm3d-card-slot">' +
+         '<div class="mm3d-face mm3d-card-faces">' +
+         '<button type="button" class="on" onclick="cardFace(this,0)">Front</button>' +
+         '<button type="button" onclick="cardFace(this,1)">Back</button>' +
+         '</div></div></div>';
+}
+
+function cardFace(btn, back) {
+  var wrap = btn.parentElement;
+  var bs = wrap.getElementsByTagName("button");
+  for (var i = 0; i < bs.length; i++) bs[i].className = "";
+  btn.className = "on";
+  if (window.MuscleMap3D) window.MuscleMap3D.cardFace(back);
 }
 
 function fillMuscleThumbs(scope) {
   if (!window.MuscleMap3D || !window.MuscleMap3D.ready()) return;
-  var imgs = (scope || document).querySelectorAll("img.mm3d-thumb:not([src])");
-  for (var i = 0; i < imgs.length; i++) {
-    var hl;
-    try { hl = JSON.parse(imgs[i].getAttribute("data-hl")); } catch (e) { hl = {}; }
-    var url = window.MuscleMap3D.thumb(hl);
-    if (url) imgs[i].src = url;
+  var card = (scope || document).querySelector(".mm3d-card");
+  if (!card) return;
+  var slot = card.querySelector(".mm3d-card-slot");
+  // Below 601px the card map is hidden by CSS; don't spend a WebGL context on it.
+  if (!slot || !slot.offsetParent || slot.clientHeight < 40) return;
+  var hl;
+  try { hl = JSON.parse(card.getAttribute("data-hl")); } catch (e) { hl = {}; }
+  window.MuscleMap3D.mountCard(slot, hl);
+  window.MuscleMap3D.onCardTurn(function (az) {
+    var f = document.querySelector(".mm3d-card-faces");
+    if (!f) return;
+    var bs = f.getElementsByTagName("button");
+    var t = Math.abs(((az % 6.2832) + 6.2832) % 6.2832 - Math.PI) < 1.5708 ? 1 : 0;
+    for (var i = 0; i < bs.length; i++) bs[i].className = i === t ? "on" : "";
+  });
+  var faces = card.querySelector(".mm3d-card-faces");
+  if (faces) {
+    var bs = faces.getElementsByTagName("button");
+    for (var i = 0; i < bs.length; i++) bs[i].className = "";
+    // the view opens on whichever side the lit muscles are
+    var back = 0, front = 0, POST = {lats:1,traps:1,traps_upper:1,rear_delt:1,lower_back:1,
+      glutes:1,hamstrings:1,calves:1,soleus:1,rotator_cuff:1,abductors:1,triceps:1,triceps_long:1};
+    for (var r in hl) { if (hl[r] > 0) { if (POST[r]) back += hl[r]; else front += hl[r]; } }
+    bs[back > front ? 1 : 0].className = "on";
   }
 }
 
@@ -7734,6 +7767,15 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.57.0",date:"2026-12-26",sections:[
+    {title:"Rotate The Model In Exercise Cards",type:"feat",items:[
+      "The model in an exercise card is now <strong>live, not a picture</strong>. Drag it to turn it, or use Front and Back. It still opens facing whichever side the lift works."
+    ]},
+    {title:"Muscles That Were Hidden Now Show",type:"fix",items:[
+      "<strong>Deep muscles were being buried by the ones on top of them.</strong> Lighting the abs or serratus showed only speckles through the gaps in the layers above. While anything is highlighted, the rest of the body is now faded back, so the muscles you are working read clearly whatever sits over them.",
+      "Added <strong>serratus anterior</strong> and <strong>lower abs</strong>, which had no anatomy at all and so lit nothing. The model now covers every region the drawn map does."
+    ]}
+  ]},
   {ver:"1.56.2",date:"2026-12-26",sections:[
     {title:"Anatomy In The Exercise Cards",type:"feat",items:[
       "With the <strong>Anatomical</strong> map turned on, opening an exercise now shows that lift's muscles on the real model instead of the drawn figure.",
