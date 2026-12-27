@@ -372,7 +372,7 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
   .ex-card.expanded{display:none}
   .ex-detail-panel{padding:16px}
   .ex-detail-body{grid-template-columns:1fr!important;gap:8px}
-  .ex-detail-map{display:none}
+  .ex-detail-map{max-width:220px;margin:4px auto 8px}
   .set-row{gap:8px}
   .set-input{padding:8px 10px;font-size:14px}
   .ex-log-input{padding:8px 10px;font-size:14px}
@@ -7771,6 +7771,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.58.1",date:"2026-12-26",sections:[
+    {title:"Muscle View In Exercise Cards On Phones",type:"fix",items:[
+      "Opening an exercise on a phone now shows its <strong>muscle view</strong>, the same as on the iPad. It was hidden at phone width."
+    ]}
+  ]},
   {ver:"1.58.0",date:"2026-12-26",sections:[
     {title:"Female Figure For The Anatomical Map",type:"feat",items:[
       "The <strong>Male and Female buttons now apply to the anatomical model</strong>, not just the drawn figure. Female gives narrower shoulders, a narrower waist, wider hips and slightly less height.",
