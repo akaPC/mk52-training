@@ -26,6 +26,8 @@ var reduce = false;
 try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
 var IDLE_D = 0x40404c, IDLE_L = 0xc3c7d1;
+// Brighter (dark theme) / stronger (light theme) idle tones for the small card model.
+var CARD_IDLE_D = 0x8e8ea0, CARD_IDLE_L = 0x9aa0b0;
 var HOT = new THREE.Color(0xe8642a);
 
 function isLight() { return document.documentElement.classList.contains("light"); }
@@ -160,7 +162,7 @@ function drag(el) {
 // Deep muscles (rectus abdominis, serratus) sit beneath superficial ones, so
 // while anything is highlighted the rest is faded and stops writing depth;
 // otherwise a lit deep muscle shows only as fragments through the gaps.
-function shade(matMap, hl, idleHex, boneMat) {
+function shade(matMap, hl, idleHex, boneMat, card) {
   var idle = new THREE.Color(idleHex);
   var any = false, r;
   for (r in hl) { if (hl[r] > 0) { any = true; break; } }
@@ -169,16 +171,18 @@ function shade(matMap, hl, idleHex, boneMat) {
     if (v > 1) v = 1;
     m.color.copy(idle).lerp(HOT, v);
     m.emissive.setHex(0x000000);
-    if (v > 0) m.emissive.copy(HOT).multiplyScalar(0.10 * v);
+    if (v > 0) m.emissive.copy(HOT).multiplyScalar((card ? 0.22 : 0.10) * v);
     var dim = any && v === 0;
     m.transparent = dim;
-    m.opacity = dim ? 0.26 : 1;
+    // The card is small and always has something lit, so its faded muscles
+    // are kept more solid than the big map's or the body all but vanishes.
+    m.opacity = dim ? (card ? 0.5 : 0.26) : 1;
     m.depthWrite = !dim;
     m.needsUpdate = true;
   }
   // The skeleton is scenery: it must not out-read the muscles it sits behind.
   if (boneMat) {
-    boneMat.opacity = any ? 0.07 : 0.22;
+    boneMat.opacity = any ? (card ? 0.14 : 0.07) : 0.22;
     boneMat.needsUpdate = true;
   }
 }
@@ -307,7 +311,7 @@ function cardBoot() {
   cRend.domElement.style.userSelect = "none";
 
   cScene = new THREE.Scene();
-  cScene.add(new THREE.AmbientLight(0xffffff, 1.5));
+  cScene.add(new THREE.AmbientLight(0xffffff, 1.9));
   var k = new THREE.DirectionalLight(0xffffff, 2.0); k.position.set(0.6, 1, 1.4); cScene.add(k);
   var rm = new THREE.DirectionalLight(0xffffff, 0.8); rm.position.set(-0.8, 0.4, -1); cScene.add(rm);
   cCam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -385,7 +389,7 @@ function mountCard(el, hl) {
   if (!cardBoot()) return false;
   cHost = el;
   if (cRend.domElement.parentNode !== el) el.appendChild(cRend.domElement);
-  shade(cMats, hl || {}, isLight() ? IDLE_L : IDLE_D, boneCard);
+  shade(cMats, hl || {}, isLight() ? CARD_IDLE_L : CARD_IDLE_D, boneCard, true);
   var front = 0, back = 0;
   for (var r in cMats) {
     var v = (hl && hl[r]) || 0; if (v > 1) v = 1;
