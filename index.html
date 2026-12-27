@@ -487,6 +487,12 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
 .ex-card.expanded{display:none}
 .ex-detail-panel{display:none;grid-column:1/-1;background:var(--bg2);border:1px solid var(--accent);border-radius:10px;padding:20px 24px;position:relative;animation:panelSlide .2s ease}
 .ex-detail-panel.open{display:block}
+.ex-detail-panel{scroll-margin-top:16px}
+.ex-detail-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.ex-detail-nav button{min-width:92px;min-height:40px;padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text0);font-size:13px;font-weight:600;touch-action:manipulation;transition:background .12s}
+.ex-detail-nav button:hover{background:var(--bg4)}
+.ex-detail-nav button:disabled{opacity:.35;cursor:default;background:var(--bg3)}
+.ex-detail-pos{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2)}
 .detail-done .ex-check{background:var(--green);border-color:var(--green)}
 .detail-done .ex-check .ex-check-inner{background:#fff}
 .ex-detail-panel::before{content:'';position:absolute;top:-7px;left:var(--arrow-pos,50px);width:12px;height:12px;background:var(--bg2);border-left:1px solid var(--accent);border-top:1px solid var(--accent);transform:rotate(45deg)}
@@ -3910,6 +3916,12 @@ function renderWorkout() {
     h += '<a href="' + exLink(ex.name) + '" target="_blank" rel="noopener" style="display:inline-block;font-size:13px;color:var(--accent);font-weight:500" onclick="event.stopPropagation()">Watch form video &#8599;</a>';
     h += '</div>'; // ex-detail-meta
     h += '</div>'; // ex-detail-body
+    // Step through the day's exercises without closing the card.
+    h += '<div class="ex-detail-nav">';
+    h += '<button type="button"' + (i === 0 ? ' disabled' : '') + ' onclick="stepDetail(this,-1)" aria-label="Previous exercise">&#9664; Prev</button>';
+    h += '<span class="ex-detail-pos">' + (i + 1) + ' of ' + exs.length + '</span>';
+    h += '<button type="button"' + (i === exs.length - 1 ? ' disabled' : '') + ' onclick="stepDetail(this,1)" aria-label="Next exercise">Next &#9654;</button>';
+    h += '</div>';
     h += '</div>'; // ex-detail-panel
   }
   h += '</div>';
@@ -4490,6 +4502,24 @@ function toggleExpand(el) {
     if (muscleStr) highlightMuscles(muscleStr);
   } else {
     _expandedKey = null;
+  }
+}
+// Prev / Next inside an open card: save what was typed, then open the
+// neighbouring exercise and bring the top of its card into view.
+function stepDetail(btn, dir) {
+  var panel = btn && btn.closest ? btn.closest(".ex-detail-panel") : null;
+  if (!panel) return;
+  if (panel.hasAttribute("data-touched")) autosavePanel(panel);
+  var grid = panel.closest(".ex-grid") || document;
+  var cards = grid.querySelectorAll(".ex-card");
+  var key = panel.getAttribute("data-key"), at = -1;
+  for (var i = 0; i < cards.length; i++) { if (cards[i].getAttribute("data-key") === key) { at = i; break; } }
+  var target = at < 0 ? null : cards[at + dir];
+  if (!target) return;
+  toggleExpand(target);
+  var next = target.nextElementSibling;
+  if (next && next.classList.contains("ex-detail-panel")) {
+    setTimeout(function() { next.scrollIntoView({behavior:"smooth",block:"start"}); }, 80);
   }
 }
 function closeDetail() {
@@ -7773,6 +7803,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.59.0",date:"2026-12-26",sections:[
+    {title:"Prev / Next In Exercise Cards",type:"feat",items:[
+      "An open exercise card now has <strong>Prev and Next buttons</strong> at the bottom, with a counter such as 2 of 7. They close the current card and open the neighbouring exercise, so you can work through the day in order without scrolling back to the list.",
+      "Anything typed into the current card is saved before it moves on."
+    ]}
+  ]},
   {ver:"1.58.3",date:"2026-12-26",sections:[
     {title:"Brighter Model In Exercise Cards",type:"fix",items:[
       "The anatomical model inside an exercise card is <strong>brighter</strong>. The muscles an exercise does not work were fading almost to black around the lit ones; they now stay clearly visible, and the lit muscles glow a little more."
