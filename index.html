@@ -7850,6 +7850,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.61.0",date:"2026-12-26",sections:[
+    {title:"Arrow Keys Between Exercise Cards",type:"feat",items:[
+      "On a computer, with an exercise card open, the <strong>Left and Right arrow keys</strong> move to the previous and next exercise, the same as the Prev and Next buttons.",
+      "While the cursor is in a weight, reps or note box the arrows keep moving the cursor as usual. Press Tab or click outside the box first, then use the arrows."
+    ]}
+  ]},
   {ver:"1.60.0",date:"2026-12-26",sections:[
     {title:"Swipe Between Exercise Cards",type:"feat",items:[
       "On a touch screen, <strong>swipe left on an open exercise card for the next exercise and right for the previous one</strong>. It does the same as the Prev and Next buttons, including saving what you typed, and the new card slides in from the side you swiped towards.",
@@ -9231,6 +9237,21 @@ document.addEventListener("keydown", function(e) {
     : document.getElementById("log-w-" + idx + "-" + (sIdx + 1));
   if (next) { next.focus(); if (next.select) next.select(); }
   else t.blur();
+});
+// Left / Right arrow keys step through the day's exercises while a card is
+// open. Ignored while typing in a field (the arrows move the cursor there),
+// with a modifier held, or when a dialog is covering the page.
+document.addEventListener("keydown", function(e) {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+  var t = e.target, tag = t && t.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+  var panel = document.querySelector(".ex-detail-panel.open");
+  if (!panel) return;
+  var dialogs = document.querySelectorAll(".auth-modal,.completion-modal,.note-overlay,.swap-modal");
+  for (var i = 0; i < dialogs.length; i++) { if (dialogs[i].getClientRects().length) return; }
+  e.preventDefault();
+  stepDetail(panel, e.key === "ArrowRight" ? 1 : -1);
 });
 // Cloud sync init (no SDK to wait for — plain fetch against the Worker)
 syncInit();
