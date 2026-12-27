@@ -872,6 +872,8 @@ html.light .swap-option.current{border-color:var(--green);background:rgba(31,168
 @media(max-width:800px){.mm3d-slot,.muscle-map-compact .mm3d-slot{height:360px}}
 .mm3d-card{max-width:220px;margin:0 auto}
 .mm3d-card-slot{position:relative;width:100%;height:260px;overflow:hidden;-webkit-user-select:none;user-select:none}
+/* In a card the Front/Back buttons sit under the model, not over its feet. */
+.mm3d-card-faces{position:static;transform:none;justify-content:center;margin:6px 0 4px}
 .mm3d-card-faces button{font-size:9px;padding:2px 8px}
 .mm3d-credit{font-size:9px;line-height:1.5;color:var(--text2);text-align:center;margin:6px 0 0;padding:0 6px}
 .mm3d-credit a{color:var(--text2)}
@@ -7189,11 +7191,11 @@ function detailMapHTML(highlights) {
   ensureMuscle3DModule();
   // Only one card is open at a time, so they share a single live canvas.
   return '<div class="mm3d-card" data-hl="' + escAttr(JSON.stringify(highlights || {})) + '">' +
-         '<div class="mm3d-card-slot">' +
+         '<div class="mm3d-card-slot"></div>' +
          '<div class="mm3d-face mm3d-card-faces">' +
          '<button type="button" class="on" onclick="cardFace(this,0)">Front</button>' +
          '<button type="button" onclick="cardFace(this,1)">Back</button>' +
-         '</div></div></div>';
+         '</div></div>';
 }
 
 function cardFace(btn, back) {
@@ -7209,7 +7211,7 @@ function fillMuscleThumbs(scope) {
   var card = (scope || document).querySelector(".mm3d-card");
   if (!card) return;
   var slot = card.querySelector(".mm3d-card-slot");
-  // Below 601px the card map is hidden by CSS; don't spend a WebGL context on it.
+  // Don't spend a WebGL context on a card map that isn't displayed.
   if (!slot || !slot.offsetParent || slot.clientHeight < 40) return;
   var hl;
   try { hl = JSON.parse(card.getAttribute("data-hl")); } catch (e) { hl = {}; }
@@ -7771,6 +7773,11 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.58.2",date:"2026-12-26",sections:[
+    {title:"Front/Back Buttons Under The Card Model",type:"fix",items:[
+      "In an exercise card, the anatomical model's <strong>Front and Back buttons now sit below the model</strong> instead of covering its feet and shins."
+    ]}
+  ]},
   {ver:"1.58.1",date:"2026-12-26",sections:[
     {title:"Muscle View In Exercise Cards On Phones",type:"fix",items:[
       "Opening an exercise on a phone now shows its <strong>muscle view</strong>, the same as on the iPad. It was hidden at phone width."
