@@ -513,6 +513,11 @@ button{font-family:'Barlow',sans-serif;cursor:pointer;border:none;background:non
   .ex-detail-header{flex-wrap:wrap}
   .ex-detail-header .ex-tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+@keyframes panelFromRight{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes panelFromLeft{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
+.ex-detail-panel.from-right{animation:panelFromRight .22s ease}
+.ex-detail-panel.from-left{animation:panelFromLeft .22s ease}
+@media(prefers-reduced-motion:reduce){.ex-detail-panel.from-right,.ex-detail-panel.from-left{animation:none}}
 @keyframes panelSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .ex-log-row{display:flex;gap:8px;margin-bottom:6px;align-items:center}
 .ex-log-input{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;color:var(--text0);font-family:'Barlow',sans-serif;font-size:14px;width:100%}
@@ -4519,9 +4524,51 @@ function stepDetail(btn, dir) {
   toggleExpand(target);
   var next = target.nextElementSibling;
   if (next && next.classList.contains("ex-detail-panel")) {
+    // Slide in from the side it came from, then drop the class so a normal
+    // tap-to-open keeps its usual animation.
+    var cls = dir > 0 ? "from-right" : "from-left";
+    next.classList.add(cls);
+    setTimeout(function() { next.classList.remove(cls); }, 320);
     setTimeout(function() { next.scrollIntoView({behavior:"smooth",block:"start"}); }, 80);
   }
+  return true;
 }
+// Swipe left / right on an open card = Next / Prev. A swipe must be mostly
+// horizontal, at least 60px and quick, so vertical scrolling is unaffected.
+// Swipes that start on the 3D model (drag = rotate), a slider or a strip
+// that scrolls sideways are left alone.
+var _swipe = null;
+function swipeBlocked(el, panel) {
+  while (el && el !== panel) {
+    if (el.tagName === "CANVAS" || (el.tagName === "INPUT" && el.type === "range")) return true;
+    if (el.classList && el.classList.contains("mm3d-card-slot")) return true;
+    if (el.scrollWidth > el.clientWidth + 4) {
+      var ox = window.getComputedStyle(el).overflowX;
+      if (ox === "auto" || ox === "scroll") return true;
+    }
+    el = el.parentNode;
+  }
+  return false;
+}
+document.addEventListener("touchstart", function(e) {
+  _swipe = null;
+  if (!e.touches || e.touches.length !== 1) return;
+  var t = e.target, panel = t && t.closest ? t.closest(".ex-detail-panel.open") : null;
+  if (!panel || swipeBlocked(t, panel)) return;
+  _swipe = {panel: panel, x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now()};
+}, {passive: true});
+document.addEventListener("touchend", function(e) {
+  var sw = _swipe; _swipe = null;
+  if (!sw || !e.changedTouches || !e.changedTouches.length) return;
+  var dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - sw.at > 700) return;
+  if (!sw.panel.classList.contains("open")) return;
+  // Leave a focused field first so its change handlers run and the keyboard closes.
+  var ae = document.activeElement;
+  if (ae && ae.blur && sw.panel.contains(ae)) ae.blur();
+  stepDetail(sw.panel, dx < 0 ? 1 : -1);
+}, {passive: true});
+document.addEventListener("touchcancel", function() { _swipe = null; }, {passive: true});
 function closeDetail() {
   _expandedKey = null;
   var cards = document.querySelectorAll(".ex-card.expanded");
@@ -7803,6 +7850,12 @@ function clearAllEquipment() {
 
 // ===== CHANGELOG =====
 var CHANGELOG = [
+  {ver:"1.60.0",date:"2026-12-26",sections:[
+    {title:"Swipe Between Exercise Cards",type:"feat",items:[
+      "On a touch screen, <strong>swipe left on an open exercise card for the next exercise and right for the previous one</strong>. It does the same as the Prev and Next buttons, including saving what you typed, and the new card slides in from the side you swiped towards.",
+      "Scrolling up and down is unaffected, and dragging on the anatomical model still rotates it instead of changing card."
+    ]}
+  ]},
   {ver:"1.59.0",date:"2026-12-26",sections:[
     {title:"Prev / Next In Exercise Cards",type:"feat",items:[
       "An open exercise card now has <strong>Prev and Next buttons</strong> at the bottom, with a counter such as 2 of 7. They close the current card and open the neighbouring exercise, so you can work through the day in order without scrolling back to the list.",
